@@ -39,9 +39,13 @@
 }
 
 #envelope-file,
-#prev-diff {
+#prev-diff,
+#approval-message,
+#canonical-payload {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  max-height: 24rem;
+  overflow: auto;
 }
 
 #wallet-list {

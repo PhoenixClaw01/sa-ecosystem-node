@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   APPROVAL_ENVELOPE_SCHEMA,
+  approvalFromEnvelope,
   buildApprovalEnvelope,
   parseApprovalEnvelope,
   verifyApprovalEnvelope,
@@ -22,8 +23,10 @@ import {
 import {
   approvalSignatureValid,
   authorSignatureValid,
+  canonicalHubPayload as nodeCanonical,
   hubApprovalMessageText,
   hubUpdateHash,
+  parseHubPayload,
   verifyHubUpdates,
   type HubUpdatePayload,
 } from "../src/hub/update.js";
@@ -235,5 +238,89 @@ describe("approval envelope", () => {
     expect(formatDirectoryLabel("AANzSFjMzGuKn5gC1YygMsZZGeLUiMM9HAmKH6n2YqgH", directory.get("AANzSFjMzGuKn5gC1YygMsZZGeLUiMM9HAmKH6n2YqgH"))).toBe(
       "AANz…YqgH (Founder reviewer K2, laptop key file)",
     );
+  });
+
+  it("signs the 98-byte approval text, sorts txs like the node, and ignores envelope metadata", async () => {
+    const author = keyPair();
+    const reviewer = keyPair();
+    const later = "5".repeat(64);
+    const earlier = "4".repeat(64);
+    const raw = payloadFor(author.publicKey);
+    raw.refs = { pip: null, txs: [later, earlier] };
+    const parsed = parseHubPayload(raw);
+    expect(parsed).not.toBeNull();
+    if (!parsed) return;
+    expect(parsed.refs.txs).toEqual([earlier, later]);
+    expect(await browserHash(raw)).toBe(hubUpdateHash(parsed));
+    expect(canonicalHubPayload(raw)).toBe(nodeCanonical(parsed));
+
+    const message = hubApprovalMessageText(parsed);
+    expect(new TextEncoder().encode(message)).toHaveLength(98);
+    expect(message.endsWith("\n")).toBe(false);
+    expect(message).toBe(`sa-ecosystem-node:hub-approval:v1\n${hubUpdateHash(parsed)}`);
+
+    const signature = base58Encode(nacl.sign.detached(new TextEncoder().encode(message), reviewer.solanaKey));
+    const envelope = buildApprovalEnvelope({
+      payload: parsed,
+      publicKey: reviewer.publicKey,
+      signature,
+      method: "wallet",
+      signedAt: "2026-11-29T12:00:00.000Z",
+    });
+    const allowlist = new Set([reviewer.publicKey]);
+    const verified = verifyApprovalEnvelope(envelope, parsed, { allowlist });
+    expect(verified).toEqual({ ok: true, publicKey: reviewer.publicKey, signature });
+    if (!verified.ok) return;
+    expect(approvalFromEnvelope(verified)).toEqual({ publicKey: reviewer.publicKey, signature });
+
+    const annotated = {
+      ...envelope,
+      hub: "https://example.com/other-hub",
+      method: "passkey" as const,
+      signedAt: "2026-11-29T18:00:00.000Z",
+    };
+    expect(verifyApprovalEnvelope(annotated, parsed, { allowlist })).toEqual(verified);
+
+    const trailing = verifyApprovalEnvelope({ ...envelope, message: `${message}\n` }, parsed, { allowlist });
+    expect(trailing.ok).toBe(false);
+    if (!trailing.ok) expect(trailing.reason).toBe("message_mismatch");
+
+    const newlineSignature = base58Encode(nacl.sign.detached(new TextEncoder().encode(`${message}\n`), reviewer.solanaKey));
+    const newlineEnvelope = buildApprovalEnvelope({
+      payload: parsed,
+      publicKey: reviewer.publicKey,
+      signature: newlineSignature,
+      method: "key-file",
+      signedAt: "2026-11-29T12:00:00.000Z",
+    });
+    const newlineResult = verifyApprovalEnvelope(newlineEnvelope, parsed, { allowlist });
+    expect(newlineResult.ok).toBe(false);
+    if (!newlineResult.ok) expect(newlineResult.reason).toBe("bad_signature");
+
+    const authorSignature = base58Encode(
+      nacl.sign.detached(new TextEncoder().encode(`sa-ecosystem-node:hub-update:v1\n${nodeCanonical(parsed)}`), author.solanaKey),
+    );
+    const confused = buildApprovalEnvelope({
+      payload: parsed,
+      publicKey: author.publicKey,
+      signature: authorSignature,
+      method: "agent-key",
+      signedAt: "2026-11-29T12:00:00.000Z",
+    });
+    const confusedResult = verifyApprovalEnvelope(confused, parsed, { allowlist: new Set([author.publicKey]) });
+    expect(confusedResult.ok).toBe(false);
+    if (!confusedResult.ok) expect(confusedResult.reason).toBe("bad_signature");
+
+    const small = buildApprovalEnvelope({
+      payload: parsed,
+      publicKey: "11111111111111111111111111111111",
+      signature: "1".repeat(64),
+      method: "key-file",
+      signedAt: "2026-11-29T12:00:00.000Z",
+    });
+    const smallResult = verifyApprovalEnvelope(small, parsed, { allowlist: new Set(["11111111111111111111111111111111"]) });
+    expect(smallResult.ok).toBe(false);
+    if (!smallResult.ok) expect(smallResult.reason).toBe("bad_signature");
+    expect(approvalSignatureValid(parsed, small.publicKey, small.signature)).toBe(false);
   });
 });

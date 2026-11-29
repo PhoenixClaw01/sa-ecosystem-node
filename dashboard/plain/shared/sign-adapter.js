@@ -72,10 +72,18 @@ function base64Url(bytes) {
 }
 
 function bytesEqual(left, right) {
-  if (left.length !== right.length) return false;
+  if (!left || !right || left.length !== right.length) return false;
   let diff = 0;
   for (let index = 0; index < left.length; index += 1) diff |= (left[index] ?? 0) ^ (right[index] ?? 0);
   return diff === 0;
+}
+
+function asByteArray(value) {
+  if (value instanceof Uint8Array) return value;
+  if (Array.isArray(value) && value.every((entry) => typeof entry === "number" && entry >= 0 && entry <= 255)) {
+    return new Uint8Array(value);
+  }
+  return null;
 }
 
 function wipe(bytes) {
@@ -109,22 +117,36 @@ export function publicKeyFromSolanaKey(solanaKey) {
 async function signWithWebCrypto(message, seed, publicKey) {
   const subtle = globalThis.crypto?.subtle;
   if (!subtle) throw new Error("missing-webcrypto");
-  const key = await subtle.importKey(
-    "jwk",
-    { kty: "OKP", crv: "Ed25519", d: base64Url(seed), x: base64Url(publicKey), key_ops: ["sign"] },
-    { name: "Ed25519" },
-    false,
-    ["sign"],
-  );
-  return new Uint8Array(await subtle.sign({ name: "Ed25519" }, key, message));
+  const jwk = { kty: "OKP", crv: "Ed25519", d: base64Url(seed), x: base64Url(publicKey), key_ops: ["sign"] };
+  try {
+    const key = await subtle.importKey("jwk", jwk, { name: "Ed25519" }, false, ["sign"]);
+    return new Uint8Array(await subtle.sign({ name: "Ed25519" }, key, message));
+  } finally {
+    jwk.d = "";
+  }
+}
+
+function derivedPublicKey(seed) {
+  const nacl = globalThis.nacl;
+  if (!nacl?.sign?.keyPair?.fromSeed) return null;
+  const pair = nacl.sign.keyPair.fromSeed(seed);
+  try {
+    return Uint8Array.from(pair.publicKey);
+  } finally {
+    wipe(pair.secretKey);
+  }
 }
 
 function signWithTweetNaCl(message, seed, publicKey) {
   const nacl = globalThis.nacl;
   if (!nacl?.sign?.detached || !nacl.sign.keyPair?.fromSeed) throw new Error("missing-nacl");
   const pair = nacl.sign.keyPair.fromSeed(seed);
-  if (!bytesEqual(pair.publicKey, publicKey)) throw new Error("The key file does not contain a matching public key.");
-  return nacl.sign.detached(message, pair.secretKey);
+  try {
+    if (!bytesEqual(pair.publicKey, publicKey)) throw new Error("The key file does not contain a matching public key.");
+    return nacl.sign.detached(message, pair.secretKey);
+  } finally {
+    wipe(pair.secretKey);
+  }
 }
 
 /**
@@ -140,15 +162,23 @@ export async function signEd25519Detached(message, solanaKey, options = {}) {
   const address = encodeBase58(publicKey);
   let signature;
   try {
-    signature = await signWithWebCrypto(message, seed, publicKey);
-  } catch {
-    signature = signWithTweetNaCl(message, seed, publicKey);
+    const derived = derivedPublicKey(seed);
+    if (derived && !bytesEqual(derived, publicKey)) {
+      throw new Error("The key file does not contain a matching public key.");
+    }
+    try {
+      signature = await signWithWebCrypto(message, seed, publicKey);
+    } catch (error) {
+      if (String(error && error.message ? error.message : "").includes("matching public key")) throw error;
+      signature = signWithTweetNaCl(message, seed, publicKey);
+    }
+    if (!(signature instanceof Uint8Array) || signature.length !== 64) {
+      throw new Error("The key file could not sign this message.");
+    }
+    return { publicKey: address, signature: encodeBase58(signature), bytes: signature };
+  } finally {
+    if (options.wipeKey !== false) wipe(solanaKey);
   }
-  if (options.wipeKey !== false) wipe(solanaKey);
-  if (!(signature instanceof Uint8Array) || signature.length !== 64) {
-    throw new Error("The key file could not sign this message.");
-  }
-  return { publicKey: address, signature: encodeBase58(signature), bytes: signature };
 }
 
 /** Discover Wallet Standard wallets that implement solana:signMessage. */
@@ -197,7 +227,14 @@ export async function signWithStandardWallet(wallet, message, expectedAddress) {
   const signer = features[FEATURE_SIGN_MESSAGE];
   const results = await signer.signMessage({ account, message });
   const first = Array.isArray(results) ? results[0] : results;
+  const signedMessage = asByteArray(first && first.signedMessage);
+  if (signedMessage && !bytesEqual(signedMessage, message)) {
+    throw new Error("The wallet signed different bytes than the approval text on this page.");
+  }
   const bytes = toSignatureBytes(first);
+  if (typeof account.address !== "string" || account.address.length < 32 || account.address.length > 44) {
+    throw new Error("The wallet did not share an account.");
+  }
   return { publicKey: account.address, signature: encodeBase58(bytes), bytes, walletName: String(wallet.name || "wallet") };
 }
 

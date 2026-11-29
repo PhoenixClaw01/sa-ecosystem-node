@@ -125,7 +125,8 @@ export function canonicalHubPayload(payload) {
     prev: payload.prev,
     refs: {
       pip: payload.refs.pip,
-      txs: payload.refs.txs,
+      // parseHubPayload sorts txs before the node hashes. A raw file can list them in another order.
+      txs: Array.isArray(payload.refs.txs) ? [...payload.refs.txs].sort() : payload.refs.txs,
     },
     v: payload.v,
   };

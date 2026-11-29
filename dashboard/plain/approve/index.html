@@ -32,6 +32,12 @@
       <h2>Payload hash</h2>
       <p id="payload-hash" class="hash"></p>
       <p id="hash-note"></p>
+      <h2>Approval text</h2>
+      <p>This is the exact text a wallet or key file signs. It is the approval domain, one newline, and the hash. Nothing follows the hash.</p>
+      <pre id="approval-message"></pre>
+      <h2>Canonical payload</h2>
+      <p>The hash covers this payload, including fields that are not in the short summary.</p>
+      <pre id="canonical-payload"></pre>
       <h2>Summary</h2>
       <dl id="summary"></dl>
       <h2>Approvals already on the record</h2>

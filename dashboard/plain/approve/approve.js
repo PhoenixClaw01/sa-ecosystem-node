@@ -8,11 +8,14 @@
 import {
   APPROVAL_ENVELOPE_SCHEMA,
   DEFAULT_APPROVAL_HUB,
+  canonicalHubPayload,
   documentPayload,
   hubApprovalMessageText,
   hubUpdateHash,
 } from "../shared/hub-canonical.js";
 import {
+  decodeBase58,
+  encodeBase58,
   parseSolanaKeyFileText,
   signEd25519Detached,
   signUtf8Message,
@@ -22,9 +25,13 @@ import {
 const HUB_OWNER = "PhoenixClaw01";
 const HUB_REPO = "sa-ecosystem-hub";
 const HUB_API = `https://api.github.com/repos/${HUB_OWNER}/${HUB_REPO}`;
+const DIRECTORY_URL = "/hub/signers/directory.json";
 const HASH_PATTERN = /^[0-9a-f]{64}$/;
 const PR_PATTERN = /^[1-9][0-9]{0,9}$/;
 const SAFE_PATH = /^[A-Za-z0-9][A-Za-z0-9._/-]{0,240}\.json$/;
+const MAX_KEY_TEXT = 4096;
+const MAX_DIRECTORY_TEXT = 20_000;
+const MAX_GITHUB_BASE64 = 300_000;
 
 export function parseApproveQuery(search) {
   const params = new URLSearchParams(typeof search === "string" ? search.replace(/^\?/, "") : "");
@@ -141,15 +148,67 @@ function safeJsonPath(name) {
   return SAFE_PATH.test(trimmed) && !trimmed.includes("..") ? trimmed : null;
 }
 
+/** GitHub contents API returns base64 of the raw UTF-8 file, wrapped every 60 characters. */
+export function decodeGitHubBase64(content) {
+  const cleaned = String(content || "").replace(/\s/g, "");
+  if (!cleaned || cleaned.length > MAX_GITHUB_BASE64 || !/^[A-Za-z0-9+/]+={0,2}$/.test(cleaned)) return null;
+  if (cleaned.length % 4 === 1) return null;
+  const padded = cleaned.length % 4 === 0 ? cleaned : `${cleaned}${"=".repeat(4 - (cleaned.length % 4))}`;
+  let binary;
+  try {
+    binary = atob(padded);
+  } catch {
+    return null;
+  }
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index) & 0xff;
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return null;
+  }
+}
+
+function canonicalWalletAddress(value) {
+  if (typeof value !== "string") return null;
+  try {
+    const bytes = decodeBase58(value);
+    if (bytes.length !== 32) return null;
+    return encodeBase58(bytes) === value ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Display labels only. A missing or odd file yields an empty map, never an allowlist. */
+export function displayDirectoryFromJson(value) {
+  const map = Object.create(null);
+  if (!value || typeof value !== "object" || Array.isArray(value)) return map;
+  if (value.v !== 1 || !value.signers || typeof value.signers !== "object" || Array.isArray(value.signers)) return map;
+  for (const [key, entry] of Object.entries(value.signers)) {
+    if (!canonicalWalletAddress(key) || !entry || typeof entry !== "object" || Array.isArray(entry)) continue;
+    if (typeof entry.label !== "string" || typeof entry.device !== "string") continue;
+    if (!entry.label || entry.label.length > 80 || entry.device.length > 80) continue;
+    if (entry.label.trim() !== entry.label || entry.device.trim() !== entry.device) continue;
+    if (/[\r\n]/.test(entry.label) || /[\r\n]/.test(entry.device)) continue;
+    map[key] = { label: entry.label, device: entry.device };
+  }
+  return map;
+}
+
+function githubGet(fetchFn, url) {
+  return fetchFn(url, { headers: { Accept: "application/vnd.github+json" }, credentials: "omit" });
+}
+
 export async function loadRecordFromPullRequest(prNumber, expectedSha, fetchFn) {
   if (!Number.isInteger(prNumber) || prNumber < 1) throw new Error("The pull request number is not valid.");
   if (expectedSha && !HASH_PATTERN.test(expectedSha)) throw new Error("The expected hash must be 64 hex characters.");
-  const prResponse = await fetchFn(`${HUB_API}/pulls/${prNumber}`, { headers: { Accept: "application/vnd.github+json" } });
+  const prResponse = await githubGet(fetchFn, `${HUB_API}/pulls/${prNumber}`);
   if (!prResponse.ok) throw new Error("The pull request could not be read from the hub repository.");
   const pr = await prResponse.json();
   const headSha = typeof pr.head?.sha === "string" ? pr.head.sha : "";
   if (!/^[0-9a-f]{40}$/i.test(headSha)) throw new Error("The pull request head commit is not valid.");
-  const filesResponse = await fetchFn(`${HUB_API}/pulls/${prNumber}/files`, { headers: { Accept: "application/vnd.github+json" } });
+  const filesResponse = await githubGet(fetchFn, `${HUB_API}/pulls/${prNumber}/files`);
   if (!filesResponse.ok) throw new Error("The pull request files could not be read from the hub repository.");
   const files = await filesResponse.json();
   if (!Array.isArray(files)) throw new Error("The pull request files could not be read from the hub repository.");
@@ -157,13 +216,13 @@ export async function loadRecordFromPullRequest(prNumber, expectedSha, fetchFn) 
   for (const file of files) {
     const filename = safeJsonPath(file && file.filename);
     if (!filename) continue;
-    const contents = await fetchFn(`${HUB_API}/contents/${filename}?ref=${headSha}`, {
-      headers: { Accept: "application/vnd.github+json" },
-    });
+    const encoded = filename.split("/").map((segment) => encodeURIComponent(segment)).join("/");
+    const contents = await githubGet(fetchFn, `${HUB_API}/contents/${encoded}?ref=${headSha}`);
     if (!contents.ok) continue;
     const body = await contents.json();
     if (typeof body.encoding === "string" && body.encoding === "base64" && typeof body.content === "string") {
-      const text = atob(body.content.replaceAll("\n", ""));
+      const text = decodeGitHubBase64(body.content);
+      if (text === null) continue;
       let parsed;
       try {
         parsed = JSON.parse(text);
@@ -258,6 +317,8 @@ export async function presentRecord(doc, loaded, options = {}) {
     return false;
   }
   renderHash(doc, loaded.hash);
+  textOf(doc, "approval-message", loaded.message);
+  textOf(doc, "canonical-payload", canonicalHubPayload(loaded.payload));
   textOf(doc, "hash-note", expected ? "The recomputed hash matches the expected sha." : "The hash was computed on this page from the payload.");
   renderSummary(doc, loaded.payload, directory);
   renderApprovals(doc, loaded.document || { approvals: [] }, directory);
@@ -286,41 +347,102 @@ async function chooseCandidate(candidates, expectedSha, subtle) {
   throw new Error("The pull request contains more than one record. Add the expected sha to the page address.");
 }
 
+function screenShowsApproval(doc, loaded) {
+  const message = doc.getElementById("approval-message")?.textContent ?? "";
+  const hash = doc.getElementById("payload-hash")?.textContent ?? "";
+  const payload = doc.getElementById("canonical-payload")?.textContent ?? "";
+  let canonical = "";
+  try {
+    canonical = canonicalHubPayload(loaded.payload);
+  } catch {
+    return false;
+  }
+  return (
+    message === loaded.message &&
+    hash === loaded.hash &&
+    payload === canonical &&
+    loaded.message === `sa-ecosystem-node:hub-approval:v1\n${loaded.hash}` &&
+    !loaded.message.endsWith("\n")
+  );
+}
+
+async function fetchDisplayDirectory(fetchFn) {
+  try {
+    const response = await fetchFn(DIRECTORY_URL, { headers: { Accept: "application/json" }, credentials: "omit" });
+    if (!response || !response.ok) return Object.create(null);
+    const finalUrl = String(response.url || "");
+    if (finalUrl && !finalUrl.endsWith(DIRECTORY_URL)) return Object.create(null);
+    const text = typeof response.text === "function" ? await response.text() : "";
+    if (!text || text.length > MAX_DIRECTORY_TEXT) return Object.create(null);
+    return displayDirectoryFromJson(JSON.parse(text));
+  } catch {
+    return Object.create(null);
+  }
+}
+
 async function emitEnvelope(doc, state, signed, method, options) {
-  const directory = asDirectoryMap(options.directory);
+  const directory = asDirectoryMap(state.directory || options.directory);
+  const publicKey = canonicalWalletAddress(signed.publicKey);
+  let signatureBytes = null;
+  try {
+    signatureBytes = decodeBase58(signed.signature);
+  } catch {
+    signatureBytes = null;
+  }
+  if (!publicKey || !signatureBytes || signatureBytes.length !== 64 || encodeBase58(signatureBytes) !== signed.signature) {
+    say(doc, "The signature could not be read. Nothing was signed.");
+    return false;
+  }
   const allowlist = allowlistOf(options);
-  if (allowlist && !allowlist.has(signed.publicKey)) {
+  if (allowlist && !allowlist.has(publicKey)) {
     say(doc, "This public key is not on the allowlist. Nothing was signed.");
-    return;
+    return false;
   }
   const loaded = state.loaded;
-  if (!loaded) {
-    say(doc, "Load a record first.");
-    return;
+  if (!loaded || !screenShowsApproval(doc, loaded)) {
+    say(doc, "The approval text on screen does not match this record. Nothing was signed.");
+    return false;
   }
   const envelope = buildEnvelopeRecord({
     payload: loaded.payload,
     hash: loaded.hash,
     message: loaded.message,
-    publicKey: signed.publicKey,
+    publicKey,
     signature: signed.signature,
     method,
     signedAt: (options.now || new Date()).toISOString(),
     hub: options.hub,
   });
   textOf(doc, "envelope-file", `${JSON.stringify(envelope, null, 2)}\n`);
-  textOf(doc, "envelope-label", formatDirectoryLabel(signed.publicKey, directory[signed.publicKey]));
+  textOf(doc, "envelope-label", formatDirectoryLabel(publicKey, directory[publicKey]));
   setHidden(doc, "envelope-panel", false);
   state.envelope = envelope;
   say(doc, "Approval envelope stored on this page. Nothing was published.");
+  return true;
 }
 
 export function bindApprovePage(doc, options = {}) {
   const view = options.view || doc.defaultView || globalThis;
   const fetchFn = options.fetch || view.fetch?.bind(view) || globalThis.fetch;
   const subtle = options.subtle;
-  const state = { loaded: null, envelope: null, keyText: "" };
+  const state = { loaded: null, envelope: null, keyBytes: null, needsPin: false, directory: null };
   const query = parseApproveQuery((options.location || view.location)?.search || "");
+  const directoryPromise =
+    options.directory !== undefined ? Promise.resolve(asDirectoryMap(options.directory)) : fetchDisplayDirectory(fetchFn);
+
+  const directoryNow = async () => {
+    state.directory = asDirectoryMap(await directoryPromise);
+    return state.directory;
+  };
+
+  const dropKey = () => {
+    if (state.keyBytes) {
+      state.keyBytes.fill(0);
+      state.keyBytes = null;
+    }
+    const button = doc.getElementById("approve-key-file");
+    if (button) button.disabled = true;
+  };
 
   fillInput(doc, "pr-number", query.pr ? String(query.pr) : "");
   fillInput(doc, "expected-sha", query.sha || "");
@@ -334,9 +456,16 @@ export function bindApprovePage(doc, options = {}) {
   const adopt = async (document, extra = {}) => {
     const loaded = await hashRecord(document, subtle);
     const expected = extra.expectedSha ?? readExpectedSha();
-    const ok = await presentRecord(doc, loaded, { ...options, expectedSha: expected, prevPayload: extra.prevPayload || options.prevPayload });
+    const directory = await directoryNow();
+    const ok = await presentRecord(doc, loaded, {
+      ...options,
+      directory,
+      expectedSha: expected,
+      prevPayload: extra.prevPayload || options.prevPayload,
+    });
+    state.needsPin = false;
     state.loaded = ok ? loaded : null;
-    if (ok) say(doc, "Check the hash and the summary, then approve. Nothing has been published.");
+    if (ok) say(doc, "Check the approval text and the hash, then approve. Nothing has been published.");
   };
 
   const loadFromPr = async () => {
@@ -351,11 +480,19 @@ export function bindApprovePage(doc, options = {}) {
     try {
       const { candidates } = await loadRecordFromPullRequest(pr, expected, fetchFn);
       const loaded = await chooseCandidate(candidates, expected, subtle);
-      const ok = await presentRecord(doc, loaded, { ...options, expectedSha: expected });
+      const directory = await directoryNow();
+      const ok = await presentRecord(doc, loaded, { ...options, directory, expectedSha: expected });
       state.loaded = ok ? loaded : null;
-      if (ok) say(doc, "Check the hash and the summary, then approve. Nothing has been published.");
+      state.needsPin = Boolean(ok && !expected);
+      if (state.needsPin) {
+        setHidden(doc, "sign-actions", true);
+        say(doc, "Enter the expected payload sha256 before approving a pull request. Nothing was signed.");
+        return;
+      }
+      if (ok) say(doc, "Check the approval text and the hash, then approve. Nothing has been published.");
     } catch (error) {
       state.loaded = null;
+      state.needsPin = false;
       setHidden(doc, "preview", true);
       setHidden(doc, "sign-actions", true);
       say(doc, error && error.message ? error.message : "The record could not be loaded.");
@@ -387,15 +524,25 @@ export function bindApprovePage(doc, options = {}) {
     const file = input && input.files && input.files[0];
     const button = doc.getElementById("approve-key-file");
     if (!file) {
-      state.keyText = "";
-      if (button) button.disabled = true;
+      dropKey();
       return;
     }
     const reader = new (view.FileReader || FileReader)();
     reader.addEventListener("load", () => {
-      state.keyText = String(reader.result || "");
-      if (button) button.disabled = !state.keyText;
-      say(doc, "Key file loaded in this browser. It is not uploaded.");
+      const text = String(reader.result || "");
+      try {
+        if (text.length === 0 || text.length > MAX_KEY_TEXT) {
+          throw new Error("The key file must be a Solana JSON array of 64 bytes.");
+        }
+        const key = parseSolanaKeyFileText(text);
+        dropKey();
+        state.keyBytes = key;
+        if (button) button.disabled = false;
+        say(doc, "Key file loaded in this browser. It is not uploaded.");
+      } catch (error) {
+        dropKey();
+        say(doc, error && error.message ? error.message : "The key file could not be read.");
+      }
     });
     reader.readAsText(file);
   });
@@ -408,11 +555,24 @@ export function bindApprovePage(doc, options = {}) {
     }
   };
 
-  const signWithWallet = async (wallet) => {
+  const readyToSign = () => {
     if (!state.loaded) {
       say(doc, "Load a record first.");
-      return;
+      return false;
     }
+    if (state.needsPin) {
+      say(doc, "Enter the expected payload sha256 before approving a pull request. Nothing was signed.");
+      return false;
+    }
+    if (!screenShowsApproval(doc, state.loaded)) {
+      say(doc, "The approval text on screen does not match this record. Nothing was signed.");
+      return false;
+    }
+    return true;
+  };
+
+  const signWithWallet = async (wallet) => {
+    if (!readyToSign()) return;
     try {
       const signed = wallet
         ? await signWithStandardWallet(wallet, new TextEncoder().encode(state.loaded.message))
@@ -447,22 +607,24 @@ export function bindApprovePage(doc, options = {}) {
   });
 
   doc.getElementById("approve-key-file")?.addEventListener("click", () => {
-    if (!state.loaded) {
-      say(doc, "Load a record first.");
-      return;
-    }
-    if (!state.keyText) {
+    if (!readyToSign()) return;
+    const key = state.keyBytes;
+    if (!key) {
       say(doc, "Choose a key file first.");
       return;
     }
+    state.keyBytes = null;
+    const button = doc.getElementById("approve-key-file");
+    if (button) button.disabled = true;
     void (async () => {
-      let key;
       try {
-        key = parseSolanaKeyFileText(state.keyText);
         const signed = await signEd25519Detached(new TextEncoder().encode(state.loaded.message), key);
-        await emitEnvelope(doc, state, signed, "key-file", options);
+        const stored = await emitEnvelope(doc, state, signed, "key-file", options);
+        if (stored) say(doc, "Approval envelope stored on this page. The key file was cleared from this page. Nothing was published.");
       } catch (error) {
         say(doc, error && error.message ? error.message : "The key file could not sign. Nothing was published.");
+      } finally {
+        key.fill(0);
       }
     })();
   });

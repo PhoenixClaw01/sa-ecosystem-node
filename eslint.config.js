@@ -43,6 +43,7 @@ export default tseslint.config(
         URL: "readonly",
         URLSearchParams: "readonly",
         TextEncoder: "readonly",
+        TextDecoder: "readonly",
         Uint8Array: "readonly",
         atob: "readonly",
         Buffer: "readonly",

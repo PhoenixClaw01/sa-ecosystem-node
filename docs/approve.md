@@ -34,15 +34,15 @@ npm run sign-hub-update --   --keypair "$HOME/.config/sa-ecosystem-node/phoenix-
 
 Open `/plain/approve/` on the dashboard (for example `https://sa-ecosystem-node-dashboard.vercel.app/plain/approve/`).
 
-- With a hub pull request: `/plain/approve/?pr=<number>&sha=<64 hex>`. The page fetches the record from `PhoenixClaw01/sa-ecosystem-hub` at the pull request head, recomputes the hash, and refuses a mismatch. It does not render other query text.
+- With a hub pull request: `/plain/approve/?pr=<number>&sha=<64 hex>`. The page fetches the record from `PhoenixClaw01/sa-ecosystem-hub` at the pull request head, recomputes the hash, and refuses a mismatch. It does not offer signing until that expected sha256 is present and matches. It does not render other query text.
 - Or load a signed record file from disk. This is the laptop key-file path.
 
-The summary (kind, title or name, site, Discord, status, author, body, and a diff versus a loaded previous record) is taken from the payload fields and written as text. The full payload hash is always shown.
+The page shows the exact approval text: `sa-ecosystem-node:hub-approval:v1`, one newline, and the 64-character hash, with nothing after the hash. It also shows the canonical payload that hash covers. The short summary (kind, title or name, site, Discord, status, author, and body) is taken from the payload fields and written as text. The previous-record line shows the `prev` hash. This phase does not fetch the previous record.
 
 Approve with:
 
 - **A wallet**, through the Solana Wallet Standard `solana:signMessage` feature. Phantom, Solflare, Backpack, and any other compliant wallet use the same button. This page does not ship a per-wallet adapter and does not use a deep link. The call is `signMessage`. It is not a transaction and it moves no funds.
-- **A key file**, read with `<input type=file>` and signed in the browser. The file is not uploaded.
+- **A key file**, read with `<input type=file>` and signed in the browser. The file is not uploaded. The page holds the key bytes only until that sign click, then wipes them. It does not put them in storage, a log, or a request.
 
 Copy or share the envelope, then fold it into the record:
 
@@ -58,4 +58,4 @@ The page does not publish, does not POST the envelope, and does not upload a key
 
 ## Content Security Policy
 
-The `/plain/approve/` route may connect to `https://api.github.com` and `https://raw.githubusercontent.com` so it can read a public pull request. Other `/plain/` routes keep `connect-src 'self'`. `form-action` stays `'none'`, so the page cannot POST.
+The `/plain/approve/` route's `connect-src` adds `https://api.github.com` and `https://raw.githubusercontent.com`. The page requests `https://api.github.com` for the pull request and the same-origin file `/hub/signers/directory.json` for labels. It does not request `raw.githubusercontent.com`. Other `/plain/` routes keep `connect-src 'self'`. `form-action` stays `'none'`, so the page cannot POST.
