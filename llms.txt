@@ -2,7 +2,7 @@
 
 > Read-only Star Atlas ecosystem MCP: public game, DAO, and signed community reads. Apache-2.0. No sign-in, no API key, no writes, no private keys.
 
-- Official MCP Registry id: io.github.PhoenixClaw01/sa-ecosystem-node@1.0.3. This source tree is v1.0.3, and that version is published as latest in the Official MCP Registry.
+- Official MCP Registry id: io.github.PhoenixClaw01/sa-ecosystem-node@1.0.3. That id is published as latest in the Official MCP Registry. This source tree is v1.1.0. This change does not publish or deploy.
 - Live MCP: https://sa-ecosystem-node-dashboard.vercel.app/api/mcp
 - Discovery: https://sa-ecosystem-node-dashboard.vercel.app/.well-known/mcp.json
 - This file: https://sa-ecosystem-node-dashboard.vercel.app/llms.txt
@@ -12,7 +12,21 @@
 
 ## Point an agent here
 
-Connect any Streamable HTTP MCP client to the live endpoint above (24 read-only tools). Then read CONTRIBUTING.md, protocol/h2h/SPEC.md, and protocol/TRUST-ARCHITECTURE.md in this repository. Run `npm run verify` locally; it is lint, typecheck, tests, build, and the dashboard bundle check, offline, with no API keys.
+Connect any Streamable HTTP MCP client to the live endpoint above. This source tree registers 26 read-only tools. The running host serves the published build until a deploy, and this change does not deploy. Then read CONTRIBUTING.md, protocol/h2h/SPEC.md, and protocol/TRUST-ARCHITECTURE.md in this repository. Run `npm run verify` locally; it is lint, typecheck, tests, build, and the dashboard bundle check, offline, with no API keys.
+
+## Agent reads
+
+- Resources: sa-node://feeds/card, sa-node://trust-levels, sa-node://gaps, sa-node://tools
+- Prompts: read-the-directory, claim-a-listing
+- Bare call: directory_summary, trust_levels, and search_hub with no query
+- Tool results for directory reads include next_actions. Those hints name a tool, a resource, a prompt, or a public URL. They do not copy the caller's query.
+- Gap ledger: empty and unmatched directory reads are counted in-process from the existing telemetry event. The resource sa-node://gaps returns that projection. It stores no query text, identity, or address. The durable copy is the stdout JSON line (or an optional HTTP sink). See docs/telemetry.md.
+- Developer tool list: developers.json and https://sa-ecosystem-node-dashboard.vercel.app/developers.json
+- One-click install links are in PLUG-IN.md and developers.json. Existing Grok, Gemini CLI, Claude, and ChatGPT manifests stay.
+- Support: https://sa-ecosystem-node-dashboard.vercel.app/support/
+- Terms: https://sa-ecosystem-node-dashboard.vercel.app/terms/
+- Sitemap: https://sa-ecosystem-node-dashboard.vercel.app/sitemap.xml
+- Claim a listing: https://sa-ecosystem-node-dashboard.vercel.app/plain/claim/ and docs/claim-and-verify.md. trust_levels explains the labels. The node does not publish a claim and does not take payment.
 
 ## Architecture
 

@@ -1,0 +1,53 @@
+{
+  "name": "sa-ecosystem-node",
+  "sourceVersion": "1.1.0",
+  "registryVersion": "1.0.3",
+  "readOnly": true,
+  "endpoint": "https://sa-ecosystem-node-dashboard.vercel.app/api/mcp",
+  "tools": [
+    "list_star_systems",
+    "get_fleet",
+    "profile_key_audit",
+    "player_legacy",
+    "player_story",
+    "dao_overview",
+    "treasury_balances",
+    "pip_tracker",
+    "galaxy_overview",
+    "list_categories",
+    "hub_updates",
+    "list_listings",
+    "search_hub",
+    "claim_status",
+    "list_c4_markers",
+    "list_community_tools",
+    "data_health",
+    "list_proposals",
+    "get_proposal_votes",
+    "dao_revenue",
+    "dao_treasury_flows",
+    "dao_payments",
+    "treasury_history",
+    "ecofund_limit",
+    "trust_levels",
+    "directory_summary"
+  ],
+  "install": {
+    "cursor": "cursor://anysphere.cursor-deeplink/mcp/install?name=sa-ecosystem-node&config=eyJ1cmwiOiJodHRwczovL3NhLWVjb3N5c3RlbS1ub2RlLWRhc2hib2FyZC52ZXJjZWwuYXBwL2FwaS9tY3AifQ==",
+    "vscode": "vscode:mcp/install?%7B%22name%22%3A%22sa-ecosystem-node%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fsa-ecosystem-node-dashboard.vercel.app%2Fapi%2Fmcp%22%7D",
+    "claude": "claude mcp add --transport http sa-ecosystem-node https://sa-ecosystem-node-dashboard.vercel.app/api/mcp",
+    "gemini": "gemini extensions install https://github.com/PhoenixClaw01/sa-ecosystem-node",
+    "grok": "https://sa-ecosystem-node-dashboard.vercel.app/api/mcp",
+    "chatgpt": "https://sa-ecosystem-node-dashboard.vercel.app/api/mcp"
+  },
+  "pages": {
+    "support": "https://sa-ecosystem-node-dashboard.vercel.app/support/",
+    "terms": "https://sa-ecosystem-node-dashboard.vercel.app/terms/",
+    "llms": "https://sa-ecosystem-node-dashboard.vercel.app/llms.txt",
+    "developers": "https://sa-ecosystem-node-dashboard.vercel.app/developers.json",
+    "claim": "https://sa-ecosystem-node-dashboard.vercel.app/plain/claim/",
+    "directory": "https://sa-ecosystem-node-dashboard.vercel.app/plain/",
+    "sitemap": "https://sa-ecosystem-node-dashboard.vercel.app/sitemap.xml"
+  },
+  "note": "registryVersion is the published Official MCP Registry latest. sourceVersion is this tree. This file does not publish either."
+}

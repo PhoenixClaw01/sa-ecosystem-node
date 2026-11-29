@@ -812,9 +812,13 @@ describe("plain display privacy", () => {
 
     const publicHtml = htmlFiles(ROOT);
     expect(publicHtml.length).toBeGreaterThan(0);
-    // The front door links the listings page on purpose. No other public page does.
-    const frontDoor = path.join(ROOT, "dashboard/index.html");
-    for (const file of publicHtml.filter((entry) => entry !== frontDoor)) {
+    // The front door, support, and terms link the listings and claim pages on purpose.
+    const mayLinkPlain = new Set([
+      path.join(ROOT, "dashboard/index.html"),
+      path.join(ROOT, "dashboard/support/index.html"),
+      path.join(ROOT, "dashboard/terms/index.html"),
+    ]);
+    for (const file of publicHtml.filter((entry) => !mayLinkPlain.has(entry))) {
       expect(readFileSync(file, "utf8"), file).not.toContain("plain/");
     }
     for (const file of filesNamed(ROOT, "robots.txt")) {

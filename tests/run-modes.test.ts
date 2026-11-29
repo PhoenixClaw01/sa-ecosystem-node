@@ -164,7 +164,7 @@ describe("run mode boot", () => {
       try {
         const names = (await client.listTools()).tools.map((tool) => tool.name).sort();
         expect(names).toEqual([...READ_ONLY_TOOLS].sort());
-        expect(names).toHaveLength(24);
+        expect(names).toHaveLength(26);
         expect(names).not.toContain("submit_hub_update");
         expect(stderr.text).toMatch(/listening on stdio/);
         expect(stderr.text).not.toMatch(/supersecret|api-key/);

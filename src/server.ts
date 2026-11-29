@@ -12,6 +12,9 @@ import type { LegacyReaders } from "./legacy/read.js";
 import { createPlayerStoryReader } from "./legacy/story.js";
 import { summarizeGalaxyActivity } from "./game/summarize.js";
 import { SERVER_NAME, SERVER_VERSION } from "./version.js";
+import { withNextActions } from "./wayfinder/hints.js";
+import { registerWayfinder } from "./wayfinder/register.js";
+import { directorySummary } from "./wayfinder/summary.js";
 
 export { READ_ONLY_TOOLS } from "./tool-names.js";
 
@@ -305,19 +308,24 @@ export function createNodeServer(deps: NodeDeps, config: Config): McpServer {
     {
       title: "Search the hub",
       description:
-        "Search signed hub listings and guild listings by name, description, and tags, plus the display name of a player who opted in to a public story. A player who has not opted in is left out. The query is text, not an address. Nothing is uploaded. Read-only.",
+        "Search signed hub listings and guild listings by name, description, and tags, plus the display name of a player who opted in to a public story. A player who has not opted in is left out. The query is text, not an address. Omit query for a directory summary instead of a search. Nothing is uploaded. Read-only.",
       inputSchema: z.object({
-        query: z.string().describe("Text to match. At most 80 characters."),
+        query: z.string().max(80).optional().describe("Text to match. At most 80 characters. Omit it for a directory summary."),
       }),
       annotations: readOnlyAnnotations,
     },
     async ({ query }) => {
       try {
-        return jsonResult({
-          readOnly: true,
-          disclaimer: DISCLAIMER,
-          ...(await deps.searchDirectory({ query }, (wallet) => playerDisplayName(deps, wallet))),
-        });
+        const trimmed = query?.trim() ?? "";
+        if (!trimmed) return jsonResult(await directorySummary(deps));
+        const found = await deps.searchDirectory({ query: trimmed }, (wallet) => playerDisplayName(deps, wallet));
+        return jsonResult(
+          withNextActions("search_hub", {
+            readOnly: true,
+            disclaimer: DISCLAIMER,
+            ...found,
+          }),
+        );
       } catch (error) {
         return failure(error);
       }
@@ -325,6 +333,7 @@ export function createNodeServer(deps: NodeDeps, config: Config): McpServer {
   );
 
   registerDaoTools(server, deps);
+  registerWayfinder(server, deps);
 
   return server;
 }

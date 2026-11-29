@@ -133,7 +133,7 @@ describe("recorded MCP shapes", () => {
     expect(recorded.label).toBe("recorded MCP shapes");
     expect(recorded.network).toBe(false);
     expect(recorded.tools.map((tool) => tool.name)).toEqual([...READ_ONLY_TOOLS]);
-    expect(recorded.tools).toHaveLength(24);
+    expect(recorded.tools).toHaveLength(26);
     const community = recorded.tools.find((tool) => tool.name === "list_community_tools");
     expect(community?.inputSchema).toMatchObject({ type: "object" });
     const text = JSON.stringify(recorded);

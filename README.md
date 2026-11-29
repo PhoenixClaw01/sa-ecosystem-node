@@ -4,7 +4,7 @@ A read-only ecosystem node inspired by Star Atlas. It is an MCP server anyone ca
 
 This is not an ATMTA product, and the product name is not Star Atlas. It holds no funds, no game keys, and no Council keys. The server does not sign, and it does not write to any chain.
 
-**Status:** public v1.0.3. Game reads use the z.ink test realm. Treasury, proposals, and player records use public mainnet data. Licensed under [Apache-2.0](LICENSE) ([NOTICE](NOTICE)). Hub listings, guild records, descriptions, and lore are CC BY 4.0, as the hub repository states. Each project keeps the rights to its own name and logo.
+**Status:** source tree v1.1.0. The Official MCP Registry latest stays v1.0.3. This change does not publish or deploy. Game reads use the z.ink test realm. Treasury, proposals, and player records use public mainnet data. Licensed under [Apache-2.0](LICENSE) ([NOTICE](NOTICE)). Hub listings, guild records, descriptions, and lore are CC BY 4.0, as the hub repository states. Each project keeps the rights to its own name and logo.
 
 **New here?** One-screen plug-in page: [PLUG-IN.md](PLUG-IN.md).
 
@@ -13,7 +13,7 @@ The public node is [https://sa-ecosystem-node-dashboard.vercel.app](https://sa-e
 This deployment uses threshold 2 with `HUB_ALLOW_AUTHOR_APPROVAL=true`. Today a record needs 2 distinct allowlisted keys; the author's own approval counts. Since M5 the live approvals are two Phoenix agent keys in `hub/signers/agents.json`: the Phoenix Collective author and Phoenix reviewer. The player wallet stays on the default allowlist and is not that second approval. `HUB_GIT_REPO`, `HUB_GIT_COMMIT`, and `HUB_STORE_MANIFEST_HASH` are set. On 1 November 2026 the pinned commit was `f064f18db1da60c4f3e562d4064c8f344042e97e`.
 
 - [Plug in (one screen)](PLUG-IN.md)
-- [Spec v1.0.3](docs/spec.md)
+- [Spec v1.1.0](docs/spec.md)
 - [Hosting](docs/hosting.md)
 - [Decentralization](docs/decentralization.md) (what is live, then the later design)
 - [Claim and verify](docs/claim-and-verify.md)
@@ -54,7 +54,7 @@ Public RPC URLs have safe defaults (`https://testnet-rpc.z.ink` for game data). 
 | `list_categories` | The v0 category ids. Approved members stay unknown |
 | `hub_updates` | Signed updates from a public git repo pinned to a commit. The manifest hash is checked first. An allowlisted update needs enough distinct allowlisted approvals. Claim records and attestation records are left out. A listing or guild update signed by a claimant is included only when that claim is active. It does not change the signer set. An empty allowlist still rejects curator updates |
 | `list_listings` | Signed business listings from that same pinned store. Filter by stream, category, or status. Expired listings stay hidden unless `includeExpired` is set, and those rows are marked expired. Each row names the signer and includes a plain `signedMeaning` line. An optional `image` is a public png, jpeg, or webp logo covered by the signature. The node does not take payment and does not upload images |
-| `search_hub` | One text query over signed listings and guild listings (names, descriptions, tags) and the display name of a player who opted in. Players who did not opt in are left out. Nothing is uploaded |
+| `search_hub` | One text query over signed listings and guild listings (names, descriptions, tags) and the display name of a player who opted in. Players who did not opt in are left out. Omit `query` for a directory summary instead of a search. Nothing is uploaded |
 | `list_c4_markers` | H2H feed `h2h.c4-markers.v1`: one marker per current signed listing and guild listing. Every marker is in orbit with no coordinates until a signed `c4-anchor` kind exists. Also `GET /c4-markers.json` |
 | `list_community_tools` | H2H feed `h2h.community-tools.v1`: the curated list in `protocol/h2h/community-tools.json`, including the Community developers and Game publisher packages categories. Add a tool with one PR. Every row is a pointer only. Also `GET /community-tools.json` |
 | `claim_status` | Claim state for one listing identity, or for every claim in the pinned hub. Players need a matching player-profile key. Guilds and businesses need a curator countersign. X and Discord stay self-attested unless a trusted verifier attestation is current |
@@ -66,6 +66,8 @@ Public RPC URLs have safe defaults (`https://testnet-rpc.z.ink` for game data). 
 | `dao_payments` | Payment ledger from that same cache |
 | `treasury_history` | Balance over time from that same cache |
 | `ecofund_limit` | PIP-23 Ecosystem Fund refill, 5% limit, and next-quarter figure |
+| `trust_levels` | What signed, claimed, and self-attested labels mean. A shown trust level is not built. Read-only. It does not take a payment or decide a claim |
+| `directory_summary` | Counts of current listings, guild markers, and claims, and where a player or a business starts a claim. No query. Read-only |
 
 `submit_hub_update` is a type only. It is not an MCP tool. `hub_updates` verifies detached ed25519 signatures and does not sign. On-chain approval anchors are not implemented.
 
@@ -313,7 +315,7 @@ Anyone can run this process. [docs/hosting.md](docs/hosting.md) is the full matr
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/new/template?template=https://github.com/PhoenixClaw01/sa-ecosystem-node)
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/PhoenixClaw01/sa-ecosystem-node)
 
-A public Node process (`PUBLIC_NODE=1`) stays read-only. It refuses to start when `allowedHosts` is empty or `*` unless `ALLOW_ANY_HOST=1` is set. The Docker image, Compose file, Fly config, and Render config do not set that opt-in. Set `ALLOWED_HOSTS` to the hostname clients use, or startup exits. `POST /submit` and every other non-MCP path return 404. Each client key is limited by `rateLimitMax` / `rateLimitWindowMs`. The key is the socket address unless `TRUST_PROXY=1`, which the Vercel configs set. The limiter is in memory on each instance. Request bodies over `maxRequestBytes` (default 512 KiB) are refused with HTTP 413 before a tool runs. The MCP list is the 24 read-only tools. `submit_hub_update` is not one of them.
+A public Node process (`PUBLIC_NODE=1`) stays read-only. It refuses to start when `allowedHosts` is empty or `*` unless `ALLOW_ANY_HOST=1` is set. The Docker image, Compose file, Fly config, and Render config do not set that opt-in. Set `ALLOWED_HOSTS` to the hostname clients use, or startup exits. `POST /submit` and every other non-MCP path return 404. Each client key is limited by `rateLimitMax` / `rateLimitWindowMs`. The key is the socket address unless `TRUST_PROXY=1`, which the Vercel configs set. The limiter is in memory on each instance. Request bodies over `maxRequestBytes` (default 512 KiB) are refused with HTTP 413 before a tool runs. The MCP list is the 26 read-only tools. `submit_hub_update` is not one of them.
 
 The MCP server is the product. The dashboard is a thin demo of the same balance reader: one `getMultipleAccounts` call, then the treasury cache if that read fails. `data_health` reports that wallet-balance check as `live` or `cached`.
 
@@ -328,7 +330,7 @@ Live balances still answer when the cache file is absent. History and payment to
 
 ## Public MCP endpoint
 
-The live read-only endpoint is [https://sa-ecosystem-node-dashboard.vercel.app/api/mcp](https://sa-ecosystem-node-dashboard.vercel.app/api/mcp). No sign-in and no API key. A short discovery file is at [https://sa-ecosystem-node-dashboard.vercel.app/.well-known/mcp.json](https://sa-ecosystem-node-dashboard.vercel.app/.well-known/mcp.json). [`server.json`](server.json) is the MCP Registry document for that remote endpoint (`io.github.PhoenixClaw01/sa-ecosystem-node`, schema `2025-12-11`). The official registry lists that name at version `1.0.3` (latest).
+The live read-only endpoint is [https://sa-ecosystem-node-dashboard.vercel.app/api/mcp](https://sa-ecosystem-node-dashboard.vercel.app/api/mcp). No sign-in and no API key. A short discovery file is at [https://sa-ecosystem-node-dashboard.vercel.app/.well-known/mcp.json](https://sa-ecosystem-node-dashboard.vercel.app/.well-known/mcp.json). [`server.json`](server.json) is the MCP Registry document for that remote endpoint (`io.github.PhoenixClaw01/sa-ecosystem-node`, schema `2025-12-11`). The official registry lists that name at version `1.0.3` (latest). This source tree is `1.1.0`.
 
 A machine-readable index for agents is [llms.txt](llms.txt), also served at [https://sa-ecosystem-node-dashboard.vercel.app/llms.txt](https://sa-ecosystem-node-dashboard.vercel.app/llms.txt).
 
@@ -377,7 +379,7 @@ The live read-only MCP is:
 https://sa-ecosystem-node-dashboard.vercel.app/api/mcp
 ```
 
-No sign-in and no API key. 24 read-only tools. The same URL is in [`server.json`](server.json) and at [/.well-known/mcp.json](https://sa-ecosystem-node-dashboard.vercel.app/.well-known/mcp.json). The Official MCP Registry lists `io.github.PhoenixClaw01/sa-ecosystem-node@1.0.3`.
+No sign-in and no API key. This source tree has 26 read-only tools. The same URL is in [`server.json`](server.json) and at [/.well-known/mcp.json](https://sa-ecosystem-node-dashboard.vercel.app/.well-known/mcp.json). The Official MCP Registry lists `io.github.PhoenixClaw01/sa-ecosystem-node@1.0.3`. Support and terms for a directory listing are [/support/](https://sa-ecosystem-node-dashboard.vercel.app/support/) and [/terms/](https://sa-ecosystem-node-dashboard.vercel.app/terms/). One-click install links are in [developers.json](developers.json). This change does not publish the registry listing.
 
 - **Grok Build:** add the URL above as a remote MCP server. This repository includes [`.mcp.json`](.mcp.json) and [`.grok-plugin/plugin.json`](.grok-plugin/plugin.json) so a plugin install uses that same URL. A later listing in the [xAI plugin marketplace](https://github.com/xai-org/plugin-marketplace) can reference this repo; that listing is not part of this change.
 - **Gemini CLI:** this repository includes [`gemini-extension.json`](gemini-extension.json). Install from the default branch, after these files are on it, with `gemini extensions install https://github.com/PhoenixClaw01/sa-ecosystem-node`. You can also add the URL as an MCP server in `settings.json` with `"type": "http"` and `"url"`.

@@ -71,7 +71,9 @@ describe("plain claim page", () => {
     expect(html).not.toMatch(/\son\w+=/);
     expect(source).not.toMatch(/\bfetch\s*\(|innerHTML|submit_hub_update|\/submit|DISCORD_CLIENT_SECRET|discord\.com\/api/);
     expect(home).toContain('href="/plain/claim/"');
-    expect(home).toContain(">Claim a player listing</a>");
+    expect(home).toContain(">Claim a player or business listing</a>");
+    expect(home).toContain('href="/support/"');
+    expect(home).toContain('href="/terms/"');
     const config = JSON.parse(readFileSync(path.join(ROOT, "dashboard/vercel.json"), "utf8")) as {
       headers: { source: string; headers: { key: string; value: string }[] }[];
     };

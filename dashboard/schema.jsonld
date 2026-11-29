@@ -1,0 +1,14 @@
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Star Atlas ecosystem node",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any",
+  "isAccessibleForFree": true,
+  "dateModified": "2026-11-29",
+  "description": "Read-only MCP for public Star Atlas ecosystem, DAO, and signed community records. No sign-in. No payment.",
+  "url": "https://sa-ecosystem-node-dashboard.vercel.app/api/mcp",
+  "softwareHelp": "https://sa-ecosystem-node-dashboard.vercel.app/support/",
+  "termsOfService": "https://sa-ecosystem-node-dashboard.vercel.app/terms/",
+  "license": "https://www.apache.org/licenses/LICENSE-2.0"
+}

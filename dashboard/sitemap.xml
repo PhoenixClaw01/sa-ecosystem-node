@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://sa-ecosystem-node-dashboard.vercel.app/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://sa-ecosystem-node-dashboard.vercel.app/plain/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://sa-ecosystem-node-dashboard.vercel.app/plain/claim/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://sa-ecosystem-node-dashboard.vercel.app/playground/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://sa-ecosystem-node-dashboard.vercel.app/support/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://sa-ecosystem-node-dashboard.vercel.app/terms/</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://sa-ecosystem-node-dashboard.vercel.app/llms.txt</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://sa-ecosystem-node-dashboard.vercel.app/developers.json</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://sa-ecosystem-node-dashboard.vercel.app/.well-known/mcp.json</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://sa-ecosystem-node-dashboard.vercel.app/.well-known/h2h-card.json</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://sa-ecosystem-node-dashboard.vercel.app/c4-markers.json</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://sa-ecosystem-node-dashboard.vercel.app/community-tools.json</loc><lastmod>2026-11-29</lastmod></url>
+</urlset>

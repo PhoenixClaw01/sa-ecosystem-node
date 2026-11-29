@@ -98,6 +98,8 @@ export const SHOWN_TOOLS = [
   "list_community_tools",
   "claim_status",
   "data_health",
+  "trust_levels",
+  "directory_summary",
 ];
 
 /** Plain descriptions this page shows instead of the server's wording. The tools are unchanged. */

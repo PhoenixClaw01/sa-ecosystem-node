@@ -104,15 +104,15 @@ var QUERY_FEEDS = {
 };
 function h2hFeedFor(request) {
   if (request.method !== "GET" && request.method !== "HEAD") return null;
-  let url2;
+  let url3;
   try {
-    url2 = new URL(request.url);
+    url3 = new URL(request.url);
   } catch {
     return null;
   }
-  const byPath = H2H_FEED_PATHS[url2.pathname];
+  const byPath = H2H_FEED_PATHS[url3.pathname];
   if (byPath) return byPath;
-  const query = url2.searchParams.get("h2h");
+  const query = url3.searchParams.get("h2h");
   if (query !== null && Object.hasOwn(QUERY_FEEDS, query)) return QUERY_FEEDS[query] ?? null;
   return null;
 }
@@ -171,8 +171,73 @@ var READ_ONLY_TOOLS = [
   "dao_treasury_flows",
   "dao_payments",
   "treasury_history",
-  "ecofund_limit"
+  "ecofund_limit",
+  "trust_levels",
+  "directory_summary"
 ];
+
+// src/wayfinder/gaps.ts
+var GAP_TOOLS = ["search_hub", "claim_status", "list_listings", "list_c4_markers"];
+var GAP_ENUM_FIELDS = [
+  "stream",
+  "category",
+  "status",
+  "kind",
+  "direction",
+  "mint",
+  "wallet_role",
+  "granularity",
+  "include_expired",
+  "include_internal",
+  "include_fees",
+  "allow_partial",
+  "anchored",
+  "story_status"
+];
+var GAP_TOOL_SET = new Set(GAP_TOOLS);
+var MAX_GAPS = 32;
+var rows = /* @__PURE__ */ new Map();
+function noteDirectoryGap(event) {
+  const tool2 = event.tool;
+  const outcome = event.outcome;
+  if (typeof tool2 !== "string" || !GAP_TOOL_SET.has(tool2)) return;
+  if (outcome !== "empty" && outcome !== "unmatched") return;
+  const enums = {};
+  for (const field of GAP_ENUM_FIELDS) {
+    const value = event[field];
+    if (typeof value === "string" || typeof value === "boolean") enums[field] = value;
+  }
+  const key = `${tool2}
+${outcome}
+${JSON.stringify(enums)}`;
+  const previous = rows.get(key);
+  const lastSeen = typeof event.called_at === "string" ? event.called_at : (/* @__PURE__ */ new Date()).toISOString();
+  rows.set(key, {
+    tool: tool2,
+    outcome,
+    count: (previous?.count ?? 0) + 1,
+    last_seen: lastSeen,
+    enums
+  });
+  if (rows.size <= MAX_GAPS) return;
+  let oldestKey = null;
+  let oldestSeen = "";
+  for (const [rowKey, row] of rows) {
+    if (oldestKey === null || row.last_seen < oldestSeen) {
+      oldestKey = rowKey;
+      oldestSeen = row.last_seen;
+    }
+  }
+  if (oldestKey) rows.delete(oldestKey);
+}
+function gapLedger() {
+  return {
+    schema: "sa-node.gaps.v1",
+    readOnly: true,
+    gaps: [...rows.values()],
+    note: "In-process projection of empty and unmatched directory reads. The durable copy is the existing tool-telemetry event: one JSON line on stdout, or an optional HTTP sink when the operator turns that on. This list stores the tool name, the outcome, a count, a time, and the same fixed enum fields telemetry already keeps. It does not store query text, identities, addresses, or headers. A fresh process starts empty."
+  };
+}
 
 // src/telemetry.ts
 var TOOL_OUTCOMES = ["ok", "empty", "unmatched", "invalid_args", "error"];
@@ -278,17 +343,17 @@ function readTelemetryConfig(env = process.env, options) {
   }
   const mode = sinkMode(env.MCP_TELEMETRY_SINK);
   if (mode === "off") return null;
-  const url2 = sinkUrl(env.MCP_TELEMETRY_URL);
+  const url3 = sinkUrl(env.MCP_TELEMETRY_URL);
   if (mode === "http") {
-    if (!url2) return null;
-    return httpConfig(env, url2, "http", options, write);
+    if (!url3) return null;
+    return httpConfig(env, url3, "http", options, write);
   }
   if (mode === "both") {
-    if (url2) return httpConfig(env, url2, "both", options, write);
+    if (url3) return httpConfig(env, url3, "both", options, write);
     return stdoutConfig(env, options, write);
   }
   if (mode === "stdout") return stdoutConfig(env, options, write);
-  if (url2) return httpConfig(env, url2, "http", options, write);
+  if (url3) return httpConfig(env, url3, "http", options, write);
   if (isTestEnv(env)) return null;
   return stdoutConfig(env, options, write);
 }
@@ -317,9 +382,15 @@ function createToolTelemetry(options) {
             const message = messageFor(payload, call.id, only);
             const classified = classifyCall(call, message, status2);
             const event = sealEvent(call, classified, config2.env, calledAt, latencyMs);
-            if (event) send(config2, event, (work) => {
-              chain = chain.then(() => work).catch(() => void 0);
-            });
+            if (event) {
+              try {
+                noteDirectoryGap(event);
+              } catch {
+              }
+              send(config2, event, (work) => {
+                chain = chain.then(() => work).catch(() => void 0);
+              });
+            }
           } catch {
           }
         }
@@ -367,9 +438,9 @@ function resolveRequestWaitUntil() {
   const fallback = globalThis.waitUntil;
   return typeof fallback === "function" ? fallback : void 0;
 }
-function argumentMeta(tool, args) {
+function argumentMeta(tool2, args) {
   if (!args || typeof args !== "object" || Array.isArray(args)) return {};
-  if (tool !== "unknown" && !TOOL_NAMES.has(tool)) return {};
+  if (tool2 !== "unknown" && !TOOL_NAMES.has(tool2)) return {};
   const record4 = args;
   const meta2 = {};
   const stream = enumValue(record4.stream, STREAMS);
@@ -430,14 +501,14 @@ function stdoutConfig(env, options, write) {
     waitUntil: options?.waitUntil
   };
 }
-function httpConfig(env, url2, kind, options, write) {
+function httpConfig(env, url3, kind, options, write) {
   return {
     kind,
-    url: url2,
+    url: url3,
     key: sinkKey(env.MCP_TELEMETRY_KEY),
     env: coarseEnv(env),
     timeoutMs: timeoutMs(env.MCP_TELEMETRY_TIMEOUT_MS),
-    rest: restTable(url2),
+    rest: restTable(url3),
     fetch: options?.fetch ?? globalThis.fetch,
     write,
     waitUntil: options?.waitUntil
@@ -540,8 +611,8 @@ function send(config2, event, track) {
     }
     if (config2.kind !== "both") return;
   }
-  const url2 = config2.url;
-  if (!url2) return;
+  const url3 = config2.url;
+  if (!url3) return;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), config2.timeoutMs);
   if (typeof timer === "object" && timer && "unref" in timer && typeof timer.unref === "function") timer.unref();
@@ -557,7 +628,7 @@ function send(config2, event, track) {
     }
   }
   const work = Promise.resolve().then(
-    () => config2.fetch(url2, {
+    () => config2.fetch(url3, {
       method: "POST",
       headers,
       body,
@@ -654,17 +725,17 @@ function classifyFailure(message) {
   }
   return { outcome: "error", result_count: null, error_class: "upstream" };
 }
-function classifySuccess(tool, data, lookupFiltered) {
+function classifySuccess(tool2, data, lookupFiltered) {
   if (data.populated === false) return { outcome: "empty", result_count: 0, error_class: null };
-  if (tool === "player_story") return classifyStory(data);
-  if (tool === "player_legacy") return classifyLegacy(data);
-  if (tool === "dao_overview") return classifyOverview(data);
-  if (tool === "ecofund_limit") return { outcome: "ok", result_count: 1, error_class: null };
-  const spec = COUNT_FIELD[tool];
+  if (tool2 === "player_story") return classifyStory(data);
+  if (tool2 === "player_legacy") return classifyLegacy(data);
+  if (tool2 === "dao_overview") return classifyOverview(data);
+  if (tool2 === "ecofund_limit") return { outcome: "ok", result_count: 1, error_class: null };
+  const spec = COUNT_FIELD[tool2];
   if (!spec) return { outcome: "ok", result_count: null, error_class: null };
   const count2 = spec.kind === "number" ? numberCount(data[spec.field]) : arrayCount(data[spec.field]);
   if (count2 === null) return { outcome: "ok", result_count: null, error_class: null };
-  if (count2 === 0 && (tool === "get_fleet" || tool === "claim_status" && lookupFiltered)) {
+  if (count2 === 0 && (tool2 === "get_fleet" || tool2 === "claim_status" && lookupFiltered)) {
     return { outcome: "unmatched", result_count: 0, error_class: null };
   }
   if (count2 === 0) return { outcome: "empty", result_count: 0, error_class: null };
@@ -820,15 +891,16 @@ function timeoutMs(value) {
   if (!Number.isInteger(parsed)) return DEFAULT_TIMEOUT_MS;
   return Math.min(MAX_TIMEOUT_MS, Math.max(MIN_TIMEOUT_MS, parsed));
 }
-function restTable(url2) {
+function restTable(url3) {
   try {
-    return new URL(url2).pathname.includes("/rest/v1/");
+    return new URL(url3).pathname.includes("/rest/v1/");
   } catch {
     return false;
   }
 }
 
 // src/public-mcp.ts
+var PUBLIC_MCP_URL = "https://sa-ecosystem-node-dashboard.vercel.app/api/mcp";
 var REQUEST_TIMEOUT_MS = 2e4;
 var MAX_RESPONSE_BYTES = 512 * 1024;
 var MAX_REQUEST_BYTES = 512 * 1024;
@@ -1507,9 +1579,9 @@ function moduleLivesInPackage(root, moduleDir) {
   const top = relative.split(path.sep)[0];
   return top === "src" || top === "dist" || top === "dashboard";
 }
-function redactRpcUrl(url2) {
+function redactRpcUrl(url3) {
   try {
-    const parsed = new URL(url2);
+    const parsed = new URL(url3);
     parsed.username = "";
     parsed.password = "";
     parsed.search = "";
@@ -3465,21 +3537,21 @@ var asciiTabOrNewline = /[\t\n\r]/g;
 function stripTabAndNewline(value) {
   return value.replace(asciiTabOrNewline, "");
 }
-function urlHostnameOk(url2, hostname) {
+function urlHostnameOk(url3, hostname) {
   hostname.lastIndex = 0;
-  return hostname.test(url2.hostname);
+  return hostname.test(url3.hostname);
 }
-function urlProtocolOk(url2, protocol) {
+function urlProtocolOk(url3, protocol) {
   protocol.lastIndex = 0;
-  return protocol.test(url2.protocol.endsWith(":") ? url2.protocol.slice(0, -1) : url2.protocol);
+  return protocol.test(url3.protocol.endsWith(":") ? url3.protocol.slice(0, -1) : url3.protocol);
 }
 var $ZodURL = /* @__PURE__ */ $constructor("$ZodURL", (inst, def) => {
   $ZodStringFormat.init(inst, def);
   inst._zod.check = (payload) => {
     try {
       const trimmed = payload.value.trim();
-      const url2 = validateURL(trimmed, def);
-      if (url2 === URL_BAD_FORMAT) {
+      const url3 = validateURL(trimmed, def);
+      if (url3 === URL_BAD_FORMAT) {
         payload.issues.push({
           code: "invalid_format",
           format: "url",
@@ -3490,7 +3562,7 @@ var $ZodURL = /* @__PURE__ */ $constructor("$ZodURL", (inst, def) => {
         });
         return;
       }
-      if (url2 === URL_UNPARSEABLE) {
+      if (url3 === URL_UNPARSEABLE) {
         payload.issues.push({
           code: "invalid_format",
           format: "url",
@@ -3500,11 +3572,11 @@ var $ZodURL = /* @__PURE__ */ $constructor("$ZodURL", (inst, def) => {
         });
         return;
       }
-      if (url2 === true) {
+      if (url3 === true) {
         payload.value = stripTabAndNewline(trimmed);
         return;
       }
-      if (def.hostname && !urlHostnameOk(url2, def.hostname)) {
+      if (def.hostname && !urlHostnameOk(url3, def.hostname)) {
         payload.issues.push({
           code: "invalid_format",
           format: "url",
@@ -3515,7 +3587,7 @@ var $ZodURL = /* @__PURE__ */ $constructor("$ZodURL", (inst, def) => {
           continue: !def.abort
         });
       }
-      if (def.protocol && !urlProtocolOk(url2, def.protocol)) {
+      if (def.protocol && !urlProtocolOk(url3, def.protocol)) {
         payload.issues.push({
           code: "invalid_format",
           format: "url",
@@ -3526,7 +3598,7 @@ var $ZodURL = /* @__PURE__ */ $constructor("$ZodURL", (inst, def) => {
           continue: !def.abort
         });
       }
-      payload.value = def.normalize ? url2.href : stripTabAndNewline(trimmed);
+      payload.value = def.normalize ? url3.href : stripTabAndNewline(trimmed);
       return;
     } catch (_2) {
       payload.issues.push({
@@ -9216,8 +9288,8 @@ var SafeUrlSchema = url().superRefine((val, ctx) => {
     });
     return NEVER;
   }
-}).refine((url2) => {
-  const u2 = new URL(url2);
+}).refine((url3) => {
+  const u2 = new URL(url3);
   return u2.protocol !== "javascript:" && u2.protocol !== "data:" && u2.protocol !== "vbscript:";
 }, { message: "URL cannot use javascript:, data:, or vbscript: scheme" });
 var OAuthProtectedResourceMetadataSchema = looseObject({
@@ -11982,9 +12054,9 @@ function enforceDeletedFields(method, result) {
     return next;
   };
   const tools = result.tools;
-  if (method === "tools/list" && Array.isArray(tools) && tools.some((tool) => isPlainObject$4(tool) && "execution" in tool)) copy().tools = tools.map((tool) => {
-    if (!isPlainObject$4(tool) || !("execution" in tool)) return tool;
-    const rest = { ...tool };
+  if (method === "tools/list" && Array.isArray(tools) && tools.some((tool2) => isPlainObject$4(tool2) && "execution" in tool2)) copy().tools = tools.map((tool2) => {
+    if (!isPlainObject$4(tool2) || !("execution" in tool2)) return tool2;
+    const rest = { ...tool2 };
     delete rest["execution"];
     return rest;
   });
@@ -22788,12 +22860,12 @@ var McpServer = class {
   * @internal
   */
   toolInputSchemaJson(name) {
-    const tool = this._registeredTools[name];
-    if (tool === void 0 || !tool.enabled) return void 0;
+    const tool2 = this._registeredTools[name];
+    if (tool2 === void 0 || !tool2.enabled) return void 0;
     if (Object.hasOwn(this._toolInputSchemaJson, name)) return this._toolInputSchemaJson[name];
-    if (tool.inputSchema === void 0) return EMPTY_OBJECT_JSON_SCHEMA;
+    if (tool2.inputSchema === void 0) return EMPTY_OBJECT_JSON_SCHEMA;
     try {
-      const json = standardSchemaToJsonSchema(tool.inputSchema, "input");
+      const json = standardSchemaToJsonSchema(tool2.inputSchema, "input");
       this._toolInputSchemaJson[name] = json;
       return json;
     } catch {
@@ -22835,9 +22907,9 @@ var McpServer = class {
       case "tools/call": {
         const toolName = context.request.params?.name;
         if (typeof toolName !== "string") return;
-        const tool = this._registeredTools[toolName];
-        if (tool === void 0 || !tool.enabled) return;
-        return tool.scopeChallenge?.(context);
+        const tool2 = this._registeredTools[toolName];
+        if (tool2 === void 0 || !tool2.enabled) return;
+        return tool2.scopeChallenge?.(context);
       }
       case "resources/read": {
         const resourceUri = context.request.params?.uri;
@@ -22848,17 +22920,17 @@ var McpServer = class {
         } catch {
           return;
         }
-        const resource = this._registeredResources[uri.toString()];
-        if (resource !== void 0) return resource.enabled ? resource.scopeChallenge?.(context) : void 0;
+        const resource2 = this._registeredResources[uri.toString()];
+        if (resource2 !== void 0) return resource2.enabled ? resource2.scopeChallenge?.(context) : void 0;
         for (const template of Object.values(this._registeredResourceTemplates)) if (template.resourceTemplate.uriTemplate.match(uri.toString())) return template.enabled ? template.scopeChallenge?.(context) : void 0;
         return;
       }
       case "prompts/get": {
         const promptName = context.request.params?.name;
         if (typeof promptName !== "string") return;
-        const prompt = this._registeredPrompts[promptName];
-        if (prompt === void 0 || !prompt.enabled) return;
-        return prompt.scopeChallenge?.(context);
+        const prompt2 = this._registeredPrompts[promptName];
+        if (prompt2 === void 0 || !prompt2.enabled) return;
+        return prompt2.scopeChallenge?.(context);
       }
       default:
         return;
@@ -22870,30 +22942,30 @@ var McpServer = class {
     this.server.assertCanSetRequestHandler("tools/list");
     this.server.assertCanSetRequestHandler("tools/call");
     this.server.registerCapabilities({ tools: { listChanged: this.server.getCapabilities().tools?.listChanged ?? true } });
-    this.server.setRequestHandler("tools/list", () => ({ tools: Object.entries(this._registeredTools).filter(([, tool]) => tool.enabled).map(([name, tool]) => {
+    this.server.setRequestHandler("tools/list", () => ({ tools: Object.entries(this._registeredTools).filter(([, tool2]) => tool2.enabled).map(([name, tool2]) => {
       const toolDefinition = {
         name,
-        title: tool.title,
-        description: tool.description,
-        inputSchema: tool.inputSchema ? convertListedInputSchema(name, tool.inputSchema) : EMPTY_OBJECT_JSON_SCHEMA,
-        annotations: tool.annotations,
-        icons: tool.icons,
-        execution: tool.execution,
-        _meta: tool._meta
+        title: tool2.title,
+        description: tool2.description,
+        inputSchema: tool2.inputSchema ? convertListedInputSchema(name, tool2.inputSchema) : EMPTY_OBJECT_JSON_SCHEMA,
+        annotations: tool2.annotations,
+        icons: tool2.icons,
+        execution: tool2.execution,
+        _meta: tool2._meta
       };
-      if (tool.outputSchema) toolDefinition.outputSchema = standardSchemaToJsonSchema(tool.outputSchema, "output");
+      if (tool2.outputSchema) toolDefinition.outputSchema = standardSchemaToJsonSchema(tool2.outputSchema, "output");
       return toolDefinition;
     }) }));
     this.server.setRequestHandler("tools/call", async (request, ctx) => {
-      const tool = this._registeredTools[request.params.name];
-      if (!tool) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Tool ${request.params.name} not found`);
-      if (!tool.enabled) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Tool ${request.params.name} disabled`);
+      const tool2 = this._registeredTools[request.params.name];
+      if (!tool2) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Tool ${request.params.name} not found`);
+      if (!tool2.enabled) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Tool ${request.params.name} disabled`);
       try {
-        const args = await this.validateToolInput(tool, request.params.arguments, request.params.name);
-        const result = await this.executeToolHandler(tool, args, ctx);
-        await this.validateToolOutput(tool, result, request.params.name);
+        const args = await this.validateToolInput(tool2, request.params.arguments, request.params.name);
+        const result = await this.executeToolHandler(tool2, args, ctx);
+        await this.validateToolOutput(tool2, result, request.params.name);
         if (isInputRequiredResult(result)) return result;
-        return this.server.projectCallToolResult(result, tool.outputSchemaJson);
+        return this.server.projectCallToolResult(result, tool2.outputSchemaJson);
       } catch (error2) {
         if (error2 instanceof ProtocolError && error2.code === ProtocolErrorCode.UrlElicitationRequired) throw error2;
         return this.createToolError(error2 instanceof Error ? error2.message : String(error2));
@@ -22919,29 +22991,29 @@ var McpServer = class {
   /**
   * Validates tool input arguments against the tool's input schema.
   */
-  async validateToolInput(tool, args, toolName) {
+  async validateToolInput(tool2, args, toolName) {
     if (this._maxToolInputElements !== void 0 && toolInputElementCount(args, this._maxToolInputElements) > this._maxToolInputElements) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Invalid arguments for tool ${toolName}: arguments contain more than the maximum of ${this._maxToolInputElements} elements`);
-    if (!tool.inputSchema) return;
-    const parseResult = await validateStandardSchema(tool.inputSchema, args ?? {});
+    if (!tool2.inputSchema) return;
+    const parseResult = await validateStandardSchema(tool2.inputSchema, args ?? {});
     if (!parseResult.success) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Input validation error: Invalid arguments for tool ${toolName}: ${parseResult.error}`);
     return parseResult.data;
   }
   /**
   * Validates tool output against the tool's output schema.
   */
-  async validateToolOutput(tool, result, toolName) {
-    if (!tool.outputSchema) return;
+  async validateToolOutput(tool2, result, toolName) {
+    if (!tool2.outputSchema) return;
     if (isInputRequiredResult(result)) return;
     if (result.isError) return;
     if (result.structuredContent === void 0) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Output validation error: Tool ${toolName} has an output schema but no structured content was provided`);
-    const parseResult = await validateStandardSchema(tool.outputSchema, result.structuredContent);
+    const parseResult = await validateStandardSchema(tool2.outputSchema, result.structuredContent);
     if (!parseResult.success) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Output validation error: Invalid structured content for tool ${toolName}: ${parseResult.error}`);
   }
   /**
   * Executes a tool handler.
   */
-  async executeToolHandler(tool, args, ctx) {
-    return tool.executor(args, ctx);
+  async executeToolHandler(tool2, args, ctx) {
+    return tool2.executor(args, ctx);
   }
   _completionHandlerInitialized = false;
   setCompletionRequestHandler() {
@@ -22963,11 +23035,11 @@ var McpServer = class {
     this._completionHandlerInitialized = true;
   }
   async handlePromptCompletion(request, ref) {
-    const prompt = this._registeredPrompts[ref.name];
-    if (!prompt) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Prompt ${ref.name} not found`);
-    if (!prompt.enabled) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Prompt ${ref.name} disabled`);
-    if (!prompt.argsSchema) return EMPTY_COMPLETION_RESULT;
-    const field = unwrapOptionalSchema(getSchemaShape(prompt.argsSchema)?.[request.params.argument.name]);
+    const prompt2 = this._registeredPrompts[ref.name];
+    if (!prompt2) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Prompt ${ref.name} not found`);
+    if (!prompt2.enabled) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Prompt ${ref.name} disabled`);
+    if (!prompt2.argsSchema) return EMPTY_COMPLETION_RESULT;
+    const field = unwrapOptionalSchema(getSchemaShape(prompt2.argsSchema)?.[request.params.argument.name]);
     if (!isCompletable(field)) return EMPTY_COMPLETION_RESULT;
     const completer = getCompleter(field);
     if (!completer) return EMPTY_COMPLETION_RESULT;
@@ -22991,18 +23063,18 @@ var McpServer = class {
     this.server.assertCanSetRequestHandler("resources/read");
     this.server.registerCapabilities({ resources: { listChanged: this.server.getCapabilities().resources?.listChanged ?? true } });
     this.server.setRequestHandler("resources/list", async (_request, ctx) => {
-      const resources = Object.entries(this._registeredResources).filter(([_2, resource]) => resource.enabled).map(([uri, resource]) => ({
+      const resources = Object.entries(this._registeredResources).filter(([_2, resource2]) => resource2.enabled).map(([uri, resource2]) => ({
         uri,
-        name: resource.name,
-        ...resource.metadata
+        name: resource2.name,
+        ...resource2.metadata
       }));
       const templateResources = [];
       for (const template of Object.values(this._registeredResourceTemplates)) {
         if (!template.resourceTemplate.listCallback) continue;
         const result = await template.resourceTemplate.listCallback(ctx);
-        for (const resource of result.resources) templateResources.push({
+        for (const resource2 of result.resources) templateResources.push({
           ...template.metadata,
-          ...resource
+          ...resource2
         });
       }
       return { resources: [...resources, ...templateResources] };
@@ -23024,10 +23096,10 @@ var McpServer = class {
           reason: "invalid_uri"
         });
       }
-      const resource = this._registeredResources[uri.toString()];
-      if (resource) {
-        if (!resource.enabled) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Resource ${uri} disabled`);
-        return attachCacheHintFallback(await resource.readCallback(uri, ctx), resource.cacheHint);
+      const resource2 = this._registeredResources[uri.toString()];
+      if (resource2) {
+        if (!resource2.enabled) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Resource ${uri} disabled`);
+        return attachCacheHintFallback(await resource2.readCallback(uri, ctx), resource2.cacheHint);
       }
       for (const template of Object.values(this._registeredResourceTemplates)) {
         const variables = template.resourceTemplate.uriTemplate.match(uri.toString());
@@ -23046,21 +23118,21 @@ var McpServer = class {
     this.server.assertCanSetRequestHandler("prompts/list");
     this.server.assertCanSetRequestHandler("prompts/get");
     this.server.registerCapabilities({ prompts: { listChanged: this.server.getCapabilities().prompts?.listChanged ?? true } });
-    this.server.setRequestHandler("prompts/list", () => ({ prompts: Object.entries(this._registeredPrompts).filter(([, prompt]) => prompt.enabled).map(([name, prompt]) => {
+    this.server.setRequestHandler("prompts/list", () => ({ prompts: Object.entries(this._registeredPrompts).filter(([, prompt2]) => prompt2.enabled).map(([name, prompt2]) => {
       return {
         name,
-        title: prompt.title,
-        description: prompt.description,
-        arguments: prompt.argsSchema ? promptArgumentsFromStandardSchema(prompt.argsSchema) : void 0,
-        icons: prompt.icons,
-        _meta: prompt._meta
+        title: prompt2.title,
+        description: prompt2.description,
+        arguments: prompt2.argsSchema ? promptArgumentsFromStandardSchema(prompt2.argsSchema) : void 0,
+        icons: prompt2.icons,
+        _meta: prompt2._meta
       };
     }) }));
     this.server.setRequestHandler("prompts/get", async (request, ctx) => {
-      const prompt = this._registeredPrompts[request.params.name];
-      if (!prompt) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Prompt ${request.params.name} not found`);
-      if (!prompt.enabled) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Prompt ${request.params.name} disabled`);
-      return prompt.handler(request.params.arguments, ctx);
+      const prompt2 = this._registeredPrompts[request.params.name];
+      if (!prompt2) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Prompt ${request.params.name} not found`);
+      if (!prompt2.enabled) throw new ProtocolError(ProtocolErrorCode.InvalidParams, `Prompt ${request.params.name} disabled`);
+      return prompt2.handler(request.params.arguments, ctx);
     });
     this._promptHandlersInitialized = true;
   }
@@ -25314,15 +25386,15 @@ function projectListings(updates, query, labels, today, pin = null) {
       ...update.claimed ? { claimed: true } : {}
     });
   }
-  const rows = [];
+  const rows2 = [];
   for (const row of byIdentity.values()) {
     if (query.stream && row.stream !== query.stream) continue;
     if (query.category && row.category !== query.category) continue;
     if (query.status && row.status !== query.status) continue;
     if (row.expired && !query.includeExpired) continue;
-    rows.push(row);
+    rows2.push(row);
   }
-  return rows;
+  return rows2;
 }
 function inspectProof(value) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return { ok: false, reason: "malformed" };
@@ -25401,11 +25473,11 @@ function pinnedHubLogoUrl(value, pin) {
   if (!isRelativeImagePath(file)) return null;
   return value;
 }
-function resolveImageUrl(url2, pin) {
-  if (!pin || !isRelativeImagePath(url2) || !/^[0-9a-f]{40}$/.test(pin.commit)) return null;
+function resolveImageUrl(url3, pin) {
+  if (!pin || !isRelativeImagePath(url3) || !/^[0-9a-f]{40}$/.test(pin.commit)) return null;
   const repo = parseGithubRepo(pin.repo);
   if (!repo) return null;
-  const resolved = `https://raw.githubusercontent.com/${repo.owner}/${repo.name}/${pin.commit}/${url2}`;
+  const resolved = `https://raw.githubusercontent.com/${repo.owner}/${repo.name}/${pin.commit}/${url3}`;
   return isHttpsImageUrl(resolved) ? resolved : null;
 }
 function viewImage(image, pin) {
@@ -26213,8 +26285,8 @@ function isRateLimitedPayload(payload) {
     return isRateLimitedMessage(message);
   });
 }
-function isOfficialPublicRpc(url2) {
-  return rpcHost(url2) === "api.mainnet-beta.solana.com";
+function isOfficialPublicRpc(url3) {
+  return rpcHost(url3) === "api.mainnet-beta.solana.com";
 }
 function signaturePage(result) {
   if (Array.isArray(result)) return result;
@@ -26253,9 +26325,9 @@ var PUBLIC_SOLANA_RPC_URLS = [
   "https://solana-rpc.publicnode.com",
   "https://api.mainnet-beta.solana.com"
 ];
-function rpcHost(url2) {
+function rpcHost(url3) {
   try {
-    return new URL(url2).host;
+    return new URL(url3).host;
   } catch {
     return "rpc";
   }
@@ -26276,8 +26348,8 @@ function nextWait(wait) {
   if (wait <= 0) return 0;
   return Math.min(wait * 2, 2e4);
 }
-function createRpcClient(url2, fetchImpl = fetch, options) {
-  const host = rpcHost(url2);
+function createRpcClient(url3, fetchImpl = fetch, options) {
+  const host = rpcHost(url3);
   let gap = options?.minIntervalMs ?? 200;
   const attempts = options?.attempts ?? 4;
   async function post(body, timeoutMs2) {
@@ -26301,7 +26373,7 @@ function createRpcClient(url2, fetchImpl = fetch, options) {
       }
       let response;
       try {
-        response = await fetchImpl(url2, {
+        response = await fetchImpl(url3, {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify(body),
@@ -26357,7 +26429,7 @@ function createRpcClient(url2, fetchImpl = fetch, options) {
     if (typeof globalThis.window !== "undefined") {
       throw new SafeClientError("getProgramAccounts runs on the server. The public mainnet RPC refuses browser calls.");
     }
-    if (!isOfficialPublicRpc(url2)) {
+    if (!isOfficialPublicRpc(url3)) {
       throw new SafeClientError("getProgramAccounts is sent only to the public mainnet RPC.");
     }
     assertProgramAccountsParams(params);
@@ -26401,7 +26473,7 @@ function createFallbackRpc(urls, fetchImpl = fetch, options) {
   if (urls.length === 0) {
     throw new SafeClientError("No public Solana RPC URL was configured.");
   }
-  const clients = urls.map((url2) => ({ url: url2, rpc: createRpcClient(url2, fetchImpl, options) }));
+  const clients = urls.map((url3) => ({ url: url3, rpc: createRpcClient(url3, fetchImpl, options) }));
   async function attempt(method, params, run) {
     const errors = [];
     const before = beforeCursor(method, params);
@@ -26410,17 +26482,17 @@ function createFallbackRpc(urls, fetchImpl = fetch, options) {
       try {
         const result = await run(client.rpc);
         if (method === "getSignaturesForAddress") {
-          const rows = signaturePage(result);
-          if (!rows) {
+          const rows2 = signaturePage(result);
+          if (!rows2) {
             errors.push(`Solana RPC error: getSignaturesForAddress returned an unexpected shape (${rpcHost(client.url)}).`);
             continue;
           }
-          if (before && rows.length === 0) {
+          if (before && rows2.length === 0) {
             emptyBeforePages += 1;
-            if (isOfficialPublicRpc(client.url)) return rows;
+            if (isOfficialPublicRpc(client.url)) return rows2;
             continue;
           }
-          return rows;
+          return rows2;
         }
         if (method === "getTransaction" && result === null) continue;
         return result;
@@ -26463,11 +26535,11 @@ async function listSignatures(rpc, address2, until, options) {
   const limit = SIGNATURE_PAGE_LIMIT;
   const clock = options?.now ?? Date.now;
   let before = options?.before ?? void 0;
-  let pages = 0;
+  let pages2 = 0;
   for (; ; ) {
-    if (pages >= maxPages) return { signatures: collected, reachedEnd: false, pages };
+    if (pages2 >= maxPages) return { signatures: collected, reachedEnd: false, pages: pages2 };
     if (options?.deadlineMs !== void 0 && clock() >= options.deadlineMs) {
-      return { signatures: collected, reachedEnd: false, pages };
+      return { signatures: collected, reachedEnd: false, pages: pages2 };
     }
     const config2 = { limit, commitment: "confirmed" };
     if (before) config2.before = before;
@@ -26484,19 +26556,19 @@ async function listSignatures(rpc, address2, until, options) {
         )
       );
     } catch (error2) {
-      if (pages > 0 && options?.deadlineMs !== void 0 && isDeadlineStop(error2)) {
-        return { signatures: collected, reachedEnd: false, pages };
+      if (pages2 > 0 && options?.deadlineMs !== void 0 && isDeadlineStop(error2)) {
+        return { signatures: collected, reachedEnd: false, pages: pages2 };
       }
       throw error2;
     }
     if (!page) {
       throw new SafeClientError("getSignaturesForAddress returned an unexpected shape.");
     }
-    pages += 1;
+    pages2 += 1;
     collected.push(...page);
-    if (page.length < limit) return { signatures: collected, reachedEnd: true, pages };
+    if (page.length < limit) return { signatures: collected, reachedEnd: true, pages: pages2 };
     const last = page[page.length - 1];
-    if (!last) return { signatures: collected, reachedEnd: true, pages };
+    if (!last) return { signatures: collected, reachedEnd: true, pages: pages2 };
     before = last.signature;
   }
 }
@@ -26962,9 +27034,9 @@ async function readPlayerLegacy(input) {
     note(state2, LATER_KEY_SLOT_GAP);
     const found = /* @__PURE__ */ new Map();
     for (let slot = 0; slot < MAX_PROFILE_KEY_SLOTS; slot += 1) {
-      const rows = await guarded(state2, budget, () => readProgramAccounts(rpc, profileByKeyParams(address2, slot)));
-      if (!rows) break;
-      for (const row of rows) {
+      const rows2 = await guarded(state2, budget, () => readProgramAccounts(rpc, profileByKeyParams(address2, slot)));
+      if (!rows2) break;
+      for (const row of rows2) {
         if (!profileHasKey(row.data, address2, slot)) {
           state2.partial = true;
           note(state2, "A profile account did not match the key filter that was sent.");
@@ -27029,10 +27101,10 @@ async function readPlayerLegacy(input) {
         note(state2, "More SAGE fleets matched than this read returns.");
         break;
       }
-      const rows = await guarded(state2, budget, () => readProgramAccounts(rpc, fleetParams(program.id, profile.address)));
-      if (!rows) continue;
+      const rows2 = await guarded(state2, budget, () => readProgramAccounts(rpc, fleetParams(program.id, profile.address)));
+      if (!rows2) continue;
       searchedFleets = true;
-      for (const row of rows) {
+      for (const row of rows2) {
         if (fleets.length >= MAX_FLEETS) {
           state2.partial = true;
           note(state2, "More SAGE fleets matched than this read returns.");
@@ -27407,20 +27479,20 @@ function explorerLinks(claims) {
     pushLink(urls, seen, `https://explorer.solana.com/address/${claim2.account}`);
     if (claim2.signature) pushLink(urls, seen, `https://explorer.solana.com/tx/${claim2.signature}`);
   }
-  return urls.map((url2) => ({ url: url2 }));
+  return urls.map((url3) => ({ url: url3 }));
 }
-function pushLink(urls, seen, url2) {
-  if (seen.has(url2)) return;
-  seen.add(url2);
-  urls.push(url2);
+function pushLink(urls, seen, url3) {
+  if (seen.has(url3)) return;
+  seen.add(url3);
+  urls.push(url3);
 }
 function relevantListings(listings, today) {
-  const rows = [];
+  const rows2 = [];
   for (const listing of listings) {
     if (listing.status !== "available" && listing.status !== "inquire_only") continue;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(listing.expiresAt) || listing.expiresAt < today) continue;
     if (!/^https:\/\/[^\s]+$/.test(listing.url)) continue;
-    rows.push({
+    rows2.push({
       id: listing.id,
       stream: listing.stream,
       category: listing.category,
@@ -27428,17 +27500,17 @@ function relevantListings(listings, today) {
       url: listing.url
     });
   }
-  return rows;
+  return rows2;
 }
 function normalizeListings(value) {
-  const rows = [];
+  const rows2 = [];
   for (const item of value) {
     if (!item || typeof item !== "object") continue;
     const record4 = item;
     if (typeof record4.id !== "string" || typeof record4.stream !== "string" || typeof record4.category !== "string" || typeof record4.status !== "string" || typeof record4.url !== "string" || typeof record4.expiresAt !== "string") {
       continue;
     }
-    rows.push({
+    rows2.push({
       id: record4.id,
       stream: record4.stream,
       category: record4.category,
@@ -27447,7 +27519,7 @@ function normalizeListings(value) {
       expiresAt: record4.expiresAt
     });
   }
-  return rows;
+  return rows2;
 }
 function factionSentence(faction) {
   if (faction === "MUD") return "An enlistment with MUD is on the record.";
@@ -27696,9 +27768,9 @@ function rotate(items, cursor) {
 function searchImage(image, pin) {
   if (!image) return {};
   const fromSrc = image.src ? pinnedHubLogoUrl(image.src, pin) : null;
-  const url2 = fromSrc ?? resolveImageUrl(image.url, pin);
-  if (!url2 || !pinnedHubLogoUrl(url2, pin)) return {};
-  return { image: { url: url2, alt: image.alt } };
+  const url3 = fromSrc ?? resolveImageUrl(image.url, pin);
+  if (!url3 || !pinnedHubLogoUrl(url3, pin)) return {};
+  return { image: { url: url3, alt: image.alt } };
 }
 function cleanDisplayName(value) {
   if (!value) return null;
@@ -27912,8 +27984,8 @@ function authorizingClaim(claims, author, hubId) {
   if (!hubId) return void 0;
   return claims.find((claim2) => claim2.wallet === author && claim2.hubId === hubId);
 }
-function isExternalImage(url2) {
-  return /^https?:/i.test(url2);
+function isExternalImage(url3) {
+  return /^https?:/i.test(url3);
 }
 function proofKey(listing) {
   if (!listing.ownershipProof) return "";
@@ -28838,6 +28910,125 @@ function verifyHubUpdates(documents, allowlist, threshold, signerSets, options) 
   return { updates, rejected };
 }
 
+// src/wayfinder/install.ts
+var PUBLIC_SITE = "https://sa-ecosystem-node-dashboard.vercel.app";
+var REGISTRY_VERSION = "1.0.3";
+function cursorInstallUrl() {
+  const config2 = Buffer.from(JSON.stringify({ url: PUBLIC_MCP_URL })).toString("base64");
+  return `cursor://anysphere.cursor-deeplink/mcp/install?name=sa-ecosystem-node&config=${config2}`;
+}
+function vscodeInstallUrl() {
+  const payload = JSON.stringify({ name: "sa-ecosystem-node", type: "http", url: PUBLIC_MCP_URL });
+  return `vscode:mcp/install?${encodeURIComponent(payload)}`;
+}
+function claudeInstallCommand() {
+  return `claude mcp add --transport http sa-ecosystem-node ${PUBLIC_MCP_URL}`;
+}
+var GEMINI_INSTALL = "gemini extensions install https://github.com/PhoenixClaw01/sa-ecosystem-node";
+function installLinks() {
+  return {
+    cursor: cursorInstallUrl(),
+    vscode: vscodeInstallUrl(),
+    claude: claudeInstallCommand(),
+    gemini: GEMINI_INSTALL,
+    grok: PUBLIC_MCP_URL,
+    chatgpt: PUBLIC_MCP_URL
+  };
+}
+function publicPages() {
+  return {
+    support: `${PUBLIC_SITE}/support/`,
+    terms: `${PUBLIC_SITE}/terms/`,
+    llms: `${PUBLIC_SITE}/llms.txt`,
+    developers: `${PUBLIC_SITE}/developers.json`,
+    claim: `${PUBLIC_SITE}/plain/claim/`,
+    directory: `${PUBLIC_SITE}/plain/`,
+    sitemap: `${PUBLIC_SITE}/sitemap.xml`
+  };
+}
+
+// src/wayfinder/hints.ts
+var pages = publicPages();
+function tool(name, why) {
+  return { verb: "call_tool", name, why };
+}
+function resource(uri, why) {
+  return { verb: "read_resource", uri, why };
+}
+function prompt(name, why) {
+  return { verb: "get_prompt", name, why };
+}
+function url2(href, why) {
+  return { verb: "open_url", url: href, why };
+}
+function nextActionsFor(toolName) {
+  switch (toolName) {
+    case "list_listings":
+      return [
+        tool("claim_status", "List every claim, or pass an identity to read one. A missing claim is not a verified owner."),
+        tool("directory_summary", "Counts of listings, guild markers, and claims, and where a player or a business starts a claim."),
+        resource("sa-node://trust-levels", "What signed, claimed, and verified labels mean."),
+        prompt("claim-a-listing", "Steps for a player or a business to claim a listing."),
+        url2(pages.directory, "Human directory page.")
+      ];
+    case "list_c4_markers":
+      return [
+        tool("list_listings", "Logos and the claimed flag live on listings, not on the marker feed."),
+        tool("claim_status", "Claims are not copied onto markers."),
+        resource("sa-node://feeds/card", "Capability card: MCP URL, feeds, and the hub store."),
+        url2(pages.directory, "Human directory page.")
+      ];
+    case "search_hub":
+      return [
+        tool("directory_summary", "Omit query for counts, or read this summary of what the directory holds."),
+        tool("list_listings", "Browse current listings when a search is empty."),
+        resource("sa-node://gaps", "Coarse empty and unmatched directory reads. No query text is stored."),
+        prompt("read-the-directory", "A short order for reading markers, listings, and claim labels.")
+      ];
+    case "claim_status":
+      return [
+        resource("sa-node://trust-levels", "What each claim state means, and what it does not mean."),
+        tool("list_listings", "See the listing row a claim would bind to."),
+        prompt("claim-a-listing", "How a player or a business files a claim. This node does not publish it."),
+        url2(pages.claim, "The claim page collects a player signature and does not upload it.")
+      ];
+    case "hub_updates":
+      return [
+        tool("list_listings", "Current listings are the newest non-withdrawn listing updates."),
+        tool("list_c4_markers", "One orbit marker per current listing and guild."),
+        resource("sa-node://trust-levels", "A signature publishes a row. It is not a payment and not a trust level.")
+      ];
+    case "list_community_tools":
+      return [
+        resource("sa-node://tools", "This node's own tool names and one-click install links."),
+        url2(pages.developers, "The same tool list as JSON."),
+        prompt("read-the-directory", "Read the directory before adding a tool pointer.")
+      ];
+    case "directory_summary":
+      return [
+        tool("list_listings", "Open the listing rows behind the counts."),
+        tool("claim_status", "See claims. Omit identity to list every claim."),
+        resource("sa-node://trust-levels", "Labels for signed, claimed, and verified."),
+        prompt("claim-a-listing", "Claim steps for a player or a business."),
+        url2(pages.claim, "Player claim page. It does not publish."),
+        url2(pages.directory, "Human directory page.")
+      ];
+    case "trust_levels":
+      return [
+        tool("claim_status", "Read claim state for one identity, or for every claim."),
+        tool("list_listings", "claimed is true only when an active claim covers that listing."),
+        prompt("claim-a-listing", "How a player or a business starts a claim."),
+        url2(pages.support, "Support page. Read-only. No payment."),
+        url2(pages.terms, "Terms page.")
+      ];
+    default:
+      return [];
+  }
+}
+function withNextActions(toolName, body) {
+  return { ...body, next_actions: nextActionsFor(toolName) };
+}
+
 // src/dao/register.ts
 var readOnlyAnnotations = {
   readOnlyHint: true,
@@ -29069,7 +29260,7 @@ function registerDaoTools(server, dao) {
     },
     async (args) => {
       try {
-        return jsonResult({ readOnly: true, disclaimer: DISCLAIMER, ...await dao.hubUpdates(args) });
+        return jsonResult(withNextActions("hub_updates", { readOnly: true, disclaimer: DISCLAIMER, ...await dao.hubUpdates(args) }));
       } catch (error2) {
         return failure2(error2);
       }
@@ -29079,7 +29270,7 @@ function registerDaoTools(server, dao) {
     "list_listings",
     {
       title: "List listings",
-      description: "Read signed business listings from the pinned hub store. Filter by stream, category, or status. Expired listings are hidden unless includeExpired is true, and those rows are marked expired. Each listing includes the signer's display name and a plain signedMeaning line. The url is the business's own page. This node does not take payment. Signer, threshold, revocation, and manifest-pin checks match hub_updates. Read-only.",
+      description: "Read signed business listings from the pinned hub store. Filter by stream, category, or status. Omit every filter for the current rows plus a short summary of how many are claimed. Expired listings are hidden unless includeExpired is true, and those rows are marked expired. Each listing includes the signer's display name and a plain signedMeaning line. The url is the business's own page. This node does not take payment. Signer, threshold, revocation, and manifest-pin checks match hub_updates. Read-only.",
       inputSchema: object({
         stream: _enum(LISTING_STREAMS).optional().describe("referral, hybrid, irl, or player."),
         category: _enum(ECOSYSTEM_CATEGORIES).optional().describe("One list_categories id."),
@@ -29090,7 +29281,25 @@ function registerDaoTools(server, dao) {
     },
     async (args) => {
       try {
-        return jsonResult({ readOnly: true, disclaimer: DISCLAIMER, ...await dao.listListings(args) });
+        const listed = await dao.listListings(args);
+        const rows2 = Array.isArray(listed.listings) ? listed.listings : [];
+        let claimed = 0;
+        const byStream = {};
+        for (const row of rows2) {
+          if (!row || typeof row !== "object") continue;
+          const record4 = row;
+          const stream = typeof record4.stream === "string" ? record4.stream : "unknown";
+          byStream[stream] = (byStream[stream] ?? 0) + 1;
+          if (record4.claimed === true) claimed += 1;
+        }
+        return jsonResult(
+          withNextActions("list_listings", {
+            readOnly: true,
+            disclaimer: DISCLAIMER,
+            ...listed,
+            summary: { count: rows2.length, claimed, unclaimed: rows2.length - claimed, byStream }
+          })
+        );
       } catch (error2) {
         return failure2(error2);
       }
@@ -29110,7 +29319,7 @@ function registerDaoTools(server, dao) {
     },
     async (args) => {
       try {
-        return jsonResult({ readOnly: true, ...await dao.c4Markers(args) });
+        return jsonResult(withNextActions("list_c4_markers", { readOnly: true, ...await dao.c4Markers(args) }));
       } catch (error2) {
         return failure2(error2);
       }
@@ -29126,7 +29335,7 @@ function registerDaoTools(server, dao) {
     },
     async () => {
       try {
-        return jsonResult({ readOnly: true, disclaimer: DISCLAIMER, ...dao.communityTools() });
+        return jsonResult(withNextActions("list_community_tools", { readOnly: true, disclaimer: DISCLAIMER, ...dao.communityTools() }));
       } catch (error2) {
         return failure2(error2);
       }
@@ -29144,7 +29353,7 @@ function registerDaoTools(server, dao) {
     },
     async (args) => {
       try {
-        return jsonResult({ readOnly: true, disclaimer: DISCLAIMER, ...await dao.claimStatus(args) });
+        return jsonResult(withNextActions("claim_status", { readOnly: true, disclaimer: DISCLAIMER, ...await dao.claimStatus(args) }));
       } catch (error2) {
         return failure2(error2);
       }
@@ -29169,6 +29378,21 @@ function registerDaoTools(server, dao) {
 }
 
 // src/hub/claim-resolve.ts
+var CLAIM_STATES = [
+  "active",
+  "pending_countersign",
+  "pending_profile",
+  "profile_mismatch",
+  "needs_profile",
+  "expired",
+  "revoked",
+  "superseded",
+  "hub_mismatch",
+  "wallet_cap",
+  "profile_cap",
+  "over_cap",
+  "unclaimed"
+];
 async function resolveClaimDirectory(updates, options) {
   const trusted = options.trustedVerifiers ?? /* @__PURE__ */ new Set();
   const candidates = buildCandidates(updates, options.hubId, options.now);
@@ -29180,8 +29404,8 @@ async function resolveClaimDirectory(updates, options) {
     candidate.eligible = false;
   }
   applyOrder(candidates, updates, options.hubId);
-  const rows = attestationRows(updates, options.hubId, trusted, options.now.getTime());
-  const claims = candidates.map((candidate) => presentClaim(candidate, rows));
+  const rows2 = attestationRows(updates, options.hubId, trusted, options.now.getTime());
+  const claims = candidates.map((candidate) => presentClaim(candidate, rows2));
   return { claims, picks: contentPicks(updates, claims) };
 }
 function claimStateNote(state2) {
@@ -29386,14 +29610,14 @@ function applyOrder(candidates, updates, hubId) {
     }
   }
 }
-function presentClaim(candidate, rows) {
+function presentClaim(candidate, rows2) {
   const claim2 = candidate.claim;
   const identity = candidate.identity;
   const showHandles = claim2.showHandles === true;
-  const discord = linkState("discord", claim2, rows);
-  const x3 = linkState("x", claim2, rows);
-  const discordHandle = showHandles ? optedHandle("discord", claim2, rows) : void 0;
-  const xHandle = showHandles ? optedHandle("x", claim2, rows) : void 0;
+  const discord = linkState("discord", claim2, rows2);
+  const x3 = linkState("x", claim2, rows2);
+  const discordHandle = showHandles ? optedHandle("discord", claim2, rows2) : void 0;
+  const xHandle = showHandles ? optedHandle("x", claim2, rows2) : void 0;
   return {
     updateId: candidate.update.id,
     identity,
@@ -29412,9 +29636,9 @@ function presentClaim(candidate, rows) {
     note: claimStateNote(candidate.state)
   };
 }
-function linkState(method, claim2, rows) {
+function linkState(method, claim2, rows2) {
   const selfNote = method === "discord" ? Boolean(claim2.discord) : Boolean(claim2.x);
-  const matched = rows.filter((row) => row.wallet === claim2.wallet && row.method === method);
+  const matched = rows2.filter((row) => row.wallet === claim2.wallet && row.method === method);
   if (matched.some((row) => row.trusted && !row.revoked && !row.expired)) return "verified";
   const subjectAuthored = matched.some(
     (row) => row.author === claim2.wallet && !row.trusted && !row.revoked && !row.expired
@@ -29424,10 +29648,10 @@ function linkState(method, claim2, rows) {
   if (matched.some((row) => row.expired && (row.trusted || row.author === claim2.wallet))) return "expired";
   return "absent";
 }
-function optedHandle(method, claim2, rows) {
+function optedHandle(method, claim2, rows2) {
   if (method === "discord" && claim2.discord?.handle) return claim2.discord.handle;
   if (method === "x" && claim2.x?.handle) return claim2.x.handle;
-  return rows.find(
+  return rows2.find(
     (row) => row.wallet === claim2.wallet && row.method === method && row.handle && row.trusted && !row.revoked && !row.expired
   )?.handle;
 }
@@ -30290,307 +30514,7 @@ function summarizeFleet(input) {
 
 // src/version.ts
 var SERVER_NAME = "sa-ecosystem-node";
-var SERVER_VERSION = "1.0.3";
-
-// src/server.ts
-var DEFAULT_SYSTEM_LIMIT = 100;
-var MAX_SYSTEM_LIMIT = 500;
-async function playerDisplayName(deps2, wallet2) {
-  try {
-    const card = await deps2.playerLegacy({ address: wallet2 });
-    for (const profile of card.profiles) {
-      if (typeof profile.name === "string" && profile.name.trim()) return profile.name.trim();
-    }
-  } catch {
-    return null;
-  }
-  return null;
-}
-function jsonResult2(value) {
-  const text2 = JSON.stringify(value, null, 2);
-  return {
-    content: [{ type: "text", text: text2 }],
-    structuredContent: JSON.parse(text2)
-  };
-}
-function failure3(error2) {
-  const message = error2 instanceof UserInputError ? error2.message : publicErrorMessage(error2);
-  return {
-    isError: true,
-    content: [{ type: "text", text: message }]
-  };
-}
-var readOnlyAnnotations2 = {
-  readOnlyHint: true,
-  destructiveHint: false,
-  idempotentHint: true,
-  openWorldHint: true
-};
-function createNodeServer(deps2, config2) {
-  const server = new McpServer({
-    name: SERVER_NAME,
-    version: SERVER_VERSION
-  });
-  const readPlayerStory = createPlayerStoryReader({
-    playerLegacy: (query) => deps2.playerLegacy(query),
-    hub: () => deps2.storyContext()
-  });
-  server.registerTool(
-    "list_star_systems",
-    {
-      title: "List star systems",
-      description: "Read star systems from the z.ink test realm via @aephia/atlas-kit. Read-only. Inspired by Star Atlas; not an ATMTA service.",
-      inputSchema: object({
-        limit: number2().int().min(1).max(MAX_SYSTEM_LIMIT).optional().describe(`How many systems to return. Default ${DEFAULT_SYSTEM_LIMIT}.`)
-      }),
-      annotations: readOnlyAnnotations2
-    },
-    async ({ limit }) => {
-      try {
-        const cap = limit ?? DEFAULT_SYSTEM_LIMIT;
-        const page = await deps2.listStarSystems(cap);
-        return jsonResult2({
-          readOnly: true,
-          cluster: config2.cluster,
-          rpc: redactRpcUrl(config2.zinkRpcUrl),
-          disclaimer: DISCLAIMER,
-          limit: cap,
-          total: page.total,
-          truncated: page.total > page.systems.length,
-          systems: page.systems
-        });
-      } catch (error2) {
-        return failure3(error2);
-      }
-    }
-  );
-  server.registerTool(
-    "get_fleet",
-    {
-      title: "Get fleet",
-      description: "Read one public fleet by account address, or list fleets owned by a player profile, on the z.ink test realm. Read-only.",
-      inputSchema: object({
-        fleetAddress: string2().min(1).optional().describe("Fleet account address."),
-        profileAddress: string2().min(1).optional().describe("Player profile address. Lists that profile's fleets when fleetAddress is omitted.")
-      }),
-      annotations: readOnlyAnnotations2
-    },
-    async ({ fleetAddress, profileAddress }) => {
-      try {
-        if (!fleetAddress && !profileAddress) {
-          throw new UserInputError("Provide fleetAddress or profileAddress.");
-        }
-        const { fleets, unreadableFleetCount } = await deps2.getFleet({ fleetAddress, profileAddress });
-        return jsonResult2({
-          readOnly: true,
-          cluster: config2.cluster,
-          rpc: redactRpcUrl(config2.zinkRpcUrl),
-          disclaimer: DISCLAIMER,
-          fleets,
-          unreadableFleetCount,
-          ...unreadableFleetCount > 0 ? {
-            note: `${unreadableFleetCount} fleet account(s) owned by this profile could not be decoded by the pinned game bindings and were skipped.`
-          } : {}
-        });
-      } catch (error2) {
-        return failure3(error2);
-      }
-    }
-  );
-  server.registerTool(
-    "profile_key_audit",
-    {
-      title: "Profile key audit",
-      description: "List keys on a player profile: address, scope, expiry, decoded permissions, and heuristic risk flags. Read-only. Does not use or grant those keys.",
-      inputSchema: object({
-        profileAddress: string2().min(1).describe("Player profile account address.")
-      }),
-      annotations: readOnlyAnnotations2
-    },
-    async ({ profileAddress }) => {
-      try {
-        const audit = await deps2.auditProfile(profileAddress);
-        return jsonResult2({
-          readOnly: true,
-          cluster: config2.cluster,
-          rpc: redactRpcUrl(config2.zinkRpcUrl),
-          disclaimer: DISCLAIMER,
-          note: "Risk flags are heuristics for review. They are not chain authorization policy.",
-          ...audit
-        });
-      } catch (error2) {
-        return failure3(error2);
-      }
-    }
-  );
-  server.registerTool(
-    "player_legacy",
-    {
-      title: "Player legacy",
-      description: "Read a public mainnet record for a wallet or a player profile: profiles, creation dates, faction enlistment, SAGE fleets still on the accounts, signature bands, and first and last activity. Read-only. The lookup runs on the server against the public mainnet RPC. Nothing is stored.",
-      inputSchema: object({
-        address: string2().min(32).max(44).describe("A wallet address or a player profile address.")
-      }),
-      annotations: readOnlyAnnotations2
-    },
-    async ({ address: address2 }) => {
-      try {
-        return jsonResult2(await deps2.playerLegacy({ address: address2 }));
-      } catch (error2) {
-        return failure3(error2);
-      }
-    }
-  );
-  server.registerTool(
-    "player_story",
-    {
-      title: "Player story",
-      description: "Turn a public player_legacy card into a short plain-language story, only after that wallet opts in. The wallet signs a fixed sentence, and an allowlisted hub signer publishes it as a story-optin update. Without a valid unrevoked opt-in the tool returns not opted in and does not tell the story. Read-only. The story does not quote names, prices, or a call to action.",
-      inputSchema: object({
-        address: string2().min(32).max(44).describe("The wallet that signed the opt-in, or a player profile address that signed one.")
-      }),
-      annotations: readOnlyAnnotations2
-    },
-    async ({ address: address2 }) => {
-      try {
-        return jsonResult2(await readPlayerStory({ address: address2 }));
-      } catch (error2) {
-        return failure3(error2);
-      }
-    }
-  );
-  server.registerTool(
-    "dao_overview",
-    {
-      title: "DAO overview",
-      description: "Live treasury balances, Squads decode, a short proposal list, and data-health checks. A section that cannot be read is an error, not a made-up figure. Read-only.",
-      inputSchema: object({}),
-      annotations: readOnlyAnnotations2
-    },
-    async () => {
-      const section = async (name, run) => {
-        try {
-          return { name, ok: true, data: await run() };
-        } catch (error2) {
-          return { name, ok: false, error: publicErrorMessage(error2) };
-        }
-      };
-      const sections = await Promise.all([
-        section("treasury_balances", () => deps2.treasuryBalances()),
-        section("proposals", () => deps2.listProposals({ limit: 10 })),
-        section("data_health", () => deps2.dataHealth())
-      ]);
-      return jsonResult2({
-        readOnly: true,
-        disclaimer: DISCLAIMER,
-        solanaRpc: { url: redactRpcUrl(config2.solanaRpcUrl) },
-        sections
-      });
-    }
-  );
-  server.registerTool(
-    "galaxy_overview",
-    {
-      title: "Galaxy overview",
-      description: "Star systems from the z.ink test realm, with starbases and an activity summary of connections and celestial bodies. Read-only.",
-      inputSchema: object({
-        limit: number2().int().min(1).max(500).optional()
-      }),
-      annotations: readOnlyAnnotations2
-    },
-    async ({ limit }) => {
-      try {
-        const cap = limit ?? 100;
-        const page = await deps2.listStarSystems(cap);
-        return jsonResult2({
-          readOnly: true,
-          cluster: config2.cluster,
-          rpc: redactRpcUrl(config2.zinkRpcUrl),
-          disclaimer: DISCLAIMER,
-          dataMode: "live",
-          asOf: (/* @__PURE__ */ new Date()).toISOString(),
-          limit: cap,
-          total: page.total,
-          truncated: page.total > page.systems.length,
-          activity: summarizeGalaxyActivity(page.systems),
-          systems: page.systems
-        });
-      } catch (error2) {
-        return failure3(error2);
-      }
-    }
-  );
-  server.registerTool(
-    "list_categories",
-    {
-      title: "List categories",
-      description: "The v0 ecosystem category ids. Approved members are unknown until a public roster exists. Read-only.",
-      inputSchema: object({}),
-      annotations: { ...readOnlyAnnotations2, openWorldHint: false }
-    },
-    async () => {
-      return jsonResult2({
-        readOnly: true,
-        disclaimer: DISCLAIMER,
-        dataMode: "live",
-        asOf: (/* @__PURE__ */ new Date()).toISOString(),
-        categories: listCategories(),
-        note: "Category ids are the ones this node publishes. No member list was invented."
-      });
-    }
-  );
-  server.registerTool(
-    "search_hub",
-    {
-      title: "Search the hub",
-      description: "Search signed hub listings and guild listings by name, description, and tags, plus the display name of a player who opted in to a public story. A player who has not opted in is left out. The query is text, not an address. Nothing is uploaded. Read-only.",
-      inputSchema: object({
-        query: string2().describe("Text to match. At most 80 characters.")
-      }),
-      annotations: readOnlyAnnotations2
-    },
-    async ({ query }) => {
-      try {
-        return jsonResult2({
-          readOnly: true,
-          disclaimer: DISCLAIMER,
-          ...await deps2.searchDirectory({ query }, (wallet2) => playerDisplayName(deps2, wallet2))
-        });
-      } catch (error2) {
-        return failure3(error2);
-      }
-    }
-  );
-  registerDaoTools(server, deps2);
-  return server;
-}
-
-// src/handler.ts
-function createNodeHandler(deps2, config2, limiter = createRateLimiter({
-  limit: config2.rateLimitMax,
-  windowMs: config2.rateLimitWindowMs
-})) {
-  const mcp = createMcpHandler(() => createNodeServer(deps2, config2), { responseMode: "json" });
-  return {
-    async fetch(request) {
-      const decision = limiter.check(clientKeyFromRequest(request, config2.trustProxy));
-      if (!decision.allowed) {
-        return new Response(
-          JSON.stringify({
-            error: "rate_limited",
-            ...decision
-          }),
-          {
-            status: 429,
-            headers: { "content-type": "application/json", "cache-control": "no-store" }
-          }
-        );
-      }
-      return mcp.fetch(request);
-    },
-    close: () => mcp.close()
-  };
-}
+var SERVER_VERSION = "1.1.0";
 
 // src/h2h/data.generated.ts
 var H2H_CARD = {
@@ -31053,6 +30977,519 @@ var H2H_COMMUNITY_TOOLS = {
   ]
 };
 
+// src/wayfinder/summary.ts
+function asRecords(value) {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item) => Boolean(item) && typeof item === "object" && !Array.isArray(item));
+}
+function listingCounts(rows2) {
+  const byStream = {};
+  let claimed = 0;
+  for (const row of rows2) {
+    const stream = typeof row.stream === "string" ? row.stream : "unknown";
+    byStream[stream] = (byStream[stream] ?? 0) + 1;
+    if (row.claimed === true) claimed += 1;
+  }
+  return { count: rows2.length, claimed, unclaimed: rows2.length - claimed, byStream };
+}
+async function directorySummary(dao) {
+  const listings = await dao.listListings({});
+  const claims = await dao.claimStatus({});
+  const markers = await dao.c4Markers({});
+  const listingRows = asRecords(listings.listings);
+  const counts = listingCounts(listingRows);
+  let listingMarkers = 0;
+  let guildMarkers = 0;
+  for (const marker of asRecords(markers.markers)) {
+    if (marker.kind === "listing") listingMarkers += 1;
+    if (marker.kind === "guild") guildMarkers += 1;
+  }
+  const pages2 = publicPages();
+  return withNextActions("directory_summary", {
+    readOnly: true,
+    disclaimer: DISCLAIMER,
+    mode: "summary",
+    listings: counts.count,
+    claimed: counts.claimed,
+    unclaimed: counts.unclaimed,
+    byStream: counts.byStream,
+    markers: listingMarkers + guildMarkers,
+    listingMarkers,
+    guildMarkers,
+    claims: asRecords(claims.claims).length,
+    find: {
+      businesses: "Current listings are the claimable business rows. Call list_listings with no filter, or search_hub with a name. A business claim on an existing listing needs a curator countersign.",
+      players: "A player claims a new listingId on the player stream. The wallet must be an unexpired auth key on the named player profile. The claim page collects the signature and does not publish it.",
+      guilds: "Guild rows are markers with kind guild. A guild claim needs a curator countersign. Search them with search_hub.",
+      pages: { directory: pages2.directory, claim: pages2.claim }
+    },
+    note: "Counts come from the pinned hub. claimed is true only when an active claim covers that listing. This summary does not invent rows."
+  });
+}
+
+// src/wayfinder/trust.ts
+function trustLevelsDocument() {
+  return {
+    readOnly: true,
+    disclaimer: DISCLAIMER,
+    schema: "sa-node.trust-levels.v1",
+    money: "This node does not take payment, hold funds, or sign. A label never moves money.",
+    labels: {
+      signed: "signedMeaning means an allowlisted signer published the row. It is not proof that the business or the player owns the name, and it is not an endorsement.",
+      claimed: "list_listings sets claimed to true only when an active claim covers that listing. The marker feed does not copy claimed. A missing flag is not a default of unclaimed on the marker; call claim_status.",
+      verified: "X and Discord on a claim are self-attested, unverified, unless a trusted verifier attestation is current. A shown trustLevel such as multi-stack verified is code item C2 and is not built. Do not invent that label."
+    },
+    claimStates: CLAIM_STATES,
+    whoCanClaim: {
+      player: "A player can claim a new listingId on the player stream. It becomes active when the wallet is an unexpired auth key on the named player profile. A curator countersign is not required for that case. A player cannot take over a curator listing that way.",
+      business: "A business claim on a new or existing listingId becomes active only after curators countersign. The claimant's own signature is not an approval.",
+      guild: "A guild claim, new or already listed, becomes active only after curators countersign."
+    },
+    whereToLook: {
+      listings: "list_listings",
+      claims: "claim_status",
+      markers: "list_c4_markers does not include claimed or trustLevel",
+      people: "/plain/ shows the word claimed on a row with an active claim, and does not print the wallet for that badge",
+      collect: "/plain/claim/ collects a player signature and does not publish it",
+      spec: "docs/claim-and-verify.md"
+    },
+    notBuilt: ["c4-anchor coordinates (C1)", "shown trustLevel (C2)"],
+    next_actions: nextActionsFor("trust_levels")
+  };
+}
+
+// src/wayfinder/register.ts
+var readOnlyAnnotations2 = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false
+};
+function jsonResource(uri, value) {
+  return {
+    contents: [{ uri: uri.href, mimeType: "application/json", text: JSON.stringify(value, null, 2) }]
+  };
+}
+function textPrompt(text2) {
+  return {
+    messages: [
+      {
+        role: "user",
+        content: { type: "text", text: text2 }
+      }
+    ]
+  };
+}
+function registerWayfinder(server, dao) {
+  server.registerTool(
+    "trust_levels",
+    {
+      title: "Trust levels",
+      description: "Explain claim and verify labels: signed, claimed, and self-attested. A shown trust level is not built. Read-only. This does not take a payment or decide a claim.",
+      inputSchema: object({}),
+      annotations: readOnlyAnnotations2
+    },
+    async () => {
+      const document = trustLevelsDocument();
+      return {
+        content: [{ type: "text", text: JSON.stringify(document, null, 2) }],
+        structuredContent: document
+      };
+    }
+  );
+  server.registerTool(
+    "directory_summary",
+    {
+      title: "Directory summary",
+      description: "Counts of current listings, guild markers, and claims, plus where a player or a business starts a claim. No query. Read-only. This does not publish a claim.",
+      inputSchema: object({}),
+      annotations: readOnlyAnnotations2
+    },
+    async () => {
+      const document = await directorySummary(dao);
+      return {
+        content: [{ type: "text", text: JSON.stringify(document, null, 2) }],
+        structuredContent: document
+      };
+    }
+  );
+  server.registerResource(
+    "h2h-card",
+    "sa-node://feeds/card",
+    {
+      title: "H2H capability card",
+      description: "The in-repo capability card. The live copy is also GET /.well-known/h2h-card.json.",
+      mimeType: "application/json"
+    },
+    async (uri) => jsonResource(uri, H2H_CARD)
+  );
+  server.registerResource(
+    "trust-levels",
+    "sa-node://trust-levels",
+    {
+      title: "Trust levels",
+      description: "What signed, claimed, and verified labels mean. Read-only.",
+      mimeType: "application/json"
+    },
+    async (uri) => jsonResource(uri, trustLevelsDocument())
+  );
+  server.registerResource(
+    "gaps",
+    "sa-node://gaps",
+    {
+      title: "Gap ledger",
+      description: "Coarse empty and unmatched directory reads from this process. No query text.",
+      mimeType: "application/json"
+    },
+    async (uri) => jsonResource(uri, gapLedger())
+  );
+  server.registerResource(
+    "tools",
+    "sa-node://tools",
+    {
+      title: "Developer tool list",
+      description: "Tool names and one-click install links for this source tree.",
+      mimeType: "application/json"
+    },
+    async (uri) => jsonResource(uri, {
+      name: "sa-ecosystem-node",
+      sourceVersion: SERVER_VERSION,
+      registryVersion: REGISTRY_VERSION,
+      readOnly: true,
+      tools: READ_ONLY_TOOLS,
+      install: installLinks(),
+      pages: publicPages(),
+      note: "The Official MCP Registry listing stays at the registryVersion until a later publish. This response does not publish it."
+    })
+  );
+  server.registerPrompt(
+    "read-the-directory",
+    {
+      title: "Read the directory",
+      description: "Read signed listings and guild markers, then check what a claim label means. Read-only."
+    },
+    () => textPrompt(
+      "Read the Star Atlas ecosystem directory. Call list_c4_markers, then list_listings, then claim_status with no identity. Read the resource sa-node://trust-levels before you describe a row as verified or claimed. Do not invent coordinates. Do not treat a marker as a fleet. Do not move money."
+    )
+  );
+  server.registerPrompt(
+    "claim-a-listing",
+    {
+      title: "Claim a listing",
+      description: "How a player or a business finds a listing and starts a claim. This node does not publish the claim."
+    },
+    () => textPrompt(
+      "Help a player or a business find a listing and start a claim. Call directory_summary, then list_listings, then claim_status. A player claims a new listingId on the player stream and signs with their own wallet. A business or a guild needs a curator countersign. The page /plain/claim/ collects a player signature and does not upload it. A hub editor still commits the file. Do not publish the claim yourself. Do not take a payment."
+    )
+  );
+}
+
+// src/server.ts
+var DEFAULT_SYSTEM_LIMIT = 100;
+var MAX_SYSTEM_LIMIT = 500;
+async function playerDisplayName(deps2, wallet2) {
+  try {
+    const card = await deps2.playerLegacy({ address: wallet2 });
+    for (const profile of card.profiles) {
+      if (typeof profile.name === "string" && profile.name.trim()) return profile.name.trim();
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+function jsonResult2(value) {
+  const text2 = JSON.stringify(value, null, 2);
+  return {
+    content: [{ type: "text", text: text2 }],
+    structuredContent: JSON.parse(text2)
+  };
+}
+function failure3(error2) {
+  const message = error2 instanceof UserInputError ? error2.message : publicErrorMessage(error2);
+  return {
+    isError: true,
+    content: [{ type: "text", text: message }]
+  };
+}
+var readOnlyAnnotations3 = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: true
+};
+function createNodeServer(deps2, config2) {
+  const server = new McpServer({
+    name: SERVER_NAME,
+    version: SERVER_VERSION
+  });
+  const readPlayerStory = createPlayerStoryReader({
+    playerLegacy: (query) => deps2.playerLegacy(query),
+    hub: () => deps2.storyContext()
+  });
+  server.registerTool(
+    "list_star_systems",
+    {
+      title: "List star systems",
+      description: "Read star systems from the z.ink test realm via @aephia/atlas-kit. Read-only. Inspired by Star Atlas; not an ATMTA service.",
+      inputSchema: object({
+        limit: number2().int().min(1).max(MAX_SYSTEM_LIMIT).optional().describe(`How many systems to return. Default ${DEFAULT_SYSTEM_LIMIT}.`)
+      }),
+      annotations: readOnlyAnnotations3
+    },
+    async ({ limit }) => {
+      try {
+        const cap = limit ?? DEFAULT_SYSTEM_LIMIT;
+        const page = await deps2.listStarSystems(cap);
+        return jsonResult2({
+          readOnly: true,
+          cluster: config2.cluster,
+          rpc: redactRpcUrl(config2.zinkRpcUrl),
+          disclaimer: DISCLAIMER,
+          limit: cap,
+          total: page.total,
+          truncated: page.total > page.systems.length,
+          systems: page.systems
+        });
+      } catch (error2) {
+        return failure3(error2);
+      }
+    }
+  );
+  server.registerTool(
+    "get_fleet",
+    {
+      title: "Get fleet",
+      description: "Read one public fleet by account address, or list fleets owned by a player profile, on the z.ink test realm. Read-only.",
+      inputSchema: object({
+        fleetAddress: string2().min(1).optional().describe("Fleet account address."),
+        profileAddress: string2().min(1).optional().describe("Player profile address. Lists that profile's fleets when fleetAddress is omitted.")
+      }),
+      annotations: readOnlyAnnotations3
+    },
+    async ({ fleetAddress, profileAddress }) => {
+      try {
+        if (!fleetAddress && !profileAddress) {
+          throw new UserInputError("Provide fleetAddress or profileAddress.");
+        }
+        const { fleets, unreadableFleetCount } = await deps2.getFleet({ fleetAddress, profileAddress });
+        return jsonResult2({
+          readOnly: true,
+          cluster: config2.cluster,
+          rpc: redactRpcUrl(config2.zinkRpcUrl),
+          disclaimer: DISCLAIMER,
+          fleets,
+          unreadableFleetCount,
+          ...unreadableFleetCount > 0 ? {
+            note: `${unreadableFleetCount} fleet account(s) owned by this profile could not be decoded by the pinned game bindings and were skipped.`
+          } : {}
+        });
+      } catch (error2) {
+        return failure3(error2);
+      }
+    }
+  );
+  server.registerTool(
+    "profile_key_audit",
+    {
+      title: "Profile key audit",
+      description: "List keys on a player profile: address, scope, expiry, decoded permissions, and heuristic risk flags. Read-only. Does not use or grant those keys.",
+      inputSchema: object({
+        profileAddress: string2().min(1).describe("Player profile account address.")
+      }),
+      annotations: readOnlyAnnotations3
+    },
+    async ({ profileAddress }) => {
+      try {
+        const audit = await deps2.auditProfile(profileAddress);
+        return jsonResult2({
+          readOnly: true,
+          cluster: config2.cluster,
+          rpc: redactRpcUrl(config2.zinkRpcUrl),
+          disclaimer: DISCLAIMER,
+          note: "Risk flags are heuristics for review. They are not chain authorization policy.",
+          ...audit
+        });
+      } catch (error2) {
+        return failure3(error2);
+      }
+    }
+  );
+  server.registerTool(
+    "player_legacy",
+    {
+      title: "Player legacy",
+      description: "Read a public mainnet record for a wallet or a player profile: profiles, creation dates, faction enlistment, SAGE fleets still on the accounts, signature bands, and first and last activity. Read-only. The lookup runs on the server against the public mainnet RPC. Nothing is stored.",
+      inputSchema: object({
+        address: string2().min(32).max(44).describe("A wallet address or a player profile address.")
+      }),
+      annotations: readOnlyAnnotations3
+    },
+    async ({ address: address2 }) => {
+      try {
+        return jsonResult2(await deps2.playerLegacy({ address: address2 }));
+      } catch (error2) {
+        return failure3(error2);
+      }
+    }
+  );
+  server.registerTool(
+    "player_story",
+    {
+      title: "Player story",
+      description: "Turn a public player_legacy card into a short plain-language story, only after that wallet opts in. The wallet signs a fixed sentence, and an allowlisted hub signer publishes it as a story-optin update. Without a valid unrevoked opt-in the tool returns not opted in and does not tell the story. Read-only. The story does not quote names, prices, or a call to action.",
+      inputSchema: object({
+        address: string2().min(32).max(44).describe("The wallet that signed the opt-in, or a player profile address that signed one.")
+      }),
+      annotations: readOnlyAnnotations3
+    },
+    async ({ address: address2 }) => {
+      try {
+        return jsonResult2(await readPlayerStory({ address: address2 }));
+      } catch (error2) {
+        return failure3(error2);
+      }
+    }
+  );
+  server.registerTool(
+    "dao_overview",
+    {
+      title: "DAO overview",
+      description: "Live treasury balances, Squads decode, a short proposal list, and data-health checks. A section that cannot be read is an error, not a made-up figure. Read-only.",
+      inputSchema: object({}),
+      annotations: readOnlyAnnotations3
+    },
+    async () => {
+      const section = async (name, run) => {
+        try {
+          return { name, ok: true, data: await run() };
+        } catch (error2) {
+          return { name, ok: false, error: publicErrorMessage(error2) };
+        }
+      };
+      const sections = await Promise.all([
+        section("treasury_balances", () => deps2.treasuryBalances()),
+        section("proposals", () => deps2.listProposals({ limit: 10 })),
+        section("data_health", () => deps2.dataHealth())
+      ]);
+      return jsonResult2({
+        readOnly: true,
+        disclaimer: DISCLAIMER,
+        solanaRpc: { url: redactRpcUrl(config2.solanaRpcUrl) },
+        sections
+      });
+    }
+  );
+  server.registerTool(
+    "galaxy_overview",
+    {
+      title: "Galaxy overview",
+      description: "Star systems from the z.ink test realm, with starbases and an activity summary of connections and celestial bodies. Read-only.",
+      inputSchema: object({
+        limit: number2().int().min(1).max(500).optional()
+      }),
+      annotations: readOnlyAnnotations3
+    },
+    async ({ limit }) => {
+      try {
+        const cap = limit ?? 100;
+        const page = await deps2.listStarSystems(cap);
+        return jsonResult2({
+          readOnly: true,
+          cluster: config2.cluster,
+          rpc: redactRpcUrl(config2.zinkRpcUrl),
+          disclaimer: DISCLAIMER,
+          dataMode: "live",
+          asOf: (/* @__PURE__ */ new Date()).toISOString(),
+          limit: cap,
+          total: page.total,
+          truncated: page.total > page.systems.length,
+          activity: summarizeGalaxyActivity(page.systems),
+          systems: page.systems
+        });
+      } catch (error2) {
+        return failure3(error2);
+      }
+    }
+  );
+  server.registerTool(
+    "list_categories",
+    {
+      title: "List categories",
+      description: "The v0 ecosystem category ids. Approved members are unknown until a public roster exists. Read-only.",
+      inputSchema: object({}),
+      annotations: { ...readOnlyAnnotations3, openWorldHint: false }
+    },
+    async () => {
+      return jsonResult2({
+        readOnly: true,
+        disclaimer: DISCLAIMER,
+        dataMode: "live",
+        asOf: (/* @__PURE__ */ new Date()).toISOString(),
+        categories: listCategories(),
+        note: "Category ids are the ones this node publishes. No member list was invented."
+      });
+    }
+  );
+  server.registerTool(
+    "search_hub",
+    {
+      title: "Search the hub",
+      description: "Search signed hub listings and guild listings by name, description, and tags, plus the display name of a player who opted in to a public story. A player who has not opted in is left out. The query is text, not an address. Omit query for a directory summary instead of a search. Nothing is uploaded. Read-only.",
+      inputSchema: object({
+        query: string2().max(80).optional().describe("Text to match. At most 80 characters. Omit it for a directory summary.")
+      }),
+      annotations: readOnlyAnnotations3
+    },
+    async ({ query }) => {
+      try {
+        const trimmed = query?.trim() ?? "";
+        if (!trimmed) return jsonResult2(await directorySummary(deps2));
+        const found = await deps2.searchDirectory({ query: trimmed }, (wallet2) => playerDisplayName(deps2, wallet2));
+        return jsonResult2(
+          withNextActions("search_hub", {
+            readOnly: true,
+            disclaimer: DISCLAIMER,
+            ...found
+          })
+        );
+      } catch (error2) {
+        return failure3(error2);
+      }
+    }
+  );
+  registerDaoTools(server, deps2);
+  registerWayfinder(server, deps2);
+  return server;
+}
+
+// src/handler.ts
+function createNodeHandler(deps2, config2, limiter = createRateLimiter({
+  limit: config2.rateLimitMax,
+  windowMs: config2.rateLimitWindowMs
+})) {
+  const mcp = createMcpHandler(() => createNodeServer(deps2, config2), { responseMode: "json" });
+  return {
+    async fetch(request) {
+      const decision = limiter.check(clientKeyFromRequest(request, config2.trustProxy));
+      if (!decision.allowed) {
+        return new Response(
+          JSON.stringify({
+            error: "rate_limited",
+            ...decision
+          }),
+          {
+            status: 429,
+            headers: { "content-type": "application/json", "cache-control": "no-store" }
+          }
+        );
+      }
+      return mcp.fetch(request);
+    },
+    close: () => mcp.close()
+  };
+}
+
 // src/h2h/feeds.ts
 var C4_MARKERS_SCHEMA = "h2h.c4-markers.v1";
 var COMMUNITY_TOOLS_SCHEMA = "h2h.community-tools.v1";
@@ -31156,8 +31593,8 @@ var TOP_LEVEL_KEYS = /* @__PURE__ */ new Set(["schema", "tools", "categories"]);
 function httpsUrl(value) {
   if (typeof value !== "string" || value.length > 300) return false;
   try {
-    const url2 = new URL(value);
-    return url2.protocol === "https:" && url2.hostname.includes(".") && !url2.username && !url2.password && !url2.hash;
+    const url3 = new URL(value);
+    return url3.protocol === "https:" && url3.hostname.includes(".") && !url3.username && !url3.password && !url3.hash;
   } catch {
     return false;
   }
@@ -31626,7 +32063,7 @@ function buildFlows(cache, query) {
   const to2 = assertMonth(query.to, "to");
   const roles = roleFilter ? [roleFilter] : ["dao_treasury", "ecosystem_fund"];
   const mints = mintFilter ? [mintFilter] : [...FLOW_MINTS];
-  const rows = [];
+  const rows2 = [];
   const omitted = [];
   for (const role of roles) {
     for (const mint2 of mints) {
@@ -31680,7 +32117,7 @@ function buildFlows(cache, query) {
             }
           }
         }
-        rows.push({
+        rows2.push({
           month: month2,
           through: through ?? monthEnd(month2),
           monthClosed,
@@ -31706,7 +32143,7 @@ function buildFlows(cache, query) {
   if (!query.allowPartial) {
     const kept = [];
     const seen = /* @__PURE__ */ new Set();
-    for (const row of rows) {
+    for (const row of rows2) {
       if (!row.complete) {
         const key = `${row.role}:${row.mint}`;
         if (!seen.has(key)) {
@@ -31719,7 +32156,7 @@ function buildFlows(cache, query) {
     }
     return { rows: kept, omitted, notes: FLOW_NOTES };
   }
-  return { rows, omitted, notes: FLOW_NOTES };
+  return { rows: rows2, omitted, notes: FLOW_NOTES };
 }
 function coverageReason(cache, role, mint2) {
   if (!cache.discovery) return "Token accounts have not been discovered. Run npm run refresh-treasury.";
@@ -31922,8 +32359,8 @@ function atlasSnapshotSeries(cache, granularity, from, to2) {
   }
   return { status: "known", complete: scan.reachedEnd, points };
 }
-function requireRows(rows, omitted, label) {
-  if (rows.length > 0) return;
+function requireRows(rows2, omitted, label) {
+  if (rows2.length > 0) return;
   const reason = omitted[0]?.reason ?? "No cached treasury data matched.";
   throw new SafeClientError(`${label} is not available. ${reason}`);
 }
@@ -32155,9 +32592,9 @@ function tokenRow(row) {
     missing: row.missing
   };
 }
-function groupBalances(rows, fetchedAt) {
+function groupBalances(rows2, fetchedAt) {
   return TRACKED_WALLETS.map((wallet2) => {
-    const mine = rows.filter((row) => row.wallet === wallet2.address);
+    const mine = rows2.filter((row) => row.wallet === wallet2.address);
     const sol = mine.find((row) => row.symbol === "SOL");
     if (!sol) throw new SafeClientError(`SOL balance for ${wallet2.name} was missing. No balance was invented.`);
     return {
@@ -32180,7 +32617,7 @@ async function readTrackedBalances(rpc, associatedTokenAddress, fetchedAt) {
   return groupBalances(parseMultipleAccountsBalances(slots, result?.value), fetchedAt);
 }
 function balancesFromCacheRows(balances) {
-  const rows = [];
+  const rows2 = [];
   let asOf = null;
   for (const wallet2 of TRACKED_WALLETS) {
     for (const mint2 of [NATIVE_MINT, ATLAS_MINT, USDC_MINT]) {
@@ -32190,7 +32627,7 @@ function balancesFromCacheRows(balances) {
       if (asOf === null || parsedAt < Date.parse(asOf)) asOf = cached3.fetchedAt;
       const symbol = symbolForMint(mint2);
       if (symbol !== "SOL" && symbol !== "ATLAS" && symbol !== "USDC") return null;
-      rows.push({
+      rows2.push({
         wallet: wallet2.address,
         role: wallet2.role,
         name: wallet2.name,
@@ -32205,7 +32642,7 @@ function balancesFromCacheRows(balances) {
     }
   }
   if (!asOf) return null;
-  return { wallets: groupBalances(rows, asOf), asOf };
+  return { wallets: groupBalances(rows2, asOf), asOf };
 }
 function tileText(input) {
   if (input.mode === "unavailable") {
@@ -32439,10 +32876,10 @@ function assertProposalId(id) {
   }
   return id.toLowerCase();
 }
-async function getJson(fetchImpl, url2) {
+async function getJson(fetchImpl, url3) {
   let parsed;
   try {
-    parsed = new URL(url2);
+    parsed = new URL(url3);
   } catch {
     throw new SafeClientError("Refusing a URL that could not be parsed.");
   }
@@ -32603,15 +33040,15 @@ function parseRevenue(payload) {
     };
   });
 }
-function summarizeRevenue(rows) {
+function summarizeRevenue(rows2) {
   const months = /* @__PURE__ */ new Map();
-  for (const row of rows) {
+  for (const row of rows2) {
     const list = months.get(row.recorded_period) ?? [];
     list.push(row);
     months.set(row.recorded_period, list);
   }
   const bySourceMap = /* @__PURE__ */ new Map();
-  for (const row of rows) {
+  for (const row of rows2) {
     const key = `${row.segmentation}\0${row.mint}`;
     const list = bySourceMap.get(key) ?? [];
     list.push(row);
@@ -32665,7 +33102,7 @@ var COLUMNS = {
   msTotal: "Total Payment Milestones"
 };
 function parseCsv(text2) {
-  const rows = [];
+  const rows2 = [];
   let row = [];
   let cell = "";
   let inQuotes = false;
@@ -32684,16 +33121,16 @@ function parseCsv(text2) {
       cell = "";
     } else if (ch === "\n") {
       row.push(cell);
-      rows.push(row);
+      rows2.push(row);
       row = [];
       cell = "";
     } else if (ch !== "\r") cell += ch;
   }
   if (cell.length > 0 || row.length > 0) {
     row.push(cell);
-    rows.push(row);
+    rows2.push(row);
   }
-  return rows;
+  return rows2;
 }
 function norm(value) {
   return value.replace(/\s+/g, " ").trim();
@@ -32715,7 +33152,7 @@ function parsePipTracker(csv) {
   const header = table[headerIndex]?.map(norm) ?? [];
   const index = new Map(header.map((name, position) => [name, position]));
   const missingColumns = Object.values(COLUMNS).filter((name) => !index.has(name));
-  const rows = [];
+  const rows2 = [];
   for (const record4 of table.slice(headerIndex + 1)) {
     const cell = (name2) => {
       const position = index.get(name2);
@@ -32725,7 +33162,7 @@ function parsePipTracker(csv) {
     const name = cell(COLUMNS.name);
     if (!pip && !name) continue;
     if (!pip) continue;
-    rows.push({
+    rows2.push({
       pip,
       name,
       voteResult: cell(COLUMNS.result),
@@ -32737,7 +33174,7 @@ function parsePipTracker(csv) {
       milestonesTotal: count(cell(COLUMNS.msTotal))
     });
   }
-  return { rows, missingColumns };
+  return { rows: rows2, missingColumns };
 }
 
 // src/dao/health.ts
@@ -32804,9 +33241,9 @@ function cacheHealth(file) {
     };
   }
 }
-async function galaxyHealth(fetchImpl, url2, now) {
+async function galaxyHealth(fetchImpl, url3, now) {
   try {
-    const payload = await getJson(fetchImpl, url2);
+    const payload = await getJson(fetchImpl, url3);
     if (!Array.isArray(payload)) {
       return { source: "galaxy_proposals", ok: false, asOf: null, error: "Galaxy proposals was not a list." };
     }
@@ -33356,7 +33793,7 @@ function remainingAfterUnpaid(unpaid, balances) {
     return { status: "unknown", reason: "Unpaid PIPs were supplied, but the Ecosystem Fund ATLAS balance is not in the cache." };
   }
   let sum = 0n;
-  const rows = unpaid.map((row) => {
+  const rows2 = unpaid.map((row) => {
     const raw = parseUiAmount(row.amountAtlas, balances.atlasDecimals, `${row.pip} amount`);
     sum += raw;
     return { pip: row.pip, amountAtlas: row.amountAtlas, sourceLabel: row.sourceLabel, source: "council_supplied" };
@@ -33366,7 +33803,7 @@ function remainingAfterUnpaid(unpaid, balances) {
     status: "known",
     source: "council_supplied",
     note: "Fund ATLAS balance minus the caller-supplied unpaid amounts. PIP-23 does not define this subtraction; the inputs are labelled and are not chain data.",
-    unpaid: rows,
+    unpaid: rows2,
     unpaidAtlas: formatRaw(sum, balances.atlasDecimals),
     fundAtlas: formatRaw(balances.fundAtlasRaw, balances.atlasDecimals),
     remainingAtlas: formatRaw(remaining, balances.atlasDecimals)
@@ -33475,8 +33912,8 @@ function createDaoReaders(config2, fetchImpl = fetch, now = () => /* @__PURE__ *
   };
   return {
     async listProposals(query) {
-      const url2 = proposalsUrl(base);
-      const proposals = parseProposals(await getJson(fetchImpl, url2));
+      const url3 = proposalsUrl(base);
+      const proposals = parseProposals(await getJson(fetchImpl, url3));
       const limit = query.limit ?? DEFAULT_PROPOSAL_LIMIT;
       if (!Number.isInteger(limit) || limit < 1 || limit > MAX_PROPOSAL_LIMIT) {
         throw new UserInputError(`limit must be from 1 to ${MAX_PROPOSAL_LIMIT}.`);
@@ -33496,7 +33933,7 @@ function createDaoReaders(config2, fetchImpl = fetch, now = () => /* @__PURE__ *
       const page = matched.slice(start, start + limit);
       const more = start + limit < matched.length;
       return live(
-        [{ url: url2, note: "Public galaxy proposal list." }],
+        [{ url: url3, note: "Public galaxy proposal list." }],
         {
           matched: matched.length,
           returned: page.length,
@@ -33521,13 +33958,13 @@ function createDaoReaders(config2, fetchImpl = fetch, now = () => /* @__PURE__ *
         proposalId = found.id;
       }
       if (!proposalId) throw new UserInputError("Provide proposalId or pipNumber.");
-      const url2 = votesUrl(base, proposalId);
-      const votes = parseVotes(await getJson(fetchImpl, url2));
+      const url3 = votesUrl(base, proposalId);
+      const votes = parseVotes(await getJson(fetchImpl, url3));
       if (votes.some((vote) => vote.proposalId !== proposalId?.toLowerCase())) {
         throw new SafeClientError("The votes file contains a record for a different proposal. No tally was returned.");
       }
       return live(
-        [{ url: url2, note: "Public signed-vote file." }],
+        [{ url: url3, note: "Public signed-vote file." }],
         {
           proposalId: proposalId.toLowerCase(),
           ...summarizeVotes(votes, topN)
@@ -33536,14 +33973,14 @@ function createDaoReaders(config2, fetchImpl = fetch, now = () => /* @__PURE__ *
       );
     },
     async daoRevenue(query) {
-      const url2 = revenueUrl(base);
-      let rows = parseRevenue(await getJson(fetchImpl, url2));
-      if (query.segmentation) rows = rows.filter((row) => row.segmentation === query.segmentation);
-      if (query.from) rows = rows.filter((row) => row.recorded_period.slice(0, 7) >= query.from);
-      if (query.to) rows = rows.filter((row) => row.recorded_period.slice(0, 7) <= query.to);
+      const url3 = revenueUrl(base);
+      let rows2 = parseRevenue(await getJson(fetchImpl, url3));
+      if (query.segmentation) rows2 = rows2.filter((row) => row.segmentation === query.segmentation);
+      if (query.from) rows2 = rows2.filter((row) => row.recorded_period.slice(0, 7) >= query.from);
+      if (query.to) rows2 = rows2.filter((row) => row.recorded_period.slice(0, 7) <= query.to);
       return live(
-        [{ url: url2, note: "Public monthly revenue by segment and mint. Amounts are the figures galaxy published." }],
-        { rowCount: rows.length, ...summarizeRevenue(rows) },
+        [{ url: url3, note: "Public monthly revenue by segment and mint. Amounts are the figures galaxy published." }],
+        { rowCount: rows2.length, ...summarizeRevenue(rows2) },
         now()
       );
     },
@@ -36137,7 +36574,7 @@ function normalizeHeaders(headers) {
 }
 function createHttpTransport(config2) {
   if (process.env.NODE_ENV !== "production" && false) ;
-  const { fromJson, headers, toJson, url: url2 } = config2;
+  const { fromJson, headers, toJson, url: url3 } = config2;
   if (process.env.NODE_ENV !== "production" && headers) {
     assertIsAllowedHttpRequestHeaders(headers);
   }
@@ -36163,7 +36600,7 @@ function createHttpTransport(config2) {
       method: "POST",
       signal
     };
-    const response = await fetch(url2, requestInfo);
+    const response = await fetch(url3, requestInfo);
     if (!response.ok) {
       throw new SolanaError(SOLANA_ERROR__RPC__TRANSPORT_HTTP_ERROR, {
         headers: response.headers,
@@ -36524,9 +36961,9 @@ var ResourceLimitExceededError = class extends SageSdkError {
   /** The observed quantity, or a conservative decoded-byte upper bound when an encoded payload is rejected before decoding. */
   actual;
   limit;
-  constructor(resource, actual, limit) {
-    super("RESOURCE_LIMIT_EXCEEDED", `The ${resource} quantity ${String(actual)} exceeds the configured limit ${String(limit)}. Narrow the request or raise the matching context limit before retrying.`);
-    this.resource = resource;
+  constructor(resource2, actual, limit) {
+    super("RESOURCE_LIMIT_EXCEEDED", `The ${resource2} quantity ${String(actual)} exceeds the configured limit ${String(limit)}. Narrow the request or raise the matching context limit before retrying.`);
+    this.resource = resource2;
     this.actual = actual;
     this.limit = limit;
   }
@@ -37034,9 +37471,9 @@ function throwIfAborted2(signal) {
     throw abortReason(signal);
   }
 }
-function assertWithinLimit(resource, actual, limit) {
+function assertWithinLimit(resource2, actual, limit) {
   if (actual > limit) {
-    throw new ResourceLimitExceededError(resource, actual, limit);
+    throw new ResourceLimitExceededError(resource2, actual, limit);
   }
 }
 function configuredLimit(name, value, fallback) {
@@ -48896,8 +49333,8 @@ function idSection(values, sequenceId) {
     sequenceId
   };
 }
-function shipSection(rows, sequenceId) {
-  const definitions = freezeShips(rows, sequenceId);
+function shipSection(rows2, sequenceId) {
+  const definitions = freezeShips(rows2, sequenceId);
   return {
     configurations: definitions,
     definitions: new Map(definitions.map((definition) => [definition.id, definition])),
@@ -48958,12 +49395,12 @@ var SHIPS = {
   restore(snapshot, game) {
     if (!isSnapshotEnvelope(snapshot, game, "ships", 4) || snapshot.sequenceId > 4294967295 || !snapshot.definitions.every(isShipDefinition) || !hasUniqueDefinitionIds(snapshot.definitions))
       return void 0;
-    const rows = [];
+    const rows2 = [];
     for (const definition of snapshot.definitions) {
       const stats = hydrateShipStats(definition.stats);
       if (stats === void 0)
         return void 0;
-      rows.push({
+      rows2.push({
         ...definition,
         stats,
         componentRequirements: definition.componentRequirements.map(({ cargoId, quantityRaw }) => ({
@@ -48974,7 +49411,7 @@ var SHIPS = {
         researchRequirementTagIds: [...definition.researchRequirementTagIds]
       });
     }
-    return shipSection(rows, snapshot.sequenceId);
+    return shipSection(rows2, snapshot.sequenceId);
   },
   toSnapshot: (game, loaded) => ({
     definitions: [...loaded.definitions.values()].map(({ id, mint: mint2, name, sizeClass, stats, componentRequirements, researchRequirementTagIds }) => ({
@@ -49430,10 +49867,10 @@ function discoverClaimStakeAccountsByBody(context, body, options) {
 async function resolveClaimStakeResources(context, stake) {
   const [inventory2, netProduction] = await Promise.all([
     resolveCargoPod(context, stake.production.cargoPod),
-    Promise.all(stake.production.netResources.map(async (resource) => ({
-      ...await resolveCargo(context, resource.cargoId),
-      ratePerSecond: resource.ratePerSecond,
-      ratePerSecondRaw: resource.ratePerSecondRaw
+    Promise.all(stake.production.netResources.map(async (resource2) => ({
+      ...await resolveCargo(context, resource2.cargoId),
+      ratePerSecond: resource2.ratePerSecond,
+      ratePerSecondRaw: resource2.ratePerSecondRaw
     })))
   ]);
   return {
@@ -50748,11 +51185,11 @@ function translateCelestialBody(value) {
       return {
         ...common,
         details: {
-          resources: [...asteroid.resources].map(([cargoId, resource]) => ({
-            amountMined: resource.amountMined,
+          resources: [...asteroid.resources].map(([cargoId, resource2]) => ({
+            amountMined: resource2.amountMined,
             cargoId,
-            miners: resource.miners,
-            richness: fixedValue(resource.richness)
+            miners: resource2.miners,
+            richness: fixedValue(resource2.richness)
           }))
         },
         kind: "asteroid"
@@ -50841,11 +51278,11 @@ async function createResourceDepositSnapshot(context, envelope) {
   if (envelope.address !== canonicalAddress3) {
     throw new AccountDecodeError("celestialBody", envelope.address, new RangeError("The decoded Asteroid is stored at a noncanonical CelestialBody address."), `CelestialBody ${envelope.address} decoded id ${asteroid.id}, whose canonical CelestialBody address is ${canonicalAddress3}. Refresh the Asteroid pointer and verify the configured cluster and pinned binding version before retrying.`);
   }
-  const resources = await Promise.all(asteroid.details.resources.map(async (resource) => ({
-    activeMinerCountRaw: resource.miners,
-    amountMinedUnitsRaw: resource.amountMined,
-    cargo: await resolveCargo(context, resource.cargoId),
-    richness: resource.richness
+  const resources = await Promise.all(asteroid.details.resources.map(async (resource2) => ({
+    activeMinerCountRaw: resource2.miners,
+    amountMinedUnitsRaw: resource2.amountMined,
+    cargo: await resolveCargo(context, resource2.cargoId),
+    richness: resource2.richness
   })));
   return freezeResolvedSnapshot(attachReadMeta(attachJsonSerialization({
     address: envelope.address,
@@ -50909,19 +51346,19 @@ async function createFleetMiningSnapshot(context, envelope, options) {
     return void 0;
   validateSelectedCargoIds(envelope.address, state2.resourceIds);
   const deposit = await getResourceDeposit(context, state2.asteroid, options);
-  const depositByCargoId = new Map(deposit.resources.map((resource) => [resource.cargo.id, resource]));
+  const depositByCargoId = new Map(deposit.resources.map((resource2) => [resource2.cargo.id, resource2]));
   const selected = state2.resourceIds.map((cargoId) => {
-    const resource = depositByCargoId.get(cargoId);
-    if (resource !== void 0)
-      return resource;
+    const resource2 = depositByCargoId.get(cargoId);
+    if (resource2 !== void 0)
+      return resource2;
     throw new AccountDecodeError("fleet", envelope.address, new RangeError(`Selected cargo id ${cargoId} is absent from the Asteroid.`), `Fleet ${envelope.address} selected cargo id ${cargoId} for mining, but Asteroid ${deposit.address} does not expose that resource. Refresh both accounts and verify the pinned binding version before retrying.`);
   });
-  const rates = deriveMiningOutputRates(envelope.data.stats.cargo.miningRate.value, selected.map((resource) => ({
-    cargoId: resource.cargo.id,
-    richness: resource.richness.value
+  const rates = deriveMiningOutputRates(envelope.data.stats.cargo.miningRate.value, selected.map((resource2) => ({
+    cargoId: resource2.cargo.id,
+    richness: resource2.richness.value
   })));
-  const outputs = selected.map((resource, index) => ({
-    ...resource,
+  const outputs = selected.map((resource2, index) => ({
+    ...resource2,
     unitsPerSecond: rates[index].unitsPerSecond
   }));
   const depositMeta = readMeta(deposit);

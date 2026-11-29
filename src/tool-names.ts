@@ -27,4 +27,6 @@ export const READ_ONLY_TOOLS = [
   "dao_payments",
   "treasury_history",
   "ecofund_limit",
+  "trust_levels",
+  "directory_summary",
 ] as const;

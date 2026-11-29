@@ -26,6 +26,8 @@ Safe enum fields are added only when the value is one of the tool's fixed choice
 
 The event does **not** include wallet public keys, player ids, profile or fleet addresses, free-text search queries, claim identities, raw IP addresses, the raw User-Agent, a raw client name, request or response bodies, auth headers, or the sink URL and key.
 
+When telemetry is on, an `empty` or `unmatched` result from `search_hub`, `claim_status`, `list_listings`, or `list_c4_markers` is also counted in an in-process gap ledger. The MCP resource `sa-node://gaps` returns that projection: tool name, outcome, count, time, and the same fixed enum fields. It does not copy query text, identities, or addresses. The JSON line above is the durable copy. A new process starts with an empty ledger. Turning the sink off (`MCP_TELEMETRY_SINK=off`) also stops new gap rows, because the ledger is filled from the sealed telemetry event.
+
 `empty` is a list that returned no rows. `unmatched` is a lookup that did not resolve: a fleet, a claim identity, a player story with no opt-in, or a player record with no profile, fleet, or activity. `invalid_args` is a rejected input. `error` is any other failure. A sink error is not one of these: the MCP response is unchanged.
 
 ## Self-traffic
