@@ -3,7 +3,7 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   {
-    ignores: ["dist/**", "coverage/**", "node_modules/**", "dashboard/dao.js", "dashboard/api/mcp.js"],
+    ignores: ["dist/**", "coverage/**", "node_modules/**", "dashboard/dao.js", "dashboard/api/mcp.js", "dashboard/plain/shared/tweetnacl.min.js"],
   },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
@@ -32,11 +32,18 @@ export default tseslint.config(
         document: "readonly",
         fetch: "readonly",
         Event: "readonly",
+        CustomEvent: "readonly",
+        FileReader: "readonly",
+        crypto: "readonly",
+        navigator: "readonly",
+        btoa: "readonly",
         BigInt: "readonly",
         location: "readonly",
         setTimeout: "readonly",
         URL: "readonly",
+        URLSearchParams: "readonly",
         TextEncoder: "readonly",
+        TextDecoder: "readonly",
         Uint8Array: "readonly",
         atob: "readonly",
         Buffer: "readonly",

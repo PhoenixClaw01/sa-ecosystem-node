@@ -1,3 +1,5 @@
+import { signUtf8Message } from "../shared/sign-adapter.js";
+
 /**
  * Player claim page. It builds the same signing message as hub-player prepare.
  * It collects a wallet signature in the browser. It does not publish, and it
@@ -212,30 +214,26 @@ async function loadProof(text, doc, currentClaim, setAttestation, say, show) {
 }
 
 async function signDraft(doc, options, draft, targetId, say) {
-  const wallet = options.wallet || (doc.defaultView && doc.defaultView.solana) || globalThis.solana;
-  if (!wallet || typeof wallet.signMessage !== "function") {
-    say("Open a wallet that can sign a message. This page does not send a transaction.");
-    return;
-  }
   try {
-    if (typeof wallet.connect === "function") await wallet.connect();
-    const address = wallet.publicKey && typeof wallet.publicKey.toString === "function" ? wallet.publicKey.toString() : "";
-    if (address !== draft.payload.author) {
-      say("The connected wallet does not match this claim.");
-      return;
-    }
-    const signed = await wallet.signMessage(new TextEncoder().encode(draft.message.utf8), "utf8");
-    const raw = signed && signed.signature ? signed.signature : signed;
-    const bytes = raw instanceof Uint8Array ? raw : new Uint8Array(raw || []);
-    if (bytes.length !== 64) {
-      say("The wallet did not return a signature.");
-      return;
-    }
-    const file = signedFile(draft, address, base58Encode(bytes));
+    const signed = await signUtf8Message(draft.message.utf8, {
+      wallet: options.wallet,
+      view: (doc.defaultView || globalThis),
+      expectedAddress: draft.payload.author,
+    });
+    const file = signedFile(draft, signed.publicKey, signed.signature);
     const node = doc.getElementById(targetId);
     if (node) node.textContent = file ? `${JSON.stringify(file, null, 2)}\n` : "";
     say("Signature stored on this page. Nothing was published.");
-  } catch {
+  } catch (error) {
+    const message = error && error.message ? error.message : "The wallet did not sign. Nothing was published.";
+    if (message === "The connected wallet does not match this record.") {
+      say("The connected wallet does not match this claim.");
+      return;
+    }
+    if (message.startsWith("Open a Solana wallet") || message.startsWith("Open a wallet")) {
+      say("Open a wallet that can sign a message. This page does not send a transaction.");
+      return;
+    }
     say("The wallet did not sign. Nothing was published.");
   }
 }

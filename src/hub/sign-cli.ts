@@ -5,6 +5,8 @@ import { pathToFileURL } from "node:url";
 import nacl from "tweetnacl";
 
 import { base58Decode, base58Encode } from "./base58.js";
+import { buildApprovalEnvelope, verifyApprovalEnvelope } from "./approval-envelope.js";
+import { formatDirectoryLabel, loadDirectoryIfPresent } from "./signer-directory.js";
 import {
   approvalSignatureValid,
   authorSignatureValid,
@@ -27,8 +29,10 @@ import {
 
 const USAGE = [
   "Usage: npm run sign-hub-update -- --keypair <file> (--payload <file> | --approve <file>) [--out <file>]",
+  "       npm run sign-hub-update -- --keypair <file> --approve <file> --emit-envelope [--out <file>]",
   "       npm run sign-hub-update -- --print-approval <file>",
   "       npm run sign-hub-update -- --approve <file> --public-key <address> --signature <signature> [--out <file>]",
+  "       npm run sign-hub-update -- --approve <file> --envelope <file> [--out <file>]",
   "       npm run sign-hub-update -- --drop-approval <file> --public-key <address> [--out <file>]",
 ].join("\n");
 
@@ -201,15 +205,41 @@ function readJson(file: string): unknown {
   }
 }
 
+function describeKey(publicKey: string): string {
+  const directory = loadDirectoryIfPresent();
+  return formatDirectoryLabel(publicKey, directory?.get(publicKey));
+}
+
 function writeDocument(outPath: string, document: SignedHubDocument): { code: number; stdout: string; stderr: string } {
   const text = `${JSON.stringify(document, null, 2)}\n`;
   if (outPath) writeFileSync(outPath, text);
   const last = document.approvals[document.approvals.length - 1];
+  const who = last ? describeKey(last.publicKey) : "";
   return {
     code: 0,
     stdout: outPath ? "" : text,
-    stderr: `Approved ${document.payload.id} as ${last?.publicKey ?? ""}\n`,
+    stderr: `Approved ${document.payload.id} as ${who}\n`,
   };
+}
+
+function writeEnvelope(outPath: string, envelope: ReturnType<typeof buildApprovalEnvelope>): { code: number; stdout: string; stderr: string } {
+  const text = `${JSON.stringify(envelope, null, 2)}\n`;
+  if (outPath) writeFileSync(outPath, text);
+  return {
+    code: 0,
+    stdout: outPath ? "" : text,
+    stderr: `Approval envelope for ${envelope.recordId} as ${describeKey(envelope.publicKey)}\n`,
+  };
+}
+
+function attachEnvelopeApproval(document: unknown, envelopeInput: unknown): SignedHubDocument {
+  const parsed = parseSignedHubDocument(document);
+  if (!parsed || !authorSignatureValid(parsed.payload, parsed.signature)) {
+    throw new Error("The signed update could not be verified. Nothing was written.");
+  }
+  const verified = verifyApprovalEnvelope(envelopeInput, parsed.payload);
+  if (!verified.ok) throw new Error(verified.detail);
+  return attachWalletApproval(parsed, verified.publicKey, verified.signature);
 }
 
 export function runSignCli(argv: readonly string[]): { code: number; stdout: string; stderr: string } {
@@ -221,8 +251,14 @@ export function runSignCli(argv: readonly string[]): { code: number; stdout: str
   let publicKey = "";
   let signature = "";
   let dropPath = "";
+  let envelopePath = "";
+  let emitEnvelope = false;
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
+    if (arg === "--emit-envelope") {
+      emitEnvelope = true;
+      continue;
+    }
     const next = argv[index + 1];
     if (!next || next.startsWith("--")) return fail(USAGE);
     if (arg === "--keypair") keyPath = next;
@@ -233,12 +269,13 @@ export function runSignCli(argv: readonly string[]): { code: number; stdout: str
     else if (arg === "--public-key") publicKey = next;
     else if (arg === "--signature") signature = next;
     else if (arg === "--drop-approval") dropPath = next;
+    else if (arg === "--envelope") envelopePath = next;
     else return fail(USAGE);
     index += 1;
   }
 
   if (dropPath) {
-    if (!publicKey || signature || keyPath || payloadPath || approvePath || printApproval) return fail(USAGE);
+    if (!publicKey || signature || keyPath || payloadPath || approvePath || printApproval || envelopePath || emitEnvelope) return fail(USAGE);
     try {
       const dropped = dropHubApproval(readJson(dropPath), publicKey);
       const text = `${JSON.stringify(dropped, null, 2)}\n`;
@@ -252,7 +289,11 @@ export function runSignCli(argv: readonly string[]): { code: number; stdout: str
 
   const walletApproval = Boolean(publicKey || signature);
   if (printApproval) {
-    if (keyPath || payloadPath || approvePath || outPath || walletApproval) return fail(USAGE);
+    if (keyPath || payloadPath || approvePath || outPath || walletApproval || envelopePath || emitEnvelope) return fail(USAGE);
+  } else if (envelopePath) {
+    if (!approvePath || keyPath || payloadPath || walletApproval || printApproval || emitEnvelope) return fail(USAGE);
+  } else if (emitEnvelope) {
+    if (!keyPath || !approvePath || payloadPath || walletApproval || printApproval) return fail(USAGE);
   } else if (walletApproval) {
     if (!publicKey || !signature || !approvePath || keyPath || payloadPath || printApproval) return fail(USAGE);
   } else if (!keyPath || (payloadPath ? Boolean(approvePath) : !approvePath)) {
@@ -271,6 +312,10 @@ export function runSignCli(argv: readonly string[]): { code: number; stdout: str
       const lines = approvalMessageLines(readJson(printApproval));
       return { code: 0, stdout: `hex:${lines.hex}\nutf8:${lines.utf8}\n`, stderr: "" };
     }
+    if (envelopePath) {
+      const approved = attachEnvelopeApproval(readJson(approvePath), readJson(path.resolve(envelopePath)));
+      return writeDocument(outPath, approved);
+    }
     if (walletApproval) {
       const approved = attachWalletApproval(readJson(approvePath), publicKey, signature);
       return writeDocument(outPath, approved);
@@ -278,7 +323,20 @@ export function runSignCli(argv: readonly string[]): { code: number; stdout: str
     const inputResolved = path.resolve(payloadPath || approvePath);
     const input = readJson(inputResolved);
     const key = readSolanaKeyFile(path.resolve(keyPath));
-    if (approvePath) return writeDocument(outPath, approveHubDocument(input, key));
+    if (approvePath) {
+      const approved = approveHubDocument(input, key);
+      if (emitEnvelope) {
+        const last = approved.approvals[approved.approvals.length - 1];
+        if (!last) throw new Error("The approval signature did not verify. Nothing was written.");
+        return writeEnvelope(outPath, buildApprovalEnvelope({
+          payload: approved.payload,
+          publicKey: last.publicKey,
+          signature: last.signature,
+          method: "agent-key",
+        }));
+      }
+      return writeDocument(outPath, approved);
+    }
     const signed = signHubPayload(input, key);
     const text = `${JSON.stringify({ payload: signed.payload, signature: signed.signature }, null, 2)}\n`;
     if (outPath) writeFileSync(outPath, text);

@@ -195,7 +195,9 @@ npm run sign-hub-update -- \
 
 ### Wallet approval, without exporting a key
 
-The player wallet and GaliaMeta DAC each do this. The Phoenix Collective author can do it from the key file instead, shown at the end of this section.
+The recommended human path is the approval page, [docs/approve.md](docs/approve.md) and `/plain/approve/`. It signs the same approval bytes through the Solana Wallet Standard (`solana:signMessage`), so Phantom, Solflare, Backpack, and any other compliant wallet use one button, or through a local key file that never leaves the browser. The page emits a `sa-ecosystem-node.approval.v1` envelope. Fold that envelope into the record with `--envelope`. The page does not publish and does not send a transaction.
+
+The player wallet and GaliaMeta DAC can also sign from a connected wallet without the page, as below. The Phoenix Collective author can do it from the key file instead, shown at the end of this section.
 
 Print the exact bytes:
 
@@ -212,18 +214,18 @@ utf8:"sa-ecosystem-node:hub-approval:v1\n<64 hex characters>"
 
 The `utf8` line is a JSON string. The message the wallet signs is that string decoded, including the newline. The `hex` line is those same bytes. Sign the hex bytes so the newline cannot be dropped.
 
-Phantom, on a page where the wallet is connected, signs that `Uint8Array`. The second argument `"utf8"` tells Phantom to display the text. This call is `signMessage`. It is not `signTransaction`, and it does not send a transfer.
+A Solana Wallet Standard wallet, on a page where it is connected, signs that `Uint8Array` with `solana:signMessage`. The `/plain/approve/` page does this for you. The low-level `signMessage` call below is the same bytes. It is not `signTransaction`, and it does not send a transfer.
 
 ```javascript
 const hex = "<paste the hex line, without the hex: prefix>";
 const message = Uint8Array.from(hex.match(/../g), (pair) => Number.parseInt(pair, 16));
-const provider = window.phantom.solana;
+const provider = window.solana; // or any Wallet Standard wallet's signMessage
 const signed = await provider.signMessage(message, "utf8");
 const signatureHex = [...signed.signature].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 const publicKey = signed.publicKey.toString();
 ```
 
-The owner sends `publicKey` and `signatureHex` back to the person assembling the file. The owner does not send a seed, a secret key, or a key file. Any other Solana wallet that can sign those same bytes off-chain produces the same proof: detached ed25519 over that UTF-8 message. Phantom documents verification with `tweetnacl`'s `nacl.sign.detached.verify` on `TextEncoder` bytes of the message.
+The owner sends `publicKey` and `signatureHex` back to the person assembling the file, or copies the envelope from `/plain/approve/`. The owner does not send a seed, a secret key, or a key file. Any other Solana wallet that can sign those same bytes off-chain produces the same proof: detached ed25519 over that UTF-8 message. Phantom documents verification with `tweetnacl`'s `nacl.sign.detached.verify` on `TextEncoder` bytes of the message.
 
 Attach the signature. Hex, base58, and base64 of the 64-byte signature are accepted. The file stores base58. The command checks the signature before it writes, and it never reads a secret.
 

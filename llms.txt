@@ -27,6 +27,7 @@ Connect any Streamable HTTP MCP client to the live endpoint above. This source t
 - Terms: https://sa-ecosystem-node-dashboard.vercel.app/terms/
 - Sitemap: https://sa-ecosystem-node-dashboard.vercel.app/sitemap.xml
 - Claim a listing: https://sa-ecosystem-node-dashboard.vercel.app/plain/claim/ and docs/claim-and-verify.md. trust_levels explains the labels. The node does not publish a claim and does not take payment.
+- Approve a hub record: https://sa-ecosystem-node-dashboard.vercel.app/plain/approve/ and docs/approve.md. The page collects an approval envelope and does not publish it.
 
 ## Architecture
 
