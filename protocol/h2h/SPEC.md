@@ -68,7 +68,7 @@ Public agent tooling already coordinates inside one team through git. Some libra
 
 Only Phoenix is a stack in this draft. Stack A and Stack B are placeholders. They are not real projects, and they have not joined.
 
-The node depends on `@aephia/atlas-kit` `^0.6.1` (`package.json`; PR #1, commit `1a15b3b`, merged by the Phoenix stack on 2026-11-05). That package is how `list_star_systems` reads the z.ink test realm. It is not a participating stack, and this draft does not speak for its maintainers.
+The node depends on `@aephia/atlas-kit` `0.8.0-next.7` (`package.json`). PR #1, commit `1a15b3b`, merged by the Phoenix stack on 2026-11-05, first set that dependency to `0.6.1`. That package is how `list_star_systems` reads the z.ink test realm. It is not a participating stack, and this draft does not speak for its maintainers.
 
 ### 3.1 Map
 
@@ -89,7 +89,7 @@ The node depends on `@aephia/atlas-kit` `^0.6.1` (`package.json`; PR #1, commit 
 
 | Stack | Provides today | Consumes today | Agent surface today | Human gate today |
 |---|---|---|---|---|
-| **Phoenix** | 24 read-only MCP tools at `/api/mcp`, including the H2H feeds `list_c4_markers` and `list_community_tools`; `/.well-known/mcp.json`; signed hub (`sa-ecosystem-hub`, pinned commit + manifest hash); `/plain/` | npm `@aephia/atlas-kit` `^0.6.1` (a dependency, not a peer); Solana mainnet; galaxy.staratlas.com; Council sheet | Strong for reads; **no** peer-message surface | Founder: merges to production, money, public speech |
+| **Phoenix** | 24 read-only MCP tools at `/api/mcp`, including the H2H feeds `list_c4_markers` and `list_community_tools`; `/.well-known/mcp.json`; signed hub (`sa-ecosystem-hub`, pinned commit + manifest hash); `/plain/` | npm `@aephia/atlas-kit` `0.8.0-next.7` (a dependency, not a peer); Solana mainnet; galaxy.staratlas.com; Council sheet | Strong for reads; **no** peer-message surface | Founder: merges to production, money, public speech |
 | **Stack A** (not joined) | Whatever that builder already publishes. This draft does not name it. | Its own choices | Its own harness, if it has one | Its own steward |
 | **Stack B** (not joined) | Same. A second participating stack, also unnamed. | Its own choices | Another builder's harness | Its own steward |
 
@@ -221,7 +221,7 @@ The example below uses the same role names as the shipped `handle` and `label` s
       "schema": "sa-ecosystem-node.hub-update.v1", "readOnly": true }
   ],
   "consumes": [
-    { "id": "zink-ptr-sdk", "kind": "npm", "name": "@aephia/atlas-kit", "pin": "0.6.1",
+    { "id": "zink-ptr-sdk", "kind": "npm", "name": "@aephia/atlas-kit", "pin": "0.8.0-next.7",
       "note": "dependency of this node, not an H2H peer" }
   ],
   "accepts": {                                  // which message kinds this stack's harness will act on
@@ -298,7 +298,7 @@ Input (MCP): `{ "kind"?: "listing"|"guild"|"all", "anchored"?: boolean, "stream"
   "generatedAt": "2026-11-10T14:00:00.000Z",
   "source": { "hubRepo": "https://github.com/PhoenixClaw01/sa-ecosystem-hub",
               "hubCommit": "<40 hex>", "manifestHash": "<64 hex>" },
-  "realm": { "cluster": "zink-ptr", "readPackage": "@aephia/atlas-kit@0.6.1", "systemsReadAt": "2026-11-10T13:58:12.000Z" },
+  "realm": { "cluster": "zink-ptr", "readPackage": "@aephia/atlas-kit@0.8.0-next.7", "systemsReadAt": "2026-11-10T13:58:12.000Z" },
   "disclaimer": "Unofficial. Inspired by Star Atlas. These are signed directory records, not SAGE C4 fleets.",
   "renderers": [{ "stack": "stack-a", "url": "https://example.org/renderer/" }],
   "centre": { "kind": "centre", "label": null,
@@ -423,7 +423,7 @@ The directory may give neutral, link-only credit for a public community repo. Th
 |---|---|---|---|
 | Stack A | A public feed that stack chooses to serve | `GET` the https URL on its card, or git at a pinned commit | Edit it, invent members, or copy code that has no licence |
 | Stack A | A collector file, if that stack does not publish one | Not available unless the stack publishes it | Run that stack's collector on its behalf |
-| This node's dependency | z.ink test-realm systems, fleets, profiles | npm `@aephia/atlas-kit` `0.6.1`, read-only. Not a peer. | Treat the package's maintainers as a participating stack |
+| This node's dependency | z.ink test-realm systems, fleets, profiles | npm `@aephia/atlas-kit` `0.8.0-next.7`, read-only. Not a peer. | Treat the package's maintainers as a participating stack |
 | Stack B | Its own docs | HTTPS, if it publishes them | Copy them into Phoenix docs |
 
 ### 6.5 What a participating stack might choose to expose later
@@ -707,7 +707,7 @@ Open reads of public chain data, such as `player_legacy`, stay as they are, beca
 The goal is that an opted-in example listing appears over its system in a renderer Stack A chooses to run, with coordinates from `@aephia/atlas-kit`, and no human relay except merges. Stack A has not joined. This loop is an example.
 
 1. **Phoenix → all** (`request`, lane `read-only-data`): "`h2h.c4-markers.v1` is live on staging. Acceptance: (a) the feed validates against `schemas/c4-markers.v1.json`; (b) every `resolved` anchor's x,y equals an `@aephia/atlas-kit` read for that address at `systemsReadAt`; (c) no marker carries coordinates without `how: signed-c4-anchor`; (d) every anchor reports a `trustLevel`. `multi-stack` is a bonus, not a requirement."
-2. **Stack B's harness** (if it joins; `verify`): runs (b) with `@aephia/atlas-kit@0.6.1` against the test realm and returns VERIFIED or REFUTED with the slot. The package is a dependency. Stack B is not the package's maintainer.
+2. **Stack B's harness** (if it joins; `verify`): runs (b) with `@aephia/atlas-kit@0.8.0-next.7` against the test realm and returns VERIFIED or REFUTED with the slot. The package is a dependency. Stack B is not the package's maintainer.
 3. **Stack A's harness** (`accept` → `claim` → `deliverable`), only if that stack wants it: a local branch in Stack A's own repo that consumes the marker feed. That stack decides whether to merge.
 4. **Phoenix harness** (`review`): reviews that diff against this spec, read-only: findings, evidence, not-checked.
 5. **Stack A's steward** merges or doesn't (human gate: merge). Phoenix never touches that repo.
@@ -748,7 +748,7 @@ The peer harness calls Phoenix's MCP `list_c4_markers` and `GET /c4-markers.json
 *Success:*
 - The two payloads are identical after canonicalisation.
 - At least one positive-control marker is `resolved`. Use a test anchor if needed, labelled as a test.
-- Its x,y equals the peer's own `@aephia/atlas-kit` 0.6.1 read for the same address, with tolerance 0.
+- Its x,y equals the peer's own `@aephia/atlas-kit` 0.8.0-next.7 read for the same address, with tolerance 0.
 - No marker has coordinates with `how` other than `signed-c4-anchor`.
 
 *Negative:* a fixture listing that names a system in its copy but has no `c4-anchor` comes back `anchor.status: none`.

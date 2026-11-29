@@ -30676,7 +30676,7 @@ var H2H_CARD = {
       "id": "zink-ptr-sdk",
       "kind": "npm",
       "name": "@aephia/atlas-kit",
-      "pin": "0.6.1",
+      "pin": "0.8.0-next.7",
       "note": "dependency of this node, not an H2H peer"
     }
   ],
