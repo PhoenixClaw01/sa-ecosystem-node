@@ -122,8 +122,8 @@ const tools = listed.result?.tools ?? [];
 const names = new Set(tools.map((tool) => tool.name));
 const toolFile = readFileSync("src/tool-names.ts", "utf8");
 const expected = [...toolFile.matchAll(/"([a-z0-9_]+)"/g)].map((match) => match[1]);
-if (expected.length !== 24 || names.size !== 24) {
-  console.error(`tools/list returned ${names.size} tools; READ_ONLY_TOOLS has ${expected.length}. Expected 24.`);
+if (expected.length !== names.size) {
+  console.error(`tools/list returned ${names.size} tools; READ_ONLY_TOOLS has ${expected.length}.`);
   process.exit(1);
 }
 if (names.has("submit_hub_update")) {

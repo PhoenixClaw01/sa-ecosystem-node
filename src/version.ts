@@ -1,2 +1,2 @@
 export const SERVER_NAME = "sa-ecosystem-node";
-export const SERVER_VERSION = "1.0.3";
+export const SERVER_VERSION = "1.1.0";

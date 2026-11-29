@@ -39,7 +39,7 @@ describe("MCP registry server.json", () => {
     expect(server.name.length).toBeLessThanOrEqual(200);
     expect(server.version).toBe(pkg.version);
     expect(server.version).toBe(SERVER_VERSION);
-    expect(server.version).toBe("1.0.3");
+    expect(server.version).toBe("1.1.0");
     expect(server.version).not.toMatch(/[\^~*]|(?:>=|<=)/);
     expect(server.description.length).toBeGreaterThan(0);
     expect(server.description.length).toBeLessThanOrEqual(100);
@@ -70,8 +70,8 @@ describe("public discovery", () => {
     expect(discovery.transport).toBe("streamable-http");
     expect(discovery.readOnly).toBe(true);
     expect(discovery.toolCount).toBe(READ_ONLY_TOOLS.length);
-    expect(READ_ONLY_TOOLS).toHaveLength(24);
-    expect(discovery.note).toContain("24");
+    expect(READ_ONLY_TOOLS).toHaveLength(26);
+    expect(discovery.note).toContain("26");
     expect(discovery.note.toLowerCase()).toContain("no api key");
 
     const readme = readFileSync("README.md", "utf8");
@@ -81,10 +81,10 @@ describe("public discovery", () => {
       expect(tools).toContain(`\`${name}\``);
       expect(spec).toContain(`\`${name}\``);
     }
-    expect(readme).toContain("24 read-only tools");
+    expect(readme).toContain("26 read-only tools");
     expect(spec).not.toMatch(/returned 22 tools/);
     expect(readme).not.toMatch(/\b22 read-only tools\b/);
-    expect(server.description).toContain("24");
+    expect(server.description).toContain("26");
   });
 });
 

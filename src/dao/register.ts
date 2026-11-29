@@ -6,6 +6,7 @@ import { LISTING_STATUSES, LISTING_STREAMS } from "../hub/listing.js";
 import { HUB_UPDATE_KINDS } from "../hub/update.js";
 import { ECOSYSTEM_CATEGORIES } from "../stubs/hub-update.js";
 import { DISCLAIMER } from "../disclaimer.js";
+import { withNextActions } from "../wayfinder/hints.js";
 import { SafeClientError, UserInputError, publicErrorMessage } from "../errors.js";
 
 const readOnlyAnnotations = {
@@ -271,7 +272,7 @@ export function registerDaoTools(server: McpServer, dao: DaoReaders): void {
     },
     async (args) => {
       try {
-        return jsonResult({ readOnly: true, disclaimer: DISCLAIMER, ...(await dao.hubUpdates(args)) });
+        return jsonResult(withNextActions("hub_updates", { readOnly: true, disclaimer: DISCLAIMER, ...(await dao.hubUpdates(args)) }));
       } catch (error) {
         return failure(error);
       }
@@ -283,7 +284,7 @@ export function registerDaoTools(server: McpServer, dao: DaoReaders): void {
     {
       title: "List listings",
       description:
-        "Read signed business listings from the pinned hub store. Filter by stream, category, or status. Expired listings are hidden unless includeExpired is true, and those rows are marked expired. Each listing includes the signer's display name and a plain signedMeaning line. The url is the business's own page. This node does not take payment. Signer, threshold, revocation, and manifest-pin checks match hub_updates. Read-only.",
+        "Read signed business listings from the pinned hub store. Filter by stream, category, or status. Omit every filter for the current rows plus a short summary of how many are claimed. Expired listings are hidden unless includeExpired is true, and those rows are marked expired. Each listing includes the signer's display name and a plain signedMeaning line. The url is the business's own page. This node does not take payment. Signer, threshold, revocation, and manifest-pin checks match hub_updates. Read-only.",
       inputSchema: z.object({
         stream: z.enum(LISTING_STREAMS).optional().describe("referral, hybrid, irl, or player."),
         category: z.enum(ECOSYSTEM_CATEGORIES).optional().describe("One list_categories id."),
@@ -297,7 +298,25 @@ export function registerDaoTools(server: McpServer, dao: DaoReaders): void {
     },
     async (args) => {
       try {
-        return jsonResult({ readOnly: true, disclaimer: DISCLAIMER, ...(await dao.listListings(args)) });
+        const listed = await dao.listListings(args);
+        const rows = Array.isArray(listed.listings) ? listed.listings : [];
+        let claimed = 0;
+        const byStream: Record<string, number> = {};
+        for (const row of rows) {
+          if (!row || typeof row !== "object") continue;
+          const record = row as Record<string, unknown>;
+          const stream = typeof record.stream === "string" ? record.stream : "unknown";
+          byStream[stream] = (byStream[stream] ?? 0) + 1;
+          if (record.claimed === true) claimed += 1;
+        }
+        return jsonResult(
+          withNextActions("list_listings", {
+            readOnly: true,
+            disclaimer: DISCLAIMER,
+            ...listed,
+            summary: { count: rows.length, claimed, unclaimed: rows.length - claimed, byStream },
+          }),
+        );
       } catch (error) {
         return failure(error);
       }
@@ -319,7 +338,7 @@ export function registerDaoTools(server: McpServer, dao: DaoReaders): void {
     },
     async (args) => {
       try {
-        return jsonResult({ readOnly: true, ...(await dao.c4Markers(args)) });
+        return jsonResult(withNextActions("list_c4_markers", { readOnly: true, ...(await dao.c4Markers(args)) }));
       } catch (error) {
         return failure(error);
       }
@@ -337,7 +356,7 @@ export function registerDaoTools(server: McpServer, dao: DaoReaders): void {
     },
     async () => {
       try {
-        return jsonResult({ readOnly: true, disclaimer: DISCLAIMER, ...dao.communityTools() });
+        return jsonResult(withNextActions("list_community_tools", { readOnly: true, disclaimer: DISCLAIMER, ...dao.communityTools() }));
       } catch (error) {
         return failure(error);
       }
@@ -362,7 +381,7 @@ export function registerDaoTools(server: McpServer, dao: DaoReaders): void {
     },
     async (args) => {
       try {
-        return jsonResult({ readOnly: true, disclaimer: DISCLAIMER, ...(await dao.claimStatus(args)) });
+        return jsonResult(withNextActions("claim_status", { readOnly: true, disclaimer: DISCLAIMER, ...(await dao.claimStatus(args)) }));
       } catch (error) {
         return failure(error);
       }

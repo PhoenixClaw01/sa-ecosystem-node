@@ -1,4 +1,5 @@
 import { READ_ONLY_TOOLS } from "./tool-names.js";
+import { noteDirectoryGap } from "./wayfinder/gaps.js";
 
 /**
  * Vendor-neutral tool-outcome telemetry. The default sink writes one JSON
@@ -255,9 +256,16 @@ export function createToolTelemetry(options?: {
             const message = messageFor(payload, call.id, only);
             const classified = classifyCall(call, message, status);
             const event = sealEvent(call, classified, config.env, calledAt, latencyMs);
-            if (event) send(config, event, (work) => {
-              chain = chain.then(() => work).catch(() => undefined);
-            });
+            if (event) {
+              try {
+                noteDirectoryGap(event);
+              } catch {
+                // A gap-ledger failure never affects the MCP response.
+              }
+              send(config, event, (work) => {
+                chain = chain.then(() => work).catch(() => undefined);
+              });
+            }
           } catch {
             // A bad event never affects the MCP response.
           }

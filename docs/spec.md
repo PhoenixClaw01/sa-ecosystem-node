@@ -1,12 +1,12 @@
-# Star Atlas Ecosystem Node: spec v1.0.0
+# Star Atlas Ecosystem Node: spec v1.1.0
 
-1 November 2026. This page describes the node that is running, then lists what is only planned.
+1 November 2026, updated 29 November 2026. This page describes source tree v1.1.0, then lists what is only planned. The published host still serves registry 1.0.3 until a deploy.
 
 The product name is **sa-ecosystem-node**. It is not an ATMTA product, and "Star Atlas" is not the product name. The server says so on every read: "Inspired by Star Atlas. Unofficial community read. This node is not affiliated with ATMTA, holds no funds, and holds no game or Council keys."
 
-Version `1.0.3` is `SERVER_VERSION` in `src/version.ts`. The public copy is [https://sa-ecosystem-node-dashboard.vercel.app](https://sa-ecosystem-node-dashboard.vercel.app). Source is [https://github.com/PhoenixClaw01/sa-ecosystem-node](https://github.com/PhoenixClaw01/sa-ecosystem-node) under [Apache-2.0](../LICENSE). Hub text (listings, guild records, descriptions, and lore) is CC BY 4.0, as the hub repository states. Each project keeps the rights to its own name and logo.
+Version `1.1.0` is `SERVER_VERSION` in `src/version.ts`. The published registry listing stays `1.0.3`. This change does not publish or deploy. The published host is [https://sa-ecosystem-node-dashboard.vercel.app](https://sa-ecosystem-node-dashboard.vercel.app). Source is [https://github.com/PhoenixClaw01/sa-ecosystem-node](https://github.com/PhoenixClaw01/sa-ecosystem-node) under [Apache-2.0](../LICENSE). Hub text (listings, guild records, descriptions, and lore) is CC BY 4.0, as the hub repository states. Each project keeps the rights to its own name and logo.
 
-## What it is today
+## What this source tree does
 
 One public, read-only program. People open a web page. AI assistants call the same program through MCP, a standard way for those assistants to ask for data.
 
@@ -25,7 +25,7 @@ flowchart LR
     C[Public Solana and galaxy JSON<br/>treasury, proposals, votes, revenue]
     H[(Public git hub<br/>signed update files)]
   end
-  G --> N[sa-ecosystem-node<br/>24 read-only tools]
+  G --> N[sa-ecosystem-node<br/>26 read-only tools]
   C --> N
   H --> N
   N --> P["/ front page and /plain/"]
@@ -36,7 +36,7 @@ flowchart LR
   B["/plain/claim/ collects a signature<br/>and does not publish"] --> P
 ```
 
-Solid lines are live. Dashed lines are planned and are not in this version. The planned list is at the end of this page.
+Solid lines are what this source tree does. Dashed lines are planned and are not in this version. The published host still serves 1.0.3 until a deploy. The planned list is at the end of this page.
 
 ## The public site
 
@@ -51,7 +51,7 @@ Solid lines are live. Dashed lines are planned and are not in this version. The 
 
 `/plain/` shows listings, groups, hub updates, search results, and a player lookup as a card grid: one column on phones, two columns from 48rem, three from 68.75rem, and four on very wide screens from 93.75rem (`dashboard/plain/plain.css`). Cards in the grid start collapsed (`<details>` with no `open` attribute). Listings, groups, hub updates, and search each have Expand all, Collapse all, category filter chips, and a sort of A-Z, Newest, or Category (`dashboard/plain/plain.js`). The sort starts at A-Z. Groups are the guild rows from `hub_updates`. The page calls same-origin `/api/mcp` for `list_listings`, `hub_updates`, `search_hub`, `player_legacy`, and `player_story`. Under Listings there is one signed note, "What does signed mean?": "Signed means approved hub signers checked and published this record with their signing keys. It is not an endorsement, it is not proof of ownership, and it does not move money. The business is responsible for its own offer." The one payment line is: "This page does not take payment. Offers link to each business's own page." Each card can show the word Signed. `signedMeaning` is a field on `list_listings` results. The page does not print that field on each card. No API key.
 
-`tools/list` returns 24 read-only tools, including `list_c4_markers` and `list_community_tools`. Every one has `readOnlyHint: true`.
+In this source tree, `tools/list` returns 26 read-only tools, including `list_c4_markers`, `list_community_tools`, `trust_levels`, and `directory_summary`. Every one has `readOnlyHint: true`. The published host still returns the 1.0.3 list until a deploy.
 
 ## Tools
 
@@ -67,7 +67,7 @@ The names are the tools registered in `createNodeServer` (`src/server.ts`) and `
 | `dao_overview` | Treasury balances, a short proposal list, and data-health checks. A failed section is an error, not a made-up figure |
 | `galaxy_overview` | Star systems, starbases, and an activity summary from the z.ink read |
 | `list_categories` | Five category ids. Members are `unknown` until a public roster exists |
-| `search_hub` | One text query over signed listings, guild listings, and display names of players who opted in |
+| `search_hub` | One text query over signed listings, guild listings, and display names of players who opted in. Omit `query` for a directory summary |
 | `list_proposals` | One page of the public galaxy proposal list |
 | `get_proposal_votes` | Vote counts and voting power for one proposal. No ranked-choice winner is invented |
 | `dao_revenue` | Monthly revenue from galaxy `/dao/treasury` |
@@ -83,6 +83,8 @@ The names are the tools registered in `createNodeServer` (`src/server.ts`) and `
 | `list_community_tools` | A curated list of community tools, plus Community developers and Game publisher packages categories, anyone can add to with a PR (H2H). Every row is a pointer only |
 | `claim_status` | Whether a listing or guild name has a claim, and what state that claim is in |
 | `data_health` | Freshness and the last error for the cache, galaxy, the Council sheet, and wallet balances |
+| `trust_levels` | What signed, claimed, and self-attested labels mean. A shown trust level is not built |
+| `directory_summary` | Counts of listings, guild markers, and claims, and where a player or a business starts a claim |
 
 ### Tool inputs
 

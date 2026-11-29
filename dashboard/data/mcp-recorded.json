@@ -245,7 +245,7 @@
         "openWorldHint": true,
         "readOnlyHint": true
       },
-      "description": "Read signed business listings from the pinned hub store. Filter by stream, category, or status. Expired listings are hidden unless includeExpired is true, and those rows are marked expired. Each listing includes the signer's display name and a plain signedMeaning line. The url is the business's own page. This node does not take payment. Signer, threshold, revocation, and manifest-pin checks match hub_updates. Read-only.",
+      "description": "Read signed business listings from the pinned hub store. Filter by stream, category, or status. Omit every filter for the current rows plus a short summary of how many are claimed. Expired listings are hidden unless includeExpired is true, and those rows are marked expired. Each listing includes the signer's display name and a plain signedMeaning line. The url is the business's own page. This node does not take payment. Signer, threshold, revocation, and manifest-pin checks match hub_updates. Read-only.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
@@ -297,18 +297,16 @@
         "openWorldHint": true,
         "readOnlyHint": true
       },
-      "description": "Search signed hub listings and guild listings by name, description, and tags, plus the display name of a player who opted in to a public story. A player who has not opted in is left out. The query is text, not an address. Nothing is uploaded. Read-only.",
+      "description": "Search signed hub listings and guild listings by name, description, and tags, plus the display name of a player who opted in to a public story. A player who has not opted in is left out. The query is text, not an address. Omit query for a directory summary instead of a search. Nothing is uploaded. Read-only.",
       "inputSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "query": {
-            "description": "Text to match. At most 80 characters.",
+            "description": "Text to match. At most 80 characters. Omit it for a directory summary.",
+            "maxLength": 80,
             "type": "string"
           }
         },
-        "required": [
-          "query"
-        ],
         "type": "object"
       },
       "name": "search_hub"
@@ -715,6 +713,36 @@
         "type": "object"
       },
       "name": "ecofund_limit"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Explain claim and verify labels: signed, claimed, and self-attested. A shown trust level is not built. Read-only. This does not take a payment or decide a claim.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {},
+        "type": "object"
+      },
+      "name": "trust_levels"
+    },
+    {
+      "annotations": {
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false,
+        "readOnlyHint": true
+      },
+      "description": "Counts of current listings, guild markers, and claims, plus where a player or a business starts a claim. No query. Read-only. This does not publish a claim.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {},
+        "type": "object"
+      },
+      "name": "directory_summary"
     }
   ]
 }
