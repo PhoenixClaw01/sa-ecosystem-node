@@ -28942,6 +28942,7 @@ function publicPages() {
     llms: `${PUBLIC_SITE}/llms.txt`,
     developers: `${PUBLIC_SITE}/developers.json`,
     claim: `${PUBLIC_SITE}/plain/claim/`,
+    approve: `${PUBLIC_SITE}/plain/approve/`,
     directory: `${PUBLIC_SITE}/plain/`,
     sitemap: `${PUBLIC_SITE}/sitemap.xml`
   };

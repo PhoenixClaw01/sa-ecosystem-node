@@ -1,0 +1,41 @@
+{
+  "v": 1,
+  "signers": {
+    "G2PhCi6MApcuC6f5o2CDQBWDnJt9hRcozHuuN55PYisU": {
+      "label": "Phoenix Collective author",
+      "holder": "Phoenix Collective agent",
+      "device": "agent key file",
+      "method": "agent-key",
+      "howToSign": "npm run sign-hub-update -- --keypair <author-key> --approve, or --emit-envelope",
+      "addedAt": "2026-11-11",
+      "rotateBy": "2027-05-29"
+    },
+    "AANzSFjMzGuKn5gC1YygMsZZGeLUiMM9HAmKH6n2YqgH": {
+      "label": "Founder reviewer K2",
+      "holder": "Founder",
+      "device": "laptop key file",
+      "method": "key-file",
+      "howToSign": "Open /plain/approve/ and choose Use key file, or npm run sign-hub-update -- --keypair on the laptop",
+      "addedAt": "2026-11-11",
+      "rotateBy": "2027-05-29"
+    },
+    "FC1eRr99GGJZuc4KZeUivBpbSMGvjcBB839KaEfAuhcq": {
+      "label": "Player wallet",
+      "holder": "Player wallet owner",
+      "device": "Solana wallet",
+      "method": "wallet",
+      "howToSign": "Open /plain/approve/ and choose Approve with a wallet",
+      "addedAt": "2026-11-01",
+      "rotateBy": "2027-05-29"
+    },
+    "EU7zwmY8QP7B9FFUUyMu1eTNkrwuj27NQkgEmNMWreq1": {
+      "label": "GaliaMeta DAC",
+      "holder": "GaliaMeta DAC wallet owner",
+      "device": "Solana wallet",
+      "method": "wallet",
+      "howToSign": "Open /plain/approve/ and choose Approve with a wallet",
+      "addedAt": "2026-11-01",
+      "rotateBy": "2027-05-29"
+    }
+  }
+}

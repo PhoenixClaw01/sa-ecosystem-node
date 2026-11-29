@@ -77,7 +77,7 @@ describe("plain claim page", () => {
     const config = JSON.parse(readFileSync(path.join(ROOT, "dashboard/vercel.json"), "utf8")) as {
       headers: { source: string; headers: { key: string; value: string }[] }[];
     };
-    const policy = config.headers.find((item) => item.source === "/plain/(.*)")?.headers.find((item) => item.key === "Content-Security-Policy");
+    const policy = config.headers.find((item) => item.source === "/plain/((?!approve(?:/|$)).*)")?.headers.find((item) => item.key === "Content-Security-Policy");
     expect(policy?.value).toContain("connect-src 'self'");
     expect(policy?.value).not.toContain("discord.com");
 

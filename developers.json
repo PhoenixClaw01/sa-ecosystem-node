@@ -46,6 +46,7 @@
     "llms": "https://sa-ecosystem-node-dashboard.vercel.app/llms.txt",
     "developers": "https://sa-ecosystem-node-dashboard.vercel.app/developers.json",
     "claim": "https://sa-ecosystem-node-dashboard.vercel.app/plain/claim/",
+    "approve": "https://sa-ecosystem-node-dashboard.vercel.app/plain/approve/",
     "directory": "https://sa-ecosystem-node-dashboard.vercel.app/plain/",
     "sitemap": "https://sa-ecosystem-node-dashboard.vercel.app/sitemap.xml"
   },

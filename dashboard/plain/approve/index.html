@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Approve a hub record</title>
+  <link rel="icon" href="/plain/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/plain/plain.css">
+  <link rel="stylesheet" href="/plain/approve/approve.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="page-head">
+    <h1>Approve a hub record</h1>
+    <p class="what">Sign an approval envelope for a signed hub record. This page does not publish it, and it does not send a transaction.</p>
+  </header>
+  <main id="content">
+    <p><a class="back" href="/plain/">Back to listings</a></p>
+    <p id="approve-status">Load a signed record, check the hash, then approve with a wallet or a key file. The envelope stays on this page until you copy it.</p>
+
+    <section id="load-record" aria-labelledby="load-heading">
+      <h2 id="load-heading">Record</h2>
+      <p>The preview comes from the record itself, not from the URL. Query text is ignored.</p>
+      <label>Hub pull request number <input id="pr-number" name="pr-number" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="10"></label>
+      <label>Expected payload sha256 <input id="expected-sha" name="expected-sha" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64"></label>
+      <button type="button" id="load-pr">Load from the hub repository</button>
+      <label>Or load a local signed record <input id="record-file" type="file" accept="application/json,.json"></label>
+    </section>
+
+    <section id="preview" hidden>
+      <h2>Payload hash</h2>
+      <p id="payload-hash" class="hash"></p>
+      <p id="hash-note"></p>
+      <h2>Summary</h2>
+      <dl id="summary"></dl>
+      <h2>Approvals already on the record</h2>
+      <ul id="existing-approvals"></ul>
+      <h2>Changes versus the previous record</h2>
+      <pre id="prev-diff"></pre>
+    </section>
+
+    <section id="sign-actions" hidden>
+      <h2>Approve with</h2>
+      <p>The same approval bytes are signed in every mode. A wallet signs through the Solana Wallet Standard, so Phantom, Solflare, Backpack, and any other compliant wallet work from one button.</p>
+      <div id="wallet-list" hidden></div>
+      <button type="button" id="approve-wallet">Approve with a wallet</button>
+      <label>Or use a key file <input id="key-file" type="file" accept="application/json,.json"></label>
+      <button type="button" id="approve-key-file" disabled>Approve with the key file</button>
+    </section>
+
+    <section id="envelope-panel" hidden>
+      <h2>Approval envelope</h2>
+      <p id="envelope-label"></p>
+      <pre id="envelope-file"></pre>
+      <button type="button" id="copy-envelope">Copy the envelope</button>
+      <button type="button" id="share-envelope">Share the envelope</button>
+      <p>Fold it into the record with <code>npm run sign-hub-update -- --approve rec.json --envelope env.json</code>. A hub editor still commits the file. This page does not upload the envelope or the key.</p>
+    </section>
+  </main>
+  <footer>
+    <p>Unofficial community preview. This page does not move money.</p>
+  </footer>
+  <script src="/plain/shared/tweetnacl.min.js"></script>
+  <script type="module" src="/plain/approve/approve.js"></script>
+</body>
+</html>

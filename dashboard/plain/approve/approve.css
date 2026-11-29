@@ -1,0 +1,50 @@
+#load-record,
+#sign-actions {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 40rem;
+}
+
+#load-record label,
+#sign-actions label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+#payload-hash.hash {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  overflow-wrap: anywhere;
+  letter-spacing: 0.02em;
+}
+
+#payload-hash .hash-head,
+#payload-hash .hash-tail {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+#summary {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 1rem;
+}
+
+#summary dt {
+  font-weight: 600;
+}
+
+#summary dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+#envelope-file,
+#prev-diff {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+#wallet-list {
+  display: grid;
+  gap: 0.5rem;
+}

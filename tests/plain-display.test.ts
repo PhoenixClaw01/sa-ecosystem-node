@@ -793,7 +793,7 @@ describe("plain display privacy", () => {
       else expect([...bytes.subarray(0, 4)], url).toEqual([0, 1, 0, 0]);
     }
 
-    const plainHeaders = config.headers.filter((rule) => rule.source === "/plain" || rule.source === "/plain/(.*)");
+    const plainHeaders = config.headers.filter((rule) => rule.source === "/plain" || rule.source === "/plain/((?!approve(?:/|$)).*)");
     expect(plainHeaders).toHaveLength(2);
     for (const rule of plainHeaders) {
       const robots = rule.headers.find((header) => header.key === "X-Robots-Tag");
@@ -802,11 +802,20 @@ describe("plain display privacy", () => {
       expect(csp?.value).toContain("default-src 'none'");
       expect(csp?.value).toContain("script-src 'self'");
       expect(csp?.value).toContain("connect-src 'self'");
+      expect(csp?.value).not.toContain("api.github.com");
       expect(csp?.value).toContain("font-src 'self'");
       expect(csp?.value).toContain("img-src 'self' https://raw.githubusercontent.com");
       expect(csp?.value).not.toMatch(/img-src[^;]*\bhttps:(?!\/\/raw\.githubusercontent\.com)/);
       expect(csp?.value).not.toMatch(/img-src[^;]*\bdata:/);
       expect(csp?.value).not.toMatch(/img-src[^;]*\bblob:/);
+      expect(csp?.value).not.toMatch(/unsafe-inline|unsafe-eval/);
+    }
+    const approveHeaders = config.headers.filter((rule) => rule.source === "/plain/approve" || rule.source === "/plain/approve/(.*)");
+    expect(approveHeaders).toHaveLength(2);
+    for (const rule of approveHeaders) {
+      const csp = rule.headers.find((header) => header.key === "Content-Security-Policy");
+      expect(csp?.value).toContain("form-action 'none'");
+      expect(csp?.value).toContain("connect-src 'self' https://api.github.com https://raw.githubusercontent.com");
       expect(csp?.value).not.toMatch(/unsafe-inline|unsafe-eval/);
     }
 
