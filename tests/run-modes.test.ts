@@ -157,7 +157,7 @@ describe("run mode boot", () => {
     expect(oversized.body).not.toMatch(/supersecret/);
   });
 
-  it("boots stdio and the npx bin with the same 24 read-only tools", async () => {
+  it("boots stdio and the npx bin with the same 26 read-only tools", async () => {
     const env = { SOLANA_RPC_URL: "https://rpc.example/path?api-key=supersecret" };
     for (const args of [["dist/stdio.js"], ["bin/sa-ecosystem-node.js"]]) {
       const { client, stderr } = await connectStdio(args, env);

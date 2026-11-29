@@ -1,7 +1,7 @@
 {
   "name": "sa-ecosystem-node",
   "version": "1.1.0",
-  "description": "26 read-only Star Atlas ecosystem, DAO, and signed community tools via the hosted MCP at sa-ecosystem-node-dashboard.vercel.app. No sign-in or API key. The server does not sign or write to any chain.",
+  "description": "Read-only Star Atlas ecosystem MCP. This source tree registers 26 tools and does not deploy them. Host: sa-ecosystem-node-dashboard.vercel.app. No sign-in or API key. The server does not sign or write to any chain.",
   "author": {
     "name": "PhoenixClaw01",
     "url": "https://github.com/PhoenixClaw01"
