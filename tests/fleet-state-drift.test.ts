@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 
 /**
  * Fleet state variants the pinned @staratlas/dev-sage bindings can decode.
- * Variant indexes are 0..7. A later Sage layout (for example variant 8) is
+ * Variant indexes are 0..8. A later Sage layout (for example variant 9) is
  * unreadable until this list, the pin, and get_fleet's tolerant path are
  * updated together.
  */
@@ -19,6 +19,7 @@ const KNOWN_FLEET_STATE_VARIANTS = [
   { index: 5, idlName: "moveWarp", kind: "MoveWarp" },
   { index: 6, idlName: "moveSubwarp", kind: "MoveSubwarp" },
   { index: 7, idlName: "respawn", kind: "Respawn" },
+  { index: 8, idlName: "miningSession", kind: "MiningSession" },
 ] as const;
 
 const require = createRequire(import.meta.url);
@@ -59,7 +60,7 @@ function discriminatorFromSource(source: string, name: string): number[] {
 }
 
 describe("fleet state discriminator drift", () => {
-  it("keeps the pinned IDL, generated decoder, and live filter on the same 8 variants", () => {
+  it("keeps the pinned IDL, generated decoder, and live filter on the same 9 variants", () => {
     const idlVariants = fleetStateFromIdl();
     expect(idlVariants.map((variant, index) => ({
       index: variant.discriminator ?? index,

@@ -52,7 +52,7 @@ These tools read public game data. They are the map underneath the directory lay
 
 | Read | How | Notes |
 |---|---|---|
-| Star systems | MCP `list_star_systems`, `galaxy_overview` | Live, read-only, via this node's `@aephia/atlas-kit` `0.8.0-next.7` dependency (`package.json` on `main`). Not an H2H peer. |
+| Star systems | MCP `list_star_systems`, `galaxy_overview` | Live, read-only, via this node's `@aephia/atlas-kit` `0.8.0-next.18` dependency (`package.json` on `main`). Not an H2H peer. |
 | Fleets | MCP `get_fleet` | Live, read-only, on the same z.ink test realm. A fleet is not a directory marker. |
 | Other public tools | The node has **24** read-only MCP tools (`src/tool-names.ts`, and `tools/list`) | Treasury, proposal, and player-story tools are out of scope for a first directory view. `player_story` only after that player's own wallet opt-in. |
 
