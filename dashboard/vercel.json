@@ -17,6 +17,8 @@
     { "source": "/c4-markers.json", "destination": "/api/mcp?h2h=c4-markers" },
     { "source": "/community-tools.json", "destination": "/api/mcp?h2h=community-tools" },
     { "source": "/.well-known/h2h-card.json", "destination": "/api/mcp?h2h=card" },
+    { "source": "/pulse.md", "destination": "/api/mcp?pulse=md" },
+    { "source": "/go/:key", "destination": "/api/mcp?go=:key" },
     { "source": "/mcp", "destination": "/api/mcp" }
   ],
   "redirects": [

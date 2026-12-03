@@ -1,7 +1,7 @@
 {
   "name": "sa-ecosystem-node",
   "version": "1.1.0",
-  "description": "26 read-only Star Atlas ecosystem, DAO, and signed community tools. No sign-in or API key.",
+  "description": "27 read-only Star Atlas ecosystem, DAO, and signed community tools. No sign-in or API key.",
   "mcpServers": {
     "sa-ecosystem-node": {
       "type": "http",

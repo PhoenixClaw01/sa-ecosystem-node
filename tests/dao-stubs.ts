@@ -54,6 +54,15 @@ export function stubDaoReaders(): DaoReaders {
     communityTools() {
       return listCommunityTools(new Date("2026-10-24T00:00:00.000Z"));
     },
+    async ecosystemPulse() {
+      return { dataMode: "live", asOf: "2026-10-24T00:00:00.000Z", sources, schema: "sa-ecosystem-node.pulse.v1", status: "none", pulse: null, history: [] };
+    },
+    async pulseMarkdown() {
+      return { markdown: "# Star Atlas ecosystem pulse\n", listingKeys: [] };
+    },
+    async resolveListingKey() {
+      return null;
+    },
     async hubUpdates() {
       return {
         dataMode: "live",

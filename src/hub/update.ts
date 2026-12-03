@@ -24,6 +24,7 @@ import {
 import { copyGuild, guildBodyProblem, guildCanonical, parseGuild, type GuildListing } from "./guild.js";
 import { copyListing, listingCanonical, listingIdentity, parseListing, type Listing } from "./listing.js";
 import { normalizeSearchQuery } from "./search.js";
+import { copyPulse, parsePulse, pulseBodyProblem, pulseCanonical, type PulseRecord } from "./pulse.js";
 import {
   copyReputationLink,
   parseReputationLink,
@@ -44,7 +45,7 @@ export const HUB_UPDATE_SCHEMA = "sa-ecosystem-node.hub-update.v1";
 export const HUB_UPDATE_DOMAIN = "sa-ecosystem-node:hub-update:v1\n";
 /** Approvers sign this prefix plus the payload's canonical sha256 hex. */
 export const HUB_APPROVAL_DOMAIN = "sa-ecosystem-node:hub-approval:v1\n";
-export const HUB_UPDATE_KINDS = ["announcement", "proposal-note", "payment-note", "status", "signer-change", "listing", "guild", "story-optin", "claim", "attestation", "reputation-link"] as const;
+export const HUB_UPDATE_KINDS = ["announcement", "proposal-note", "payment-note", "status", "signer-change", "listing", "guild", "story-optin", "claim", "attestation", "reputation-link", "pulse"] as const;
 
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$/;
 const TIME_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
@@ -103,6 +104,8 @@ export interface HubUpdatePayload {
   claim?: ClaimRecord;
   /** Present only when kind is attestation. Omitted from the canonical bytes otherwise. */
   attestation?: AttestationRecord;
+  /** Present only when kind is pulse. Omitted from the canonical bytes otherwise. */
+  pulse?: PulseRecord;
 }
 
 export interface HubApproval {
@@ -222,6 +225,9 @@ export function canonicalHubPayload(payload: HubUpdatePayload): string {
   if (payload.kind === "attestation" && payload.attestation) {
     document.attestation = attestationCanonical(payload.attestation);
   }
+  if (payload.kind === "pulse" && payload.pulse) {
+    document.pulse = pulseCanonical(payload.pulse);
+  }
   return canonicalJson(document);
 }
 
@@ -300,7 +306,8 @@ export function parseHubPayload(value: unknown): HubUpdatePayload | null {
     extraKey !== "storyOptIn" &&
     extraKey !== "reputationLink" &&
     extraKey !== "claim" &&
-    extraKey !== "attestation"
+    extraKey !== "attestation" &&
+    extraKey !== "pulse"
   ) {
     return null;
   }
@@ -327,6 +334,7 @@ export function parseHubPayload(value: unknown): HubUpdatePayload | null {
   let reputationLink: ReputationLink | undefined;
   let claim: ClaimRecord | undefined;
   let attestation: AttestationRecord | undefined;
+  let pulse: PulseRecord | undefined;
   if (record.kind === "signer-change") {
     if (extraKey !== "change") return null;
     change = parseSignerChange(record.change) ?? undefined;
@@ -355,6 +363,10 @@ export function parseHubPayload(value: unknown): HubUpdatePayload | null {
     if (extraKey !== "attestation") return null;
     attestation = parseAttestation(record.attestation) ?? undefined;
     if (!attestation) return null;
+  } else if (record.kind === "pulse") {
+    if (extraKey !== "pulse") return null;
+    pulse = parsePulse(record.pulse) ?? undefined;
+    if (!pulse || pulseBodyProblem(record.body)) return null;
   } else if (extraKey !== undefined) {
     return null;
   }
@@ -374,6 +386,7 @@ export function parseHubPayload(value: unknown): HubUpdatePayload | null {
     ...(reputationLink ? { reputationLink: copyReputationLink(reputationLink) } : {}),
     ...(claim ? { claim: copyClaim(claim) } : {}),
     ...(attestation ? { attestation: copyAttestation(attestation) } : {}),
+    ...(pulse ? { pulse: copyPulse(pulse) } : {}),
   };
 }
 
@@ -837,6 +850,7 @@ function toVerified(candidate: Candidate): VerifiedHubUpdate {
     ...(candidate.payload.reputationLink ? { reputationLink: copyReputationLink(candidate.payload.reputationLink) } : {}),
     ...(candidate.payload.claim ? { claim: copyClaim(candidate.payload.claim) } : {}),
     ...(candidate.payload.attestation ? { attestation: copyAttestation(candidate.payload.attestation) } : {}),
+    ...(candidate.payload.pulse ? { pulse: copyPulse(candidate.payload.pulse) } : {}),
     verified: true,
     hash: candidate.hash,
     signature: candidate.signature,

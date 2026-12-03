@@ -1,0 +1,79 @@
+# Ecosystem pulse
+
+A weekly, signed summary of what changed in the Star Atlas community: listings added, updated, or withdrawn, community happenings with dates and links, and IP and business news. It is the node keeping its directory current without waiting for owners to claim and maintain their own rows.
+
+It is read-only. The node does not sign, fetch the scout's sources, or take payment. Unofficial. Inspired by Star Atlas.
+
+## What a reader gets
+
+- The MCP tool `ecosystem_pulse`. Optional `section`: `all` (default), `listings`, `happenings`, or `ip_news`.
+- `GET /pulse.md`, the same pulse as a markdown page. It is served as inert text with `Content-Security-Policy: default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox`, `X-Content-Type-Options: nosniff`, and `Referrer-Policy: no-referrer`. On Vercel the path is rewritten to `/api/mcp?pulse=md`.
+- `GET /go/<listing key>`, the click-through for a listing. See [telemetry.md](telemetry.md#per-listing-receipts).
+
+With no verified pulse the tool answers `status: "none"` and the page says so. Nothing is invented. A pulse more than 14 days old is shown with `stale: true`.
+
+## How it is signed
+
+A pulse is a hub update of kind `pulse`. The weekly scout writes the update file, an allowlisted agent key signs it, and a second key approves it, exactly like a listing or a guild. The node accepts it only when:
+
+1. the manifest hash matches the pinned commit,
+2. the author is on a trusted signer set (a set can be scoped to `"kinds": ["pulse"]`, so a scout key can publish pulses and nothing else),
+3. the author signature verifies over the canonical bytes, including the whole `pulse` object,
+4. the set's threshold of distinct, non-revoked approvals is met, and
+5. the payload matches the schema below. An unknown field anywhere rejects the whole update.
+
+A changed row breaks the signature. A pulse dated in the future is held back until that day. When two pulses are valid, the newest `weekOf` wins, so republishing an old week does not replace the current one. Earlier weeks are listed in `history`.
+
+Publish with the same CLI as other kinds:
+
+```bash
+npm run hub-add-update -- --store ../sa-ecosystem-hub --id pulse-2026-12-08 --kind pulse \
+  --body "One-line summary of the week." --keypair ~/.config/phoenix/agent.json --approve \
+  --pulse '{"weekOf":"2026-12-08","listings":[{"ref":"shop-one","change":"added"}],"happenings":[],"ipNews":[]}'
+```
+
+## Schema (`pulse` object)
+
+| Field | Rule |
+|---|---|
+| `weekOf` | `YYYY-MM-DD`, a real UTC date |
+| `listings` | Up to 10 rows of `ref`, `change` (`added`, `updated`, `withdrawn`), and an optional `note` (200 characters). No two rows share a `ref` |
+| `happenings` | Up to 10 rows of `title` (120), `date`, optional `endDate` (on or after `date`, at most 90 days), `category` (`tournament`, `community_event`, `guild_dac`, `creator_series`, `bounty`, `game_economy`), `url`, `source`, optional `note` |
+| `ipNews` | Up to 10 rows of `title`, `date`, `kind` (`product`, `launch`, `shop`, `announcement`), `url`, `source`, optional `note` |
+
+`body` on the update is a one-line summary of at most 600 characters.
+
+Every text field is plain text with no control, bidi, or zero-width characters, no leading or trailing space, and no wallet-shaped token. Every `url` is a canonical public `https` URL: no userinfo, no `localhost`, no IP address.
+
+`source` is `official`, `community`, or `x_signal`.
+
+### Listing rows carry a key, not a link
+
+`ref` is the listing's signed `listingId`, or its hub update id when it has none. Set `listingId` on every listing so the key stays the same across updates. The node resolves `ref` against its own verified, current, non-expired listing rows. The link the reader gets is the `url` on that row, and the page links through `/go/<key>`. A `ref` that does not resolve is left out and counted in `unresolvedListings`. A `withdrawn` row shows the key and note only, because a withdrawn listing has no current row. A listing on the `player` stream is never resolved.
+
+### What X may contribute
+
+X is a signal layer, not a mirror. A row with `source: "x_signal"` is a derived signal plus a link:
+
+- `url` must be an `https://x.com/<handle>/status/<id>` link with no query or fragment. Profile pages, search pages, and other hosts are refused.
+- `note` is at most 120 characters, shorter than the 200 for other sources.
+- There is no field for a post's text, a quote, an image, or a thread. A row that carries one is rejected as an unknown field.
+
+The page labels these rows "signal from X, link only".
+
+## Receipts
+
+`ecosystem_pulse`, `list_listings`, `search_hub`, and `/pulse.md` write one `lookup` receipt per public listing they return. `/go/<key>` writes one `click` receipt. A receipt has the listing key, a surface name, a time, a coarse environment label, a coarse client family, and a self-traffic flag. It has no caller detail. Fields, switches, and the optional receipts table are in [telemetry.md](telemetry.md#per-listing-receipts).
+
+## Security posture
+
+- Fail closed: any signature, threshold, pin, revocation, schema, or reader failure shows nothing. `/pulse.md` answers 503 with a fixed message. `/go` answers 404 or 503 and never redirects without a verified destination.
+- No open redirect: `/go` takes a key, never a URL. The key must match `^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$` and name exactly one current listing. The `Location` is that row's signed `url`.
+- Markdown is escaped on output (`\ ` * _ { } [ ] ( ) < > # + ! | ~ &`) and link targets are written in angle brackets, so signed text cannot become markup, an image, or a script link.
+- `/pulse.md` and `/go` are per-client rate limited on the public entry, and answer 429 when the limit is hit.
+- Receipts never block or change a response. A sink error, a bad key, or a thrown error is swallowed.
+- No payment, no signing, no write. The server holds no key.
+
+## Not in this slice
+
+`find_collab` needs and offers, a pulse HTML page, and a scout that writes the update file for you are later work. `/pulse.md` and `/go` are served by the public entry (`api/mcp`); the plain `npm start` HTTP server serves `/mcp` only, as it does for the H2H feeds.

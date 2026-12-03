@@ -1,6 +1,7 @@
 import { loadConfig } from "./config.js";
 import { createNodeHandler } from "./handler.js";
 import { createPublicMcpFetch } from "./public-mcp.js";
+import { createRateLimiter } from "./rate-limit.js";
 import { h2hCard } from "./h2h/feeds.js";
 import { createDefaultDeps } from "./runtime.js";
 import { resolveRequestWaitUntil } from "./telemetry.js";
@@ -17,6 +18,12 @@ const fetchMcp = createPublicMcpFetch(createNodeHandler(deps, settings), {
   maxRequestBytes: settings.maxRequestBytes,
   maxBytes: settings.maxResponseBytes,
   waitUntil: resolveRequestWaitUntil,
+  pulse: {
+    markdown: () => deps.pulseMarkdown(),
+    resolveListing: (key) => deps.resolveListingKey(key),
+    limiter: createRateLimiter({ limit: settings.rateLimitMax, windowMs: settings.rateLimitWindowMs }),
+    trustProxy: settings.trustProxy,
+  },
   feeds: {
     c4Markers: () => deps.c4Markers({}),
     communityTools: () => deps.communityTools(),

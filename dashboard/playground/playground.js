@@ -100,6 +100,7 @@ export const SHOWN_TOOLS = [
   "data_health",
   "trust_levels",
   "directory_summary",
+  "ecosystem_pulse",
 ];
 
 /** Plain descriptions this page shows instead of the server's wording. The tools are unchanged. */

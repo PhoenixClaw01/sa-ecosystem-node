@@ -1,0 +1,703 @@
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+import nacl from "tweetnacl";
+import { afterEach, describe, expect, it } from "vitest";
+import { Client } from "@modelcontextprotocol/client";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
+
+import { loadConfig, SIGNER_SET_KINDS } from "../src/config.js";
+import { createDaoReaders } from "../src/dao/readers.js";
+import { createNodeHandler } from "../src/handler.js";
+import { base58Encode } from "../src/hub/base58.js";
+import { isXPostUrl, parsePulse, PULSE_SECTION_MAX, type PulseRecord } from "../src/hub/pulse.js";
+import { buildPulseDocument, renderPulseMarkdown } from "../src/hub/pulse-view.js";
+import { formatHubStoreManifest } from "../src/hub/store-init-cli.js";
+import {
+  HUB_APPROVAL_DOMAIN,
+  HUB_UPDATE_DOMAIN,
+  canonicalHubPayload,
+  hubUpdateHash,
+  parseHubPayload,
+  type HubUpdatePayload,
+} from "../src/hub/update.js";
+import { canonicalHubPayload as browserCanonical } from "../dashboard/plain/shared/hub-canonical.js";
+import { createPublicMcpFetch } from "../src/public-mcp.js";
+import { pulseRouteFor, pulseRouteResponse, PULSE_CSP, type PulseRoutes } from "../src/pulse-routes.js";
+import { createRateLimiter } from "../src/rate-limit.js";
+import type { NodeDeps } from "../src/server.js";
+import { createToolTelemetry, RECEIPT_FIELDS, RECEIPT_MAX_PER_CALL } from "../src/telemetry.js";
+import { stubDaoReaders } from "./dao-stubs.js";
+
+const NOW = new Date("2026-12-09T15:00:00.000Z");
+const WEEK = "2026-12-08";
+
+function signer() {
+  const pair = nacl.sign.keyPair();
+  const publicKey = base58Encode(pair.publicKey);
+  return {
+    publicKey,
+    sign: (body: HubUpdatePayload) =>
+      base58Encode(nacl.sign.detached(new TextEncoder().encode(HUB_UPDATE_DOMAIN + canonicalHubPayload(body)), pair.secretKey)),
+    approve: (body: HubUpdatePayload) =>
+      base58Encode(nacl.sign.detached(new TextEncoder().encode(HUB_APPROVAL_DOMAIN + hubUpdateHash(body)), pair.secretKey)),
+  };
+}
+
+function git(cwd: string, args: string[]): string {
+  const result = spawnSync("git", ["-c", "user.email=pulse@example.com", "-c", "user.name=pulse", "-c", "commit.gpgsign=false", ...args], {
+    cwd,
+    encoding: "utf8",
+  });
+  if (result.status !== 0) throw new Error(result.stderr || result.stdout || "git failed");
+  return (result.stdout ?? "").trim();
+}
+
+const GOOD_PULSE: PulseRecord = {
+  weekOf: WEEK,
+  listings: [
+    { ref: "shop-one", change: "added", note: "New this week." },
+    { ref: "gone-shop", change: "withdrawn" },
+    { ref: "missing-shop", change: "updated" },
+  ],
+  happenings: [
+    {
+      title: "Fleet tournament",
+      date: "2026-12-12",
+      endDate: "2026-12-14",
+      category: "tournament",
+      url: "https://example.com/tournament",
+      source: "community",
+      note: "Open signup.",
+    },
+    {
+      title: "Dev update thread",
+      date: "2026-12-09",
+      category: "game_economy",
+      url: "https://x.com/someone/status/1234567890",
+      source: "x_signal",
+      note: "Signal: economy tuning notes posted.",
+    },
+  ],
+  ipNews: [{ title: "New poster drop", date: "2026-12-07", kind: "shop", url: "https://example.com/posters", source: "official" }],
+};
+
+interface Fixture {
+  env: Record<string, string>;
+  author: ReturnType<typeof signer>;
+  reviewer: ReturnType<typeof signer>;
+  tip(): string | null;
+  add(payload: Omit<HubUpdatePayload, "v" | "refs" | "prev" | "author"> & { author?: string; prev?: string | null }, who?: { author?: ReturnType<typeof signer>; approvers?: ReturnType<typeof signer>[]; tamper?: (doc: Record<string, unknown>) => void }): void;
+  pin(): Record<string, string>;
+}
+
+/** A local pinned hub plus a signer set file. Threshold 2, and the author's approval counts. */
+function fixture(): Fixture {
+  const author = signer();
+  const reviewer = signer();
+  const outsider = signer();
+  void outsider;
+  const dir = mkdtempSync(path.join(tmpdir(), "pulse-hub-"));
+  const repo = path.join(dir, "repo");
+  mkdirSync(path.join(repo, "updates"), { recursive: true });
+  git(repo, ["init", "-b", "main"]);
+  const signers = path.join(dir, "signers.json");
+  writeFileSync(
+    signers,
+    JSON.stringify({ v: 1, signers: [{ label: "Test agent", publicKey: author.publicKey }, { label: "Test reviewer", publicKey: reviewer.publicKey }] }),
+  );
+  const files: string[] = [];
+  let tipHash: string | null = null;
+  const fx: Fixture = {
+    author,
+    reviewer,
+    env: {},
+    tip: () => tipHash,
+    add(partial, who = {}) {
+      const signerKey = who.author ?? author;
+      const payload: HubUpdatePayload = {
+        v: 1,
+        author: partial.author ?? signerKey.publicKey,
+        refs: { pip: null, txs: [] },
+        prev: partial.prev === undefined ? tipHash : partial.prev,
+        ...partial,
+      } as HubUpdatePayload;
+      const approvers = who.approvers ?? [author, reviewer];
+      const doc: Record<string, unknown> = {
+        payload,
+        signature: signerKey.sign(payload),
+        approvals: approvers.map((approver) => ({ publicKey: approver.publicKey, signature: approver.approve(payload) })),
+      };
+      who.tamper?.(doc);
+      const relative = `updates/${payload.id}.json`;
+      writeFileSync(path.join(repo, relative), `${JSON.stringify(doc, null, 2)}\n`);
+      files.push(relative);
+      tipHash = hubUpdateHash(payload);
+    },
+    pin() {
+      writeFileSync(path.join(repo, "hub-manifest.json"), formatHubStoreManifest(files));
+      git(repo, ["add", "."]);
+      git(repo, ["commit", "-m", "pin", "--allow-empty"]);
+      return {
+        HUB_GIT_REPO: repo,
+        HUB_GIT_COMMIT: git(repo, ["rev-parse", "HEAD"]),
+        HUB_STORE_MANIFEST_HASH: createHash("sha256").update(readFileSync(path.join(repo, "hub-manifest.json"))).digest("hex"),
+        HUB_APPROVAL_THRESHOLD: "2",
+        HUB_ALLOW_AUTHOR_APPROVAL: "true",
+        HUB_SIGNER_SETS: JSON.stringify([{ id: "default", path: signers, threshold: 2 }]),
+      };
+    },
+  };
+  return fx;
+}
+
+function listingPayload(id: string, over: Record<string, unknown> = {}, created = "2026-12-01T00:00:00.000Z") {
+  return {
+    id,
+    created_at: created,
+    kind: "listing" as const,
+    body: "Listing.",
+    listing: {
+      stream: "hybrid",
+      category: "ip_and_business",
+      title: `Title of ${id}`,
+      owner: "Example Owner",
+      url: `https://example.com/${id}`,
+      status: "available",
+      asOf: "2026-12-01",
+      expiresAt: "2027-02-01",
+      listingId: id,
+      ...over,
+    },
+  };
+}
+
+function pulsePayload(id: string, pulse: unknown, created = "2026-12-08T11:00:00.000Z", body = "Weekly pulse.") {
+  return { id, created_at: created, kind: "pulse" as const, body, pulse };
+}
+
+function readers(env: Record<string, string>, now = NOW) {
+  return createDaoReaders(loadConfig(env), fetch, () => now);
+}
+
+function fullHub(options: { pulse?: unknown; extra?: (fx: Fixture) => void } = {}) {
+  const fx = fixture();
+  fx.add(listingPayload("shop-one") as never);
+  fx.add(listingPayload("shop-player", { stream: "player", url: "https://example.com/me" }) as never);
+  fx.add(pulsePayload("pulse-1", options.pulse ?? GOOD_PULSE) as never);
+  options.extra?.(fx);
+  return { fx, env: fx.pin() };
+}
+
+describe("pulse schema", () => {
+  it("accepts the scout shape and returns a fresh copy", () => {
+    const parsed = parsePulse(GOOD_PULSE);
+    expect(parsed).toEqual(GOOD_PULSE);
+    expect(parsed).not.toBe(GOOD_PULSE);
+  });
+
+  const bad: [string, (p: Record<string, unknown>) => void][] = [
+    ["an unknown top-level field", (p) => (p.extra = 1)],
+    ["a missing section", (p) => delete p.ipNews],
+    ["a bad week date", (p) => (p.weekOf = "2026-02-30")],
+    ["more than the section cap", (p) => (p.listings = Array.from({ length: PULSE_SECTION_MAX + 1 }, (_, i) => ({ ref: `k${i}`, change: "added" })))],
+    ["a repeated listing ref", (p) => (p.listings = [{ ref: "a", change: "added" }, { ref: "a", change: "updated" }])],
+    ["a listing ref with a url in it", (p) => (p.listings = [{ ref: "https://evil.example", change: "added" }])],
+    ["a listing row that carries its own url", (p) => (p.listings = [{ ref: "a", change: "added", url: "https://evil.example" }])],
+    ["an http link", (p) => (p.ipNews = [{ title: "t", date: "2026-12-07", kind: "shop", url: "http://example.com/a", source: "official" }])],
+    ["a localhost link", (p) => (p.ipNews = [{ title: "t", date: "2026-12-07", kind: "shop", url: "https://localhost/a", source: "official" }])],
+    ["a raw ip link", (p) => (p.ipNews = [{ title: "t", date: "2026-12-07", kind: "shop", url: "https://127.0.0.1/a", source: "official" }])],
+    ["a link with userinfo", (p) => (p.ipNews = [{ title: "t", date: "2026-12-07", kind: "shop", url: "https://user:pw@example.com/a", source: "official" }])],
+    ["an unknown news kind", (p) => (p.ipNews = [{ title: "t", date: "2026-12-07", kind: "rumor", url: "https://example.com/a", source: "official" }])],
+    ["a quoted-text field on a happening", (p) => (p.happenings = [{ title: "t", date: "2026-12-08", category: "bounty", url: "https://example.com/a", source: "community", text: "full post" }])],
+    ["an end date before the start", (p) => (p.happenings = [{ title: "t", date: "2026-12-08", endDate: "2026-12-01", category: "bounty", url: "https://example.com/a", source: "community" }])],
+    ["an event longer than 90 days", (p) => (p.happenings = [{ title: "t", date: "2026-12-08", endDate: "2027-06-01", category: "bounty", url: "https://example.com/a", source: "community" }])],
+    ["an X row that links to a profile", (p) => (p.happenings = [{ title: "t", date: "2026-12-08", category: "bounty", url: "https://x.com/someone", source: "x_signal" }])],
+    ["an X row that links to another host", (p) => (p.happenings = [{ title: "t", date: "2026-12-08", category: "bounty", url: "https://example.com/someone/status/12", source: "x_signal" }])],
+    ["an X row link with a query", (p) => (p.happenings = [{ title: "t", date: "2026-12-08", category: "bounty", url: "https://x.com/a/status/12?s=20", source: "x_signal" }])],
+    ["an X note longer than 120 characters", (p) => (p.happenings = [{ title: "t", date: "2026-12-08", category: "bounty", url: "https://x.com/a/status/12", source: "x_signal", note: "n".repeat(121) }])],
+    ["a wallet-shaped token in a note", (p) => (p.ipNews = [{ title: "t", date: "2026-12-07", kind: "shop", url: "https://example.com/a", source: "official", note: "send to G2PhCi6MApcuC6f5o2CDQBWDnJt9hRcozHuuN55PYisU" }])],
+    ["a control character in a title", (p) => (p.ipNews = [{ title: "a\nb", date: "2026-12-07", kind: "shop", url: "https://example.com/a", source: "official" }])],
+    ["a bidi override in a title", (p) => (p.ipNews = [{ title: "a\u202eb", date: "2026-12-07", kind: "shop", url: "https://example.com/a", source: "official" }])],
+    ["a padded title", (p) => (p.ipNews = [{ title: " a ", date: "2026-12-07", kind: "shop", url: "https://example.com/a", source: "official" }])],
+  ];
+  for (const [label, mutate] of bad) {
+    it(`refuses ${label}`, () => {
+      const copy = JSON.parse(JSON.stringify(GOOD_PULSE)) as Record<string, unknown>;
+      mutate(copy);
+      expect(parsePulse(copy)).toBeNull();
+    });
+  }
+
+  it("checks X post links exactly", () => {
+    expect(isXPostUrl("https://x.com/a_b/status/1")).toBe(true);
+    expect(isXPostUrl("https://twitter.com/a/status/1")).toBe(false);
+    expect(isXPostUrl("https://x.com/a/status/1/photo/1")).toBe(false);
+    expect(isXPostUrl("https://x.com/search?q=a")).toBe(false);
+    expect(isXPostUrl("https://x.com.evil.example/a/status/1")).toBe(false);
+  });
+
+  it("is a hub update kind only with a pulse object and a one-line body", () => {
+    const base = { v: 1, id: "p", created_at: "2026-12-08T00:00:00.000Z", author: signer().publicKey, kind: "pulse", body: "Weekly.", refs: { pip: null, txs: [] }, prev: null };
+    expect(parseHubPayload({ ...base, pulse: GOOD_PULSE })).not.toBeNull();
+    expect(parseHubPayload(base)).toBeNull();
+    expect(parseHubPayload({ ...base, pulse: { ...GOOD_PULSE, weekOf: "nope" } })).toBeNull();
+    expect(parseHubPayload({ ...base, kind: "announcement", pulse: GOOD_PULSE })).toBeNull();
+    expect(parseHubPayload({ ...base, pulse: GOOD_PULSE, body: "two\nlines" })).toBeNull();
+    expect(parseHubPayload({ ...base, pulse: GOOD_PULSE, body: "x".repeat(601) })).toBeNull();
+  });
+
+  it("signs the pulse: a changed row changes the canonical bytes, and the browser bytes match", () => {
+    const base = parseHubPayload({ v: 1, id: "p", created_at: "2026-12-08T00:00:00.000Z", author: signer().publicKey, kind: "pulse", body: "Weekly.", refs: { pip: null, txs: [] }, prev: null, pulse: GOOD_PULSE });
+    expect(base).not.toBeNull();
+    const first = canonicalHubPayload(base as HubUpdatePayload);
+    expect(first).toContain('"pulse":{"happenings"');
+    const changed = parseHubPayload({ ...(base as object), pulse: { ...GOOD_PULSE, ipNews: [{ ...GOOD_PULSE.ipNews[0], title: "Other" }] } });
+    expect(canonicalHubPayload(changed as HubUpdatePayload)).not.toBe(first);
+    expect(browserCanonical(base)).toBe(first);
+  });
+
+  it("is a kind a signer set can be scoped to", () => {
+    expect(SIGNER_SET_KINDS).toContain("pulse");
+  });
+});
+
+describe("verified pulse read", () => {
+  it("returns the latest verified pulse, resolves listings from verified rows, and drops what it cannot verify", async () => {
+    const { env } = fullHub();
+    const result = await readers(env).ecosystemPulse({});
+    expect(result.status).toBe("ok");
+    const pulse = result.pulse as { listings: { change: string; ref: string; listing?: Record<string, unknown> }[]; unresolvedListings: number; stale: boolean; signerDisplayName: string; approvedBy: string[]; happenings: { when: string }[]; summary: string };
+    expect(pulse.summary).toBe("Weekly pulse.");
+    expect(pulse.signerDisplayName).toBe("Test agent");
+    expect(pulse.approvedBy).toHaveLength(2);
+    expect(pulse.stale).toBe(false);
+    expect(pulse.listings.map((row) => [row.change, row.ref, Boolean(row.listing)])).toEqual([
+      ["added", "shop-one", true],
+      ["withdrawn", "gone-shop", false],
+    ]);
+    expect(pulse.unresolvedListings).toBe(1);
+    expect(pulse.listings[0]?.listing).toMatchObject({ key: "shop-one", url: "https://example.com/shop-one", goPath: "/go/shop-one", claimed: false });
+    expect(pulse.happenings.map((row) => row.when)).toEqual(["upcoming", "live"]);
+    expect(result.history).toEqual([]);
+  });
+
+  it("filters one section and keeps the others out of the result", async () => {
+    const { env } = fullHub();
+    const result = await readers(env).ecosystemPulse({ section: "happenings" });
+    const pulse = result.pulse as Record<string, unknown>;
+    expect(pulse.happenings).toBeDefined();
+    expect(pulse.listings).toBeUndefined();
+    expect(pulse.ipNews).toBeUndefined();
+  });
+
+  it("never treats a player-stream listing as a pulse link", async () => {
+    const { env } = fullHub({ pulse: { ...GOOD_PULSE, listings: [{ ref: "shop-player", change: "added" }] } });
+    const result = await readers(env).ecosystemPulse({});
+    const pulse = result.pulse as { listings: unknown[]; unresolvedListings: number };
+    expect(pulse.listings).toEqual([]);
+    expect(pulse.unresolvedListings).toBe(1);
+  });
+
+  it("answers status none and invents nothing when the node has no hub pin", async () => {
+    const result = await readers({}).ecosystemPulse({});
+    expect(result).toMatchObject({ status: "none", pulse: null });
+    const page = await readers({}).pulseMarkdown();
+    expect(page.markdown).toContain("No verified pulse");
+    expect(page.listingKeys).toEqual([]);
+  });
+
+  it("fails closed: an unknown signer, a missing approval, a tampered row, and a revoked key are not shown", async () => {
+    const stranger = signer();
+    for (const [label, who] of [
+      ["unknown signer", { author: stranger, approvers: [stranger] }],
+      ["below threshold", { approvers: [] }],
+      ["tampered", { tamper: (doc: Record<string, unknown>) => ((doc.payload as { body: string }).body = "Edited after signing.") }],
+    ] as const) {
+      const fx = fixture();
+      fx.add(listingPayload("shop-one") as never);
+      fx.add(pulsePayload("pulse-1", GOOD_PULSE) as never, who as never);
+      const result = await readers(fx.pin()).ecosystemPulse({});
+      expect(result.status, label).toBe("none");
+    }
+    const revoked = fullHub();
+    const env = { ...revoked.env, HUB_REVOKED_SIGNERS: revoked.fx.reviewer.publicKey };
+    expect((await readers(env).ecosystemPulse({})).status).toBe("none");
+  });
+
+  it("fails closed on a pulse with a field outside the schema", async () => {
+    const fx = fixture();
+    fx.add(listingPayload("shop-one") as never);
+    fx.add(pulsePayload("pulse-1", { ...GOOD_PULSE, ipNews: [{ ...GOOD_PULSE.ipNews[0], text: "copied post text" }] }) as never);
+    expect((await readers(fx.pin()).ecosystemPulse({})).status).toBe("none");
+  });
+
+  it("can be limited to a kind-scoped agent signer set", async () => {
+    const fx = fixture();
+    const scribe = signer();
+    fx.add(listingPayload("shop-one") as never);
+    fx.add(pulsePayload("pulse-1", GOOD_PULSE) as never, { author: scribe, approvers: [scribe, fx.reviewer] });
+    const env = fx.pin();
+    const dir = mkdtempSync(path.join(tmpdir(), "pulse-scope-"));
+    const scribes = path.join(dir, "scribes.json");
+    writeFileSync(scribes, JSON.stringify({ v: 1, signers: [{ label: "Scout", publicKey: scribe.publicKey }, { label: "Test reviewer", publicKey: fx.reviewer.publicKey }] }));
+    const scoped = { ...env, HUB_SIGNER_SETS: JSON.stringify([...JSON.parse(env.HUB_SIGNER_SETS), { id: "scout", path: scribes, threshold: 2, kinds: ["pulse"] }]) };
+    const ok = await readers(scoped).ecosystemPulse({});
+    expect(ok.status).toBe("ok");
+    expect((ok.pulse as { signerDisplayName: string }).signerDisplayName).toBe("Scout");
+    // The scribe is not on the default set, so it cannot publish any other kind.
+    const listings = await readers(scoped).listListings({});
+    expect((listings.listings as unknown[]).length).toBe(1);
+  });
+
+  it("marks an old pulse stale, holds a future-dated one back, and prefers the newest week over a replay", async () => {
+    const { env, fx } = fullHub({
+      extra: (hub) => {
+        hub.add(pulsePayload("pulse-2", { ...GOOD_PULSE, weekOf: "2026-12-15" }, "2026-12-08T12:00:00.000Z", "Dated ahead.") as never);
+        hub.add(pulsePayload("pulse-3", { ...GOOD_PULSE, weekOf: "2026-11-17" }, "2026-12-08T13:00:00.000Z", "Replayed old week.") as never);
+      },
+    });
+    void fx;
+    const current = await readers(env).ecosystemPulse({});
+    const pulse = current.pulse as { summary: string; weekOf: string };
+    expect(pulse.weekOf).toBe(WEEK);
+    expect(pulse.summary).toBe("Weekly pulse.");
+    expect((current.history as { weekOf: string }[]).map((row) => row.weekOf)).toEqual(["2026-11-17"]);
+    const later = await readers(env, new Date("2026-12-30T00:00:00.000Z")).ecosystemPulse({});
+    expect((later.pulse as { stale: boolean; weekOf: string }).weekOf).toBe("2026-12-15");
+    const stale = await readers(env, new Date("2027-01-20T00:00:00.000Z")).ecosystemPulse({});
+    expect((stale.pulse as { stale: boolean }).stale).toBe(true);
+  });
+});
+
+describe("pulse markdown", () => {
+  it("renders the signed pulse and routes listing links through /go", async () => {
+    const { env } = fullHub();
+    const page = await readers(env).pulseMarkdown();
+    expect(page.listingKeys).toEqual(["shop-one"]);
+    expect(page.markdown).toContain("# Star Atlas ecosystem pulse");
+    expect(page.markdown).toContain("[Title of shop\\-one](</go/shop-one>)".replace("\\-", "-"));
+    expect(page.markdown).toContain("signal from X, link only");
+    expect(page.markdown).toContain("https://x.com/someone/status/1234567890");
+    expect(page.markdown).not.toContain("https://example.com/shop-one");
+    expect(page.markdown).toContain("1 named listing(s) could not be verified");
+  });
+
+  it("escapes markup and never builds an active link from signed text", () => {
+    const pulse = parsePulse({
+      ...GOOD_PULSE,
+      listings: [],
+      ipNews: [{ title: "[click](javascript:alert(1)) <script>x</script> *b* _i_", date: "2026-12-07", kind: "shop", url: "https://example.com/a?x=1&y=2", source: "official", note: "![img](https://evil.example/p.png) | table" }],
+    }) as PulseRecord;
+    const document = buildPulseDocument({
+      pulses: [{ id: "p", pulse, weekOf: WEEK, created_at: "x", body: "Body <b>bold</b> [a](https://evil.example)", hash: "h", signer: "s", signedBy: [], approvedBy: [], selfApproved: false, kind: "pulse" } as never],
+      listings: [],
+      now: NOW,
+    });
+    const text = renderPulseMarkdown(document);
+    expect(text).not.toContain("[click](javascript");
+    expect(text).toContain("\\[click\\]\\(javascript:alert\\(1\\)\\)");
+    expect(text).not.toContain("<script>");
+    expect(text).not.toContain("<b>");
+    expect(text).not.toContain("![img]");
+    expect(text).not.toMatch(/\]\(https:\/\/evil/);
+    expect(text).toContain("(<https://example.com/a?x=1&y=2>)");
+  });
+});
+
+describe("pulse routes", () => {
+  function routes(resolve: (key: string) => { url: string } | null = (key) => (key === "shop-one" ? { url: "https://example.com/shop-one" } : null)) {
+    const seen: string[] = [];
+    const receipts: { receipt: string; listingKey: string; surface: string }[] = [];
+    const telemetry = {
+      enabled: true,
+      sinkKind: "custom",
+      observe: async () => null,
+      finish() {},
+      noteStatus() {},
+      receipt: (input: { receipt: string; listingKey: string; surface: string }) => receipts.push(input),
+      settled: () => Promise.resolve(),
+    } as unknown as Parameters<typeof pulseRouteResponse>[2];
+    const value: PulseRoutes = {
+      markdown: async () => ({ markdown: "# Pulse\n", listingKeys: ["shop-one"] }),
+      resolveListing: async (key) => {
+        seen.push(key);
+        return resolve(key);
+      },
+    };
+    return { value, seen, receipts, telemetry };
+  }
+  const get = (url: string, init?: RequestInit) => new Request(url, init);
+
+  it("recognises the path and rewrite forms, and only for GET and HEAD", () => {
+    expect(pulseRouteFor(get("https://n.example/pulse.md"))).toEqual({ kind: "markdown" });
+    expect(pulseRouteFor(get("https://n.example/api/mcp?pulse=md"))).toEqual({ kind: "markdown" });
+    expect(pulseRouteFor(get("https://n.example/go/shop-one"))).toEqual({ kind: "go", key: "shop-one" });
+    expect(pulseRouteFor(get("https://n.example/api/mcp?go=shop-one"))).toEqual({ kind: "go", key: "shop-one" });
+    expect(pulseRouteFor(get("https://n.example/pulse.md", { method: "POST" }))).toBeNull();
+    expect(pulseRouteFor(get("https://n.example/go/shop-one", { method: "POST" }))).toBeNull();
+    expect(pulseRouteFor(get("https://n.example/mcp"))).toBeNull();
+  });
+
+  it("serves /pulse.md as inert markdown with a CSP that allows nothing", async () => {
+    const r = routes();
+    const response = await pulseRouteResponse(get("https://n.example/pulse.md"), r.value, r.telemetry);
+    expect(response?.status).toBe(200);
+    expect(response?.headers.get("content-type")).toBe("text/markdown; charset=utf-8");
+    expect(response?.headers.get("content-security-policy")).toBe(PULSE_CSP);
+    expect(PULSE_CSP).toContain("default-src 'none'");
+    expect(PULSE_CSP).toContain("sandbox");
+    expect(response?.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(response?.headers.get("referrer-policy")).toBe("no-referrer");
+    expect(await response?.text()).toBe("# Pulse\n");
+    expect(r.receipts).toEqual([expect.objectContaining({ receipt: "lookup", listingKey: "shop-one", surface: "pulse_md" })]);
+    const head = await pulseRouteResponse(get("https://n.example/pulse.md", { method: "HEAD" }), r.value, r.telemetry);
+    expect(head?.status).toBe(200);
+    expect(await head?.text()).toBe("");
+    expect(r.receipts).toHaveLength(1);
+  });
+
+  it("answers 503 with no content when the pulse cannot be read", async () => {
+    const value: PulseRoutes = { markdown: async () => { throw new Error("secret upstream detail"); }, resolveListing: async () => null };
+    const response = await pulseRouteResponse(get("https://n.example/pulse.md"), value, null);
+    expect(response?.status).toBe(503);
+    const text = await response?.text();
+    expect(text).not.toContain("secret");
+  });
+
+  it("redirects /go only to a verified listing url, and records one click", async () => {
+    const r = routes();
+    const response = await pulseRouteResponse(get("https://n.example/go/shop-one", { headers: { "user-agent": "Mozilla/5.0 Secret", "x-forwarded-for": "203.0.113.9", referer: "https://elsewhere.example/page" } }), r.value, r.telemetry);
+    expect(response?.status).toBe(302);
+    expect(response?.headers.get("location")).toBe("https://example.com/shop-one");
+    expect(response?.headers.get("cache-control")).toBe("no-store");
+    expect(response?.headers.get("referrer-policy")).toBe("no-referrer");
+    expect(response?.headers.get("content-security-policy")).toBe(PULSE_CSP);
+    expect(r.receipts).toEqual([{ receipt: "click", listingKey: "shop-one", surface: "go", userAgent: "Mozilla/5.0 Secret", headers: expect.anything() }]);
+  });
+
+  it("never redirects to a url from the request and never counts a prefetch or a HEAD", async () => {
+    const r = routes();
+    for (const url of [
+      "https://n.example/go/unknown-shop",
+      "https://n.example/go/https%3A%2F%2Fevil.example",
+      "https://n.example/go/..%2F..%2Fetc",
+      "https://n.example/go/%E0%A4%A",
+      "https://n.example/go/",
+      "https://n.example/api/mcp?go=https://evil.example",
+      "https://n.example/go/shop-one?to=https://evil.example&url=https://evil.example",
+    ]) {
+      const response = await pulseRouteResponse(get(url), r.value, r.telemetry);
+      if (url.includes("shop-one")) expect(response?.headers.get("location")).toBe("https://example.com/shop-one");
+      else {
+        expect(response?.status, url).toBe(404);
+        expect(response?.headers.get("location")).toBeNull();
+      }
+    }
+    expect(r.seen.every((key) => /^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$/.test(key))).toBe(true);
+    const before = r.receipts.length;
+    await pulseRouteResponse(get("https://n.example/go/shop-one", { headers: { "sec-purpose": "prefetch" } }), r.value, r.telemetry);
+    await pulseRouteResponse(get("https://n.example/go/shop-one", { method: "HEAD" }), r.value, r.telemetry);
+    expect(r.receipts).toHaveLength(before);
+  });
+
+  it("does not redirect when the check fails, and limits repeat callers", async () => {
+    const failing = routes(() => {
+      throw new Error("hub down");
+    });
+    const response = await pulseRouteResponse(get("https://n.example/go/shop-one"), failing.value, failing.telemetry);
+    expect(response?.status).toBe(503);
+    expect(response?.headers.get("location")).toBeNull();
+    expect(failing.receipts).toEqual([]);
+    const limited = routes();
+    limited.value.limiter = createRateLimiter({ limit: 2, windowMs: 60_000 });
+    const statuses: number[] = [];
+    for (let index = 0; index < 4; index += 1) statuses.push((await pulseRouteResponse(get("https://n.example/go/shop-one"), limited.value, limited.telemetry))?.status ?? 0);
+    expect(statuses).toEqual([302, 302, 429, 429]);
+    expect(limited.receipts).toHaveLength(2);
+  });
+});
+
+describe("ecosystem_pulse tool", () => {
+  let client: Client | undefined;
+  let handler: ReturnType<typeof createNodeHandler> | undefined;
+  afterEach(async () => {
+    await client?.close();
+    await handler?.close();
+    client = undefined;
+  });
+
+  it("is registered read-only, validates its input, and returns the signed pulse", async () => {
+    const { env } = fullHub();
+    const deps = { ...stubDaoReaders(), ...readers(env) } as unknown as NodeDeps;
+    handler = createNodeHandler(deps, loadConfig({}));
+    const h = handler;
+    client = new Client({ name: "pulse-test", version: "0.0.0" }, { versionNegotiation: { mode: "auto" } });
+    await client.connect(new StreamableHTTPClientTransport(new URL("http://127.0.0.1/mcp"), { fetch: (input, init) => h.fetch(new Request(input, init)) }));
+    const tool = (await client.listTools()).tools.find((item) => item.name === "ecosystem_pulse");
+    expect(tool?.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false, idempotentHint: true });
+    const ok = await client.callTool({ name: "ecosystem_pulse", arguments: { section: "ip_news" } });
+    const body = ok.structuredContent as { status: string; readOnly: boolean; pulse: Record<string, unknown>; next_actions: unknown[] };
+    expect(body).toMatchObject({ readOnly: true, status: "ok" });
+    expect(body.pulse.ipNews).toBeDefined();
+    expect(body.pulse.listings).toBeUndefined();
+    expect(body.next_actions.length).toBeGreaterThan(0);
+    const invalid = await client.callTool({ name: "ecosystem_pulse", arguments: { section: "everything" } });
+    expect(invalid.isError).toBe(true);
+  });
+});
+
+describe("per-listing receipts", () => {
+  const WALLET = "G2PhCi6MApcuC6f5o2CDQBWDnJt9hRcozHuuN55PYisU";
+  const IP = "203.0.113.77";
+  const UA = "SecretAgent/9.9 (private build)";
+
+  async function setup(options: { env?: Record<string, string>; throwSink?: boolean } = {}) {
+    const { env } = fullHub();
+    const events: Record<string, unknown>[] = [];
+    const telemetry = createToolTelemetry({
+      env: { MCP_TELEMETRY_ENV: "test", ...(options.env ?? {}) },
+      sink: (event) => {
+        if (options.throwSink) throw new Error(`sink down ${WALLET}`);
+        events.push(event);
+      },
+    });
+    const dao = readers(env);
+    const deps = { ...stubDaoReaders(), ...dao } as unknown as NodeDeps;
+    const handler = createNodeHandler(deps, loadConfig({}), { check: () => ({ allowed: true, limit: 1, remaining: 1, placeholder: true }) });
+    const fetchMcp = createPublicMcpFetch(handler, {
+      telemetry,
+      pulse: { markdown: () => dao.pulseMarkdown(), resolveListing: (key) => dao.resolveListingKey(key) },
+    });
+    const rpc = (name: string, args: Record<string, unknown>, headers: Record<string, string> = {}) =>
+      fetchMcp(
+        new Request("http://127.0.0.1/api/mcp", {
+          method: "POST",
+          headers: { "content-type": "application/json", accept: "application/json, text/event-stream", "user-agent": UA, "x-forwarded-for": IP, ...headers },
+          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }),
+        }),
+      );
+    return { events, telemetry, fetchMcp, rpc, handler };
+  }
+
+  it("writes one lookup receipt per public listing a tool returns, and nothing for a player listing", async () => {
+    const { events, telemetry, rpc, handler } = await setup();
+    const response = await rpc("list_listings", {});
+    expect(response.status).toBe(200);
+    await telemetry.settled();
+    const receipts = events.filter((event) => event.event === "listing_receipt");
+    expect(receipts).toHaveLength(1);
+    expect(receipts[0]).toEqual({
+      event: "listing_receipt",
+      receipt: "lookup",
+      listing_key: "shop-one",
+      surface: "list_listings",
+      called_at: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
+      env: "test",
+      client_family: "unknown",
+      self_traffic: false,
+    });
+    expect(Object.keys(receipts[0] ?? {}).sort()).toEqual([...RECEIPT_FIELDS].sort());
+    // The tool-outcome event is unchanged and has no listing field.
+    const toolEvent = events.find((event) => event.tool === "list_listings");
+    expect(toolEvent).toBeDefined();
+    expect(Object.keys(toolEvent ?? {})).not.toContain("listing_key");
+    await handler.close();
+  });
+
+  it("counts lookups from search_hub and ecosystem_pulse", async () => {
+    const { events, telemetry, rpc, handler } = await setup();
+    await rpc("search_hub", { query: "Title" });
+    await rpc("ecosystem_pulse", {});
+    await telemetry.settled();
+    const surfaces = events.filter((event) => event.event === "listing_receipt").map((event) => `${String(event.surface)}:${String(event.listing_key)}`);
+    expect(surfaces.sort()).toEqual(["ecosystem_pulse:shop-one", "search_hub:shop-one"]);
+    await handler.close();
+  });
+
+  it("records a click receipt when /go redirects, and marks operator traffic", async () => {
+    const { events, telemetry, fetchMcp, handler } = await setup();
+    const go = await fetchMcp(new Request("http://127.0.0.1/go/shop-one", { headers: { "user-agent": "Mozilla/5.0 Firefox", "x-phoenix-agent": "1" } }));
+    expect(go.status).toBe(302);
+    expect(go.headers.get("location")).toBe("https://example.com/shop-one");
+    await telemetry.settled();
+    expect(events.filter((event) => event.event === "listing_receipt")).toEqual([
+      expect.objectContaining({ receipt: "click", surface: "go", listing_key: "shop-one", client_family: "browser", self_traffic: true }),
+    ]);
+    const miss = await fetchMcp(new Request("http://127.0.0.1/go/not-a-listing"));
+    expect(miss.status).toBe(404);
+    await telemetry.settled();
+    expect(events.filter((event) => event.event === "listing_receipt")).toHaveLength(1);
+    await handler.close();
+  });
+
+  it("carries no caller detail in any event", async () => {
+    const { events, telemetry, rpc, fetchMcp, handler } = await setup();
+    await rpc("list_listings", { stream: "hybrid" });
+    await fetchMcp(new Request("http://127.0.0.1/go/shop-one", { headers: { "user-agent": UA, "x-forwarded-for": IP, referer: "https://private.example/inbox?token=abc", cookie: "session=abc", authorization: "Bearer abc" } }));
+    await fetchMcp(new Request("http://127.0.0.1/pulse.md", { headers: { "user-agent": UA, "x-forwarded-for": IP } }));
+    await telemetry.settled();
+    const text = JSON.stringify(events);
+    for (const secret of [UA, "SecretAgent", IP, "private.example", "token=abc", "session=abc", "Bearer", WALLET]) expect(text).not.toContain(secret);
+    expect(events.filter((event) => event.event === "listing_receipt").length).toBeGreaterThanOrEqual(3);
+    await handler.close();
+  });
+
+  it("can be switched off without touching tool events, and a failing sink never changes a response", async () => {
+    const off = await setup({ env: { MCP_TELEMETRY_RECEIPTS: "off" } });
+    await off.rpc("list_listings", {});
+    await off.fetchMcp(new Request("http://127.0.0.1/go/shop-one"));
+    await off.telemetry.settled();
+    expect(off.events.filter((event) => event.event === "listing_receipt")).toEqual([]);
+    expect(off.events.some((event) => event.tool === "list_listings")).toBe(true);
+    await off.handler.close();
+
+    const broken = await setup({ throwSink: true });
+    const response = await broken.rpc("list_listings", {});
+    expect(response.status).toBe(200);
+    const go = await broken.fetchMcp(new Request("http://127.0.0.1/go/shop-one"));
+    expect(go.status).toBe(302);
+    await broken.handler.close();
+  });
+
+  it("posts receipts only to a receipts endpoint, never to the tool-event endpoint", async () => {
+    const sent: { url: string; body: Record<string, unknown>; headers: Record<string, string> }[] = [];
+    const fetchImpl = ((url: string, init: RequestInit) => {
+      sent.push({ url: String(url), body: JSON.parse(String(init.body)) as Record<string, unknown>, headers: init.headers as Record<string, string> });
+      return Promise.resolve(new Response(null, { status: 201 }));
+    }) as unknown as typeof fetch;
+    const toolsOnly = createToolTelemetry({ env: { MCP_TELEMETRY_URL: "https://t.example/rest/v1/mcp_tool_calls", MCP_TELEMETRY_KEY: "k" }, fetch: fetchImpl });
+    toolsOnly.receipt?.({ receipt: "click", listingKey: "shop-one", surface: "go", userAgent: null });
+    await toolsOnly.settled();
+    expect(sent).toEqual([]);
+    const both = createToolTelemetry({
+      env: { MCP_TELEMETRY_URL: "https://t.example/rest/v1/mcp_tool_calls", MCP_TELEMETRY_RECEIPTS_URL: "https://t.example/rest/v1/listing_receipts", MCP_TELEMETRY_KEY: "k" },
+      fetch: fetchImpl,
+    });
+    both.receipt?.({ receipt: "click", listingKey: "shop-one", surface: "go", userAgent: null });
+    await both.settled();
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.url).toBe("https://t.example/rest/v1/listing_receipts");
+    expect(sent[0]?.body).toMatchObject({ event: "listing_receipt", receipt: "click", listing_key: "shop-one" });
+    expect(sent[0]?.headers).toMatchObject({ authorization: "Bearer k", apikey: "k" });
+    const bad = createToolTelemetry({ env: { MCP_TELEMETRY_URL: "https://t.example/a", MCP_TELEMETRY_RECEIPTS_URL: "http://t.example/b" }, fetch: fetchImpl });
+    bad.receipt?.({ receipt: "click", listingKey: "shop-one", surface: "go", userAgent: null });
+    await bad.settled();
+    expect(sent).toHaveLength(1);
+  });
+
+  it("seals only a valid key, kind, and surface, and caps one call", async () => {
+    const events: Record<string, unknown>[] = [];
+    const telemetry = createToolTelemetry({ env: { MCP_TELEMETRY_ENV: "test" }, sink: (event) => void events.push(event) });
+    for (const key of ["", "has space", "a/b", "x".repeat(81), "https://evil.example", "\n"]) {
+      telemetry.receipt?.({ receipt: "click", listingKey: key, surface: "go", userAgent: null });
+    }
+    telemetry.receipt?.({ receipt: "view" as never, listingKey: "ok-key", surface: "go", userAgent: null });
+    telemetry.receipt?.({ receipt: "click", listingKey: "ok-key", surface: "elsewhere" as never, userAgent: null });
+    expect(events).toEqual([]);
+    expect(RECEIPT_MAX_PER_CALL).toBe(50);
+  });
+});

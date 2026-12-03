@@ -1,4 +1,4 @@
-import { publicPages } from "./install.js";
+import { PUBLIC_SITE, publicPages } from "./install.js";
 
 export type NextAction = {
   verb: "call_tool" | "read_resource" | "get_prompt" | "open_url";
@@ -36,6 +36,13 @@ export function nextActionsFor(toolName: string): NextAction[] {
         resource("sa-node://trust-levels", "What signed, claimed, and verified labels mean."),
         prompt("claim-a-listing", "Steps for a player or a business to claim a listing."),
         url(pages.directory, "Human directory page."),
+      ];
+    case "ecosystem_pulse":
+      return [
+        tool("list_listings", "Open the current listing rows a pulse points at."),
+        tool("directory_summary", "Counts of listings, guild markers, and claims."),
+        tool("claim_status", "See which listings have an active claim."),
+        url(`${PUBLIC_SITE}/pulse.md`, "The same pulse as a markdown page."),
       ];
     case "list_c4_markers":
       return [

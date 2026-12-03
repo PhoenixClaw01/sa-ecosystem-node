@@ -1,6 +1,7 @@
 import { publicErrorMessage } from "./errors.js";
 import type { NodeHandler } from "./handler.js";
 import { h2hFeedResponse, type H2hFeeds } from "./h2h/routes.js";
+import { pulseRouteResponse, type PulseRoutes } from "./pulse-routes.js";
 import { createToolTelemetry, type ToolTelemetry, type WaitUntil } from "./telemetry.js";
 
 /** Public ecosystem node. The dashboard project serves this path. */
@@ -51,6 +52,8 @@ export function createPublicMcpFetch(
     maxBytes?: number;
     maxRequestBytes?: number;
     feeds?: H2hFeeds;
+    /** GET /pulse.md and GET /go/<listing key>. Omit it and those paths are not served. */
+    pulse?: PulseRoutes;
     /** Pass null to force telemetry off. Omit it to read operator env (stdout by default, off in tests). */
     telemetry?: ToolTelemetry | null;
     /** Read during a sink send. The public entry supplies the Vercel request context. */
@@ -72,6 +75,10 @@ export function createPublicMcpFetch(
       if (options?.feeds) {
         const feed = await h2hFeedResponse(request, options.feeds);
         if (feed) return feed;
+      }
+      if (options?.pulse) {
+        const routed = await pulseRouteResponse(request, options.pulse, telemetry);
+        if (routed) return routed;
       }
       const prepared = await limitedRequest(request, maxRequestBytes);
       if (prepared instanceof Response) return prepared;

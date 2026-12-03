@@ -1,5 +1,9 @@
 {
-  "rewrites": [{ "source": "/mcp", "destination": "/api/mcp" }],
+  "rewrites": [
+    { "source": "/pulse.md", "destination": "/api/mcp?pulse=md" },
+    { "source": "/go/:key", "destination": "/api/mcp?go=:key" },
+    { "source": "/mcp", "destination": "/api/mcp" }
+  ],
   "functions": {
     "api/mcp.ts": {
       "includeFiles": "{hub/signers.json,hub/signers/agents.json,hub/signers/player-tools.json}"

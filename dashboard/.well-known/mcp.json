@@ -3,6 +3,6 @@
   "transport": "streamable-http",
   "url": "https://sa-ecosystem-node-dashboard.vercel.app/api/mcp",
   "readOnly": true,
-  "toolCount": 26,
-  "note": "Public read-only MCP. 26 tools. No sign-in and no API key. Tool inputs are validated."
+  "toolCount": 27,
+  "note": "Public read-only MCP. 27 tools. No sign-in and no API key. Tool inputs are validated."
 }
