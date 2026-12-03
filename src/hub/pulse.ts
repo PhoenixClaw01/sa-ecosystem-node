@@ -14,8 +14,8 @@ import { isPublicHttpsUrl } from "./https-url.js";
  *   A row sourced from X (`source: "x_signal"`) is a derived signal plus a link to
  *   the post. The link must be an x.com post on port 443. The title is the fixed
  *   label `X signal`. The note is the only free text, and it is capped shorter.
- *   The one-line summary must not repeat that X text. The comparison folds case,
- *   compatibility characters, and format characters before it looks for a host.
+ *   The one-line summary must not repeat that X text. The fold percent-decodes,
+ *   normalizes, and drops ignorable characters before a hostname is read.
  *
  * Unknown fields are rejected at every level. A wallet-shaped token is rejected
  * in every text field. Dates are real UTC calendar dates.
@@ -252,45 +252,74 @@ export function parsePulse(value: unknown): PulseRecord | null {
   return { weekOf: record.weekOf as string, listings, happenings, ipNews };
 }
 
+const PERCENT_SEQUENCE = /(?:%[0-9A-Fa-f]{2})+/g;
 /**
- * One comparison form for the summary, an X note, and an X URL.
- * NFKC folds fullwidth letters and fullwidth dots. Format characters (including
- * U+2060) and the soft hyphen U+00AD are removed. An ideographic full stop is a dot.
- * Whitespace, including NBSP, collapses, then the text is case-folded.
+ * Single-dot characters that NFKC leaves in place.
+ * U+2025 TWO DOT LEADER is not here: it becomes ".." and `x‥com` is not an X host.
+ */
+const DOT_LOOKALIKE = /[\u00B7\u0387\u16EB\u2027\u2219\u22C5\u2E31\u2E33\u3002\u30FB]/g;
+
+/** One UTF-8 percent-decode. A broken sequence is decoded `%HH` by `%HH`, and a bad pair is left as written. */
+function decodePercentSequence(value: string): string {
+  return value.replace(PERCENT_SEQUENCE, (sequence) => {
+    try {
+      return decodeURIComponent(sequence);
+    } catch {
+      let out = "";
+      for (const part of sequence.match(/%[0-9A-Fa-f]{2}/g) ?? []) {
+        try {
+          out += decodeURIComponent(part);
+        } catch {
+          out += part;
+        }
+      }
+      return out;
+    }
+  });
+}
+
+/**
+ * Comparison form for a summary and for an X note.
+ * Up to three UTF-8 percent-decodes, then NFKC, then every Default_Ignorable_Code_Point
+ * is removed (format characters, variation selectors, U+034F, Mongolian free variation selectors).
+ * Dot lookalikes become ".", then the text is case-folded.
  */
 function foldPulseText(value: string): string {
-  return value
-    .normalize("NFKC")
-    .replace(/\p{Cf}|\u00AD/gu, "")
-    .replace(/\u3002/g, ".")
-    .replace(/\s+/gu, " ")
-    .trim()
-    .toLowerCase();
+  let decoded = value;
+  for (let pass = 0; pass < 3; pass += 1) {
+    const next = decodePercentSequence(decoded);
+    if (next === decoded) break;
+    decoded = next;
+  }
+  return decoded.normalize("NFKC").replace(/\p{Default_Ignorable_Code_Point}/gu, "").replace(DOT_LOOKALIKE, ".").toLowerCase();
 }
 
-/** One pass. `%252e` stays `%2e`. Replacements are not decoded again. */
-function decodePercentOnce(value: string): string {
-  return value.replace(/%([0-9a-f]{2})/g, (_match, hex: string) => String.fromCharCode(Number.parseInt(hex, 16)));
-}
-
-const URL_LIKE = /(?:[a-z][a-z0-9+.-]*:\/\/)?[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:(?:\.|%2e)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+/g;
-
+/** Hostname with every trailing dot removed. `x.com.` and `x.com..` are `x.com`. */
 function hostIsX(host: string): boolean {
-  const name = host.endsWith(".") ? host.slice(0, -1) : host;
+  const name = host.toLowerCase().replace(/\.+$/u, "");
   return name === "x.com" || name === "twitter.com" || name.endsWith(".x.com") || name.endsWith(".twitter.com");
 }
 
-/** True when a URL-like token's host is x.com, twitter.com, or a subdomain of either. */
-function textHasXHost(folded: string): boolean {
-  URL_LIKE.lastIndex = 0;
-  for (const match of folded.matchAll(URL_LIKE)) {
-    const decoded = decodePercentOnce(match[0]);
-    const absolute = /^[a-z][a-z0-9+.-]*:\/\//.test(decoded) ? decoded : `http://${decoded}`;
+function tokenHostIsX(token: string): boolean {
+  const attempts = token.includes("://") ? [token] : [`https://${token}`];
+  for (const attempt of attempts) {
     try {
-      if (hostIsX(new URL(absolute).hostname)) return true;
+      if (hostIsX(new URL(attempt).hostname)) return true;
     } catch {
-      // A token that is not a URL has no host to reject.
+      // Not a URL. The other form may still parse.
     }
+  }
+  return false;
+}
+
+/** True when any whitespace-separated token's hostname is x.com, twitter.com, or a subdomain. */
+function summaryHasXHost(body: string): boolean {
+  for (const raw of body.split(/\s+/u)) {
+    if (raw.length === 0) continue;
+    const folded = foldPulseText(raw);
+    const interesting = raw.includes(".") || raw.includes("://") || folded.includes(".") || folded.includes("://");
+    if (!interesting) continue;
+    if (tokenHostIsX(raw) || tokenHostIsX(folded)) return true;
   }
   return false;
 }
@@ -302,12 +331,11 @@ function textHasXHost(folded: string): boolean {
 function summaryCarriesXText(body: string, pulse: PulseRecord): boolean {
   const rows = [...pulse.happenings, ...pulse.ipNews].filter((row) => row.source === "x_signal");
   if (rows.length === 0) return false;
+  if (summaryHasXHost(body)) return true;
   const folded = foldPulseText(body);
-  if (textHasXHost(folded)) return true;
   return rows.some((row) => {
     const note = row.note === undefined ? "" : foldPulseText(row.note);
-    const url = foldPulseText(row.url);
-    return (note.length > 0 && folded.includes(note)) || (url.length > 0 && folded.includes(url));
+    return note.length > 0 && folded.includes(note);
   });
 }
 

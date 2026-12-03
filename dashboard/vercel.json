@@ -38,8 +38,24 @@
       ],
       "destination": "/api/mcp?h2h=card"
     },
-    { "source": "/pulse.md", "destination": "/api/mcp?pulse=md" },
-    { "source": "/go/:key", "destination": "/api/mcp?go=:key" },
+    {
+      "source": "/pulse.md",
+      "missing": [
+        { "type": "query", "key": "h2h" },
+        { "type": "query", "key": "pulse" },
+        { "type": "query", "key": "go" }
+      ],
+      "destination": "/api/mcp?pulse=md"
+    },
+    {
+      "source": "/go/:key",
+      "missing": [
+        { "type": "query", "key": "h2h" },
+        { "type": "query", "key": "pulse" },
+        { "type": "query", "key": "go" }
+      ],
+      "destination": "/api/mcp?go/:key"
+    },
     { "source": "/mcp", "destination": "/api/mcp" }
   ],
   "redirects": [

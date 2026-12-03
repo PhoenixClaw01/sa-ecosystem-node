@@ -72,6 +72,7 @@ export function createPublicMcpFetch(
     let observed: Awaited<ReturnType<ToolTelemetry["observe"]>> = null;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const pending = (async () => {
+      if (routingQueryConflict(request)) return routingConflict();
       // Path forms /pulse.md and /go/ are chosen before a feed. Query forms are not.
       if (options?.pulse && prefersPulseRoute(request)) {
         const routed = await pulseRouteResponse(request, options.pulse, telemetry);
@@ -119,6 +120,37 @@ export function createPublicMcpFetch(
       if (timer) clearTimeout(timer);
     }
   };
+}
+
+const ROUTING_QUERY_KEYS = ["h2h", "pulse", "go"] as const;
+
+/**
+ * True when `/api/mcp` carries more than one of `h2h`, `pulse`, and `go`,
+ * or one of those keys is repeated with two different values. Neither route is served.
+ */
+function routingQueryConflict(request: Request): boolean {
+  let url: URL;
+  try {
+    url = new URL(request.url);
+  } catch {
+    return false;
+  }
+  if (url.pathname !== "/api/mcp") return false;
+  let names = 0;
+  for (const key of ROUTING_QUERY_KEYS) {
+    const values = url.searchParams.getAll(key);
+    if (values.length === 0) continue;
+    if (new Set(values).size > 1) return true;
+    names += 1;
+  }
+  return names > 1;
+}
+
+function routingConflict(): Response {
+  return new Response("Bad request.\n", {
+    status: 400,
+    headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
+  });
 }
 
 /** Path forms win over a feed. `?pulse=` and `?go=` are handled later, and only on `/api/mcp`. */

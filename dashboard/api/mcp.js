@@ -1926,6 +1926,7 @@ function createPublicMcpFetch(handler, options) {
     let observed = null;
     let timer;
     const pending = (async () => {
+      if (routingQueryConflict(request)) return routingConflict();
       if (options?.pulse && prefersPulseRoute(request)) {
         const routed = await pulseRouteResponse(request, options.pulse, telemetry);
         if (routed) return routed;
@@ -1972,6 +1973,30 @@ function createPublicMcpFetch(handler, options) {
       if (timer) clearTimeout(timer);
     }
   };
+}
+var ROUTING_QUERY_KEYS = ["h2h", "pulse", "go"];
+function routingQueryConflict(request) {
+  let url3;
+  try {
+    url3 = new URL(request.url);
+  } catch {
+    return false;
+  }
+  if (url3.pathname !== "/api/mcp") return false;
+  let names = 0;
+  for (const key of ROUTING_QUERY_KEYS) {
+    const values = url3.searchParams.getAll(key);
+    if (values.length === 0) continue;
+    if (new Set(values).size > 1) return true;
+    names += 1;
+  }
+  return names > 1;
+}
+function routingConflict() {
+  return new Response("Bad request.\n", {
+    status: 400,
+    headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" }
+  });
 }
 function prefersPulseRoute(request) {
   let url3;
@@ -25934,38 +25959,66 @@ function parsePulse(value) {
   if (new Set(listings.map((row) => row.ref)).size !== listings.length) return null;
   return { weekOf: record4.weekOf, listings, happenings, ipNews };
 }
+var PERCENT_SEQUENCE = /(?:%[0-9A-Fa-f]{2})+/g;
+var DOT_LOOKALIKE = /[\u00B7\u0387\u16EB\u2027\u2219\u22C5\u2E31\u2E33\u3002\u30FB]/g;
+function decodePercentSequence(value) {
+  return value.replace(PERCENT_SEQUENCE, (sequence) => {
+    try {
+      return decodeURIComponent(sequence);
+    } catch {
+      let out = "";
+      for (const part of sequence.match(/%[0-9A-Fa-f]{2}/g) ?? []) {
+        try {
+          out += decodeURIComponent(part);
+        } catch {
+          out += part;
+        }
+      }
+      return out;
+    }
+  });
+}
 function foldPulseText(value) {
-  return value.normalize("NFKC").replace(new RegExp("\\p{Cf}|\\u00AD", "gu"), "").replace(/\u3002/g, ".").replace(/\s+/gu, " ").trim().toLowerCase();
+  let decoded = value;
+  for (let pass = 0; pass < 3; pass += 1) {
+    const next = decodePercentSequence(decoded);
+    if (next === decoded) break;
+    decoded = next;
+  }
+  return decoded.normalize("NFKC").replace(new RegExp("\\p{Default_Ignorable_Code_Point}", "gu"), "").replace(DOT_LOOKALIKE, ".").toLowerCase();
 }
-function decodePercentOnce(value) {
-  return value.replace(/%([0-9a-f]{2})/g, (_match, hex) => String.fromCharCode(Number.parseInt(hex, 16)));
-}
-var URL_LIKE = /(?:[a-z][a-z0-9+.-]*:\/\/)?[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:(?:\.|%2e)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+/g;
 function hostIsX(host) {
-  const name = host.endsWith(".") ? host.slice(0, -1) : host;
+  const name = host.toLowerCase().replace(/\.+$/u, "");
   return name === "x.com" || name === "twitter.com" || name.endsWith(".x.com") || name.endsWith(".twitter.com");
 }
-function textHasXHost(folded) {
-  URL_LIKE.lastIndex = 0;
-  for (const match of folded.matchAll(URL_LIKE)) {
-    const decoded = decodePercentOnce(match[0]);
-    const absolute = /^[a-z][a-z0-9+.-]*:\/\//.test(decoded) ? decoded : `http://${decoded}`;
+function tokenHostIsX(token) {
+  const attempts = token.includes("://") ? [token] : [`https://${token}`];
+  for (const attempt of attempts) {
     try {
-      if (hostIsX(new URL(absolute).hostname)) return true;
+      if (hostIsX(new URL(attempt).hostname)) return true;
     } catch {
     }
+  }
+  return false;
+}
+function summaryHasXHost(body) {
+  for (const raw of body.split(/\s+/u)) {
+    if (raw.length === 0) continue;
+    const folded = foldPulseText(raw);
+    const interesting = raw.includes(".") || raw.includes("://") || folded.includes(".") || folded.includes("://");
+    if (!interesting) continue;
+    if (tokenHostIsX(raw) || tokenHostIsX(folded)) return true;
   }
   return false;
 }
 function summaryCarriesXText(body, pulse) {
   const rows2 = [...pulse.happenings, ...pulse.ipNews].filter((row) => row.source === "x_signal");
   if (rows2.length === 0) return false;
+  if (summaryHasXHost(body)) return true;
   const folded = foldPulseText(body);
-  if (textHasXHost(folded)) return true;
   return rows2.some((row) => {
     const note2 = row.note === void 0 ? "" : foldPulseText(row.note);
-    const url3 = foldPulseText(row.url);
-    return note2.length > 0 && folded.includes(note2) || url3.length > 0 && folded.includes(url3);
+    return note2.length > 0 && folded.includes(note2);
   });
 }
 function pulseBodyProblem(body, pulse) {

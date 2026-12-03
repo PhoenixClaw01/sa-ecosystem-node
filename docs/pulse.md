@@ -51,7 +51,7 @@ npm run hub-add-update -- --store ../sa-ecosystem-hub --id pulse-2026-12-08 --ki
 | `happenings` | Up to 10 rows of `title` (120), `date`, optional `endDate` (on or after `date`, at most 90 days), `category` (`tournament`, `community_event`, `guild_dac`, `creator_series`, `bounty`, `game_economy`), `url`, `source`, optional `note` |
 | `ipNews` | Up to 10 rows of `title`, `date`, `kind` (`product`, `launch`, `shop`, `announcement`), `url`, `source`, optional `note` |
 
-`body` on the update is a one-line summary of at most 600 characters. When the pulse has an `x_signal` row, that summary must not carry X text. The summary, the note, and the row URL are compared after NFKC normalization, removal of format characters and U+00AD, whitespace collapsing, and case-folding. An ideographic full stop counts as a dot. Each URL-like token is percent-decoded once, and a host of `x.com`, `twitter.com`, or a subdomain of either is rejected.
+`body` on the update is a one-line summary of at most 600 characters. When the pulse has an `x_signal` row, that summary must not carry X text. The fold percent-decodes UTF-8 up to three times, applies NFKC, strips every Default_Ignorable_Code_Point, maps single-dot lookalikes to `.`, and case-folds. Each whitespace-separated token that contains a dot or `://` is parsed with `new URL`, on the raw token and on the folded token. A hostname, with trailing dots removed, of `x.com`, `twitter.com`, or a subdomain of either is rejected. The note is compared with that same fold.
 
 Every text field is plain text with no control, bidi, or zero-width characters, no leading or trailing space, and no wallet-shaped token. Every `url` is a canonical public `https` URL: no userinfo, no `localhost`, no IP address.
 
@@ -69,7 +69,7 @@ X is a signal layer, not a mirror. A row with `source: "x_signal"` is a derived 
 - `url` must be an `https://x.com/<handle>/status/<id>` link with no query or fragment. The port is 443: omitted, or written as `:443`. Any other port is refused. Profile pages, search pages, and other hosts are refused.
 - `note` is the only free text on the row. It is at most 120 characters, shorter than the 200 for other sources.
 - There is no field for a post's text, a quote, an image, or a thread. A row that carries one is rejected as an unknown field.
-- The 600-character summary must not carry that X text. Comparison folds NFKC, strips format characters and the soft hyphen, collapses whitespace (including NBSP), and case-folds. Percent-encoding is decoded once inside each URL-like token. `x%2Ecom`, an ideographic or fullwidth dot, fullwidth letters, and a subdomain of `x.com` or `twitter.com` are the same host. The note and the row URL use that same folding, so a case change, NBSP, soft hyphen, or U+2060 does not hide them.
+- The 600-character summary must not carry that X text. The fold is three UTF-8 percent-decodes or until the text stops changing, then NFKC, then removal of every Default_Ignorable_Code_Point, then single-dot lookalikes become `.`, then case-folding. That covers percent-encoded letters and dots, UTF-8 dots, fullwidth letters, userinfo (the hostname is what counts), and variation selectors. The note uses the same fold. `x‥com` is two dots, not an X host.
 
 The page labels these rows "signal from X, link only".
 
@@ -83,6 +83,7 @@ The page labels these rows "signal from X, link only".
 - No open redirect: `/go` takes a key, never a URL. The key must match `^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$` and name exactly one current listing. The `Location` is that row's signed `url`. `/go` follows that signed URL. The node checks the name when the listing is verified and does not resolve DNS, so the name may resolve to a loopback address. A client that follows the redirect connects there.
 - Markdown is escaped on output. Controls are refused at parse time. Backslash escapes cover `\ ` * _ { } [ ] ( ) < > # + ! | ~ &. `<`, `>`, and `&` are also HTML-entity-escaped (`&lt;`, `&gt;`, `&amp;`) before those backslashes, and link targets are written in angle brackets, so signed text cannot become markup, an image, or a script link.
 - `/pulse.md`, `/go`, and `/api/mcp` share one per-client rate limiter on the public entry. A limited request is HTTP 429, and `Retry-After` is `RATE_LIMIT_WINDOW_MS` rounded up to seconds. The default window is 60 seconds.
+- On `/api/mcp`, more than one of `h2h`, `pulse`, and `go`, or one of those keys repeated with different values, is HTTP 400. Neither the feed nor the pulse is served. The `/pulse.md` and `/go/:key` rewrites require those query keys to be missing, so a conflicting query is not merged in.
 - Receipts never block or change a response. A sink error, a bad key, or a thrown error is swallowed.
 - No payment, no signing, no write. The server holds no key.
 

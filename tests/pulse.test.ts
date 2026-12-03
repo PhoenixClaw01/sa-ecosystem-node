@@ -283,6 +283,23 @@ describe("pulse schema", () => {
     ["a word joiner in the note", "Signal: economy tun\u2060ing notes posted."],
     ["a word joiner in the host", "See x\u2060.com/someone/status/1 today."],
     ["a case change in the row url", "HTTPS://X.COM/someone/status/1234567890"],
+    ["%78.com", "See %78.com today."],
+    ["x.%63om", "See x.%63om today."],
+    ["%2e%63om", "See x%2e%63om today."],
+    ["a utf-8 ideographic dot", "See x%e3%80%82com today."],
+    ["a utf-8 fullwidth dot", "See x%ef%bc%8ecom today."],
+    ["a utf-8 halfwidth ideographic dot", "See x%ef%bd%a1com today."],
+    ["%74witter.com", "See %74witter.com today."],
+    ["userinfo before an X host", "See https://user:pass@x.com/someone/status/1 today."],
+    ["variation selector U+FE00", "See x\uFE00.com today."],
+    ["variation selector U+FE0F", "See x\uFE0F.com today."],
+    ["combining grapheme joiner U+034F", "See x\u034F.com today."],
+    ["mongolian variation selector U+180B", "See x\u180B.com today."],
+    ["mongolian variation selector U+180C", "See x\u180C.com today."],
+    ["mongolian variation selector U+180D", "See x\u180D.com today."],
+    ["a trailing dot on the host", "See https://x.com./someone/status/1 today."],
+    ["two trailing dots on the host", "See https://mobile.x.com../a today."],
+    ["a variation selector U+FE0E inside the note", "Signal: economy tun\uFE0Eing notes posted."],
   ])("rejects a summary that hides X text with %s", (_label, body) => {
     expect(pulseBodyProblem(body, GOOD_PULSE)).toBe(true);
   });
@@ -290,6 +307,8 @@ describe("pulse schema", () => {
   it("allows a host that only ends in the letters of x.com", () => {
     expect(pulseBodyProblem("See notx.com and box.com today.", GOOD_PULSE)).toBe(false);
     expect(pulseBodyProblem("See https://x.com.evil.example/a today.", GOOD_PULSE)).toBe(false);
+    expect(pulseBodyProblem("See x\u2025com today.", GOOD_PULSE)).toBe(false);
+    expect(pulseBodyProblem("See %2e%63om today.", GOOD_PULSE)).toBe(false);
   });
 
   it("is a hub update kind only with a pulse object and a one-line body", () => {
@@ -637,7 +656,8 @@ describe("public pulse and h2h routing", () => {
     expect(await card.json()).toMatchObject({ schema: "h2h.card.v0" });
     expect(card.headers.get("location")).toBeNull();
     const rewritten = await fetchMcp(new Request("http://127.0.0.1/api/mcp?h2h=c4-markers&pulse=md"));
-    expect(await rewritten.json()).toMatchObject({ schema: "h2h.c4-markers.v1" });
+    expect(rewritten.status).toBe(400);
+    expect(await rewritten.text()).toBe("Bad request.\n");
     const pulseOnly = await fetchMcp(new Request("http://127.0.0.1/api/mcp?pulse=md"));
     expect(pulseOnly.headers.get("content-type")).toContain("text/markdown");
     expect(await pulseOnly.text()).toBe("# Pulse\n");
@@ -656,6 +676,44 @@ describe("public pulse and h2h routing", () => {
         { type: "query", key: "go" },
       ]);
     }
+    const routeKeys = [
+      { type: "query", key: "h2h" },
+      { type: "query", key: "pulse" },
+      { type: "query", key: "go" },
+    ];
+    for (const source of ["/pulse.md", "/go/:key"]) {
+      const rule = vercel.rewrites.find((entry) => entry.source === source);
+      expect(rule?.missing).toEqual(routeKeys);
+    }
+  });
+
+  it("answers 400 for a merged rewrite query and serves neither route", async () => {
+    const { fetchMcp, handler } = entry();
+    const cases = [
+      ["https://n.example/api/mcp?pulse=md", "https://n.example/pulse.md?h2h=card"],
+      ["https://n.example/api/mcp?go=shop-one", "https://n.example/go/shop-one?h2h=card"],
+      ["https://n.example/api/mcp?go=shop-one", "https://n.example/go/shop-one?pulse=md"],
+    ];
+    for (const [destination, incoming] of cases) {
+      const dest = Object.fromEntries(new URL(destination).searchParams);
+      const req = Object.fromEntries(new URL(incoming).searchParams);
+      const query = Object.assign(dest, req);
+      const url = new URL("http://127.0.0.1/api/mcp");
+      for (const [key, value] of Object.entries(query)) url.searchParams.set(key, value);
+      const response = await fetchMcp(new Request(url));
+      expect(response.status, url.toString()).toBe(400);
+      expect(response.headers.get("location")).toBeNull();
+      const text = await response.text();
+      expect(text).toBe("Bad request.\n");
+      expect(text).not.toContain("# Pulse");
+      expect(text).not.toContain("h2h.card");
+    }
+    const repeated = await fetchMcp(new Request("http://127.0.0.1/api/mcp?h2h=card&h2h=c4-markers"));
+    expect(repeated.status).toBe(400);
+    const sameTwice = await fetchMcp(new Request("http://127.0.0.1/api/mcp?h2h=card&h2h=card"));
+    expect(sameTwice.status).toBe(200);
+    expect(await sameTwice.json()).toMatchObject({ schema: "h2h.card.v0" });
+    await handler.close();
   });
 
   it("counts /pulse.md, /go, and /api/mcp on one limiter and sets Retry-After from the window", async () => {
