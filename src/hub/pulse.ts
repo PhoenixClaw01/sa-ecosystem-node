@@ -14,7 +14,8 @@ import { isPublicHttpsUrl } from "./https-url.js";
  *   A row sourced from X (`source: "x_signal"`) is a derived signal plus a link to
  *   the post. The link must be an x.com post on port 443. The title is the fixed
  *   label `X signal`. The note is the only free text, and it is capped shorter.
- *   The one-line summary must not repeat that X text.
+ *   The one-line summary must not repeat that X text. The comparison folds case,
+ *   compatibility characters, and format characters before it looks for a host.
  *
  * Unknown fields are rejected at every level. A wallet-shaped token is rejected
  * in every text field. Dates are real UTC calendar dates.
@@ -46,7 +47,6 @@ export const X_SIGNAL_TITLE = "X signal";
 const TITLE_MAX = 120;
 const NOTE_MAX = 200;
 const X_NOTE_MAX = 120;
-const X_HOST = /(?:^|[^a-z0-9])(?:x\.com|twitter\.com)(?=$|[^a-z0-9])/i;
 const MAX_EVENT_DAYS = 90;
 const DAY_MS = 86_400_000;
 
@@ -253,14 +253,62 @@ export function parsePulse(value: unknown): PulseRecord | null {
 }
 
 /**
+ * One comparison form for the summary, an X note, and an X URL.
+ * NFKC folds fullwidth letters and fullwidth dots. Format characters (including
+ * U+2060) and the soft hyphen U+00AD are removed. An ideographic full stop is a dot.
+ * Whitespace, including NBSP, collapses, then the text is case-folded.
+ */
+function foldPulseText(value: string): string {
+  return value
+    .normalize("NFKC")
+    .replace(/\p{Cf}|\u00AD/gu, "")
+    .replace(/\u3002/g, ".")
+    .replace(/\s+/gu, " ")
+    .trim()
+    .toLowerCase();
+}
+
+/** One pass. `%252e` stays `%2e`. Replacements are not decoded again. */
+function decodePercentOnce(value: string): string {
+  return value.replace(/%([0-9a-f]{2})/g, (_match, hex: string) => String.fromCharCode(Number.parseInt(hex, 16)));
+}
+
+const URL_LIKE = /(?:[a-z][a-z0-9+.-]*:\/\/)?[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:(?:\.|%2e)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+/g;
+
+function hostIsX(host: string): boolean {
+  const name = host.endsWith(".") ? host.slice(0, -1) : host;
+  return name === "x.com" || name === "twitter.com" || name.endsWith(".x.com") || name.endsWith(".twitter.com");
+}
+
+/** True when a URL-like token's host is x.com, twitter.com, or a subdomain of either. */
+function textHasXHost(folded: string): boolean {
+  URL_LIKE.lastIndex = 0;
+  for (const match of folded.matchAll(URL_LIKE)) {
+    const decoded = decodePercentOnce(match[0]);
+    const absolute = /^[a-z][a-z0-9+.-]*:\/\//.test(decoded) ? decoded : `http://${decoded}`;
+    try {
+      if (hostIsX(new URL(absolute).hostname)) return true;
+    } catch {
+      // A token that is not a URL has no host to reject.
+    }
+  }
+  return false;
+}
+
+/**
  * True when the summary repeats text from an `x_signal` row.
  * The note on that row is the only free text. The summary is week prose and does not carry the post.
  */
 function summaryCarriesXText(body: string, pulse: PulseRecord): boolean {
   const rows = [...pulse.happenings, ...pulse.ipNews].filter((row) => row.source === "x_signal");
   if (rows.length === 0) return false;
-  if (X_HOST.test(body)) return true;
-  return rows.some((row) => body.includes(row.url) || (row.note !== undefined && body.includes(row.note)));
+  const folded = foldPulseText(body);
+  if (textHasXHost(folded)) return true;
+  return rows.some((row) => {
+    const note = row.note === undefined ? "" : foldPulseText(row.note);
+    const url = foldPulseText(row.url);
+    return (note.length > 0 && folded.includes(note)) || (url.length > 0 && folded.includes(url));
+  });
 }
 
 /** The update body is the pulse's short summary. It is plain prose on one line, and it does not carry X text. */

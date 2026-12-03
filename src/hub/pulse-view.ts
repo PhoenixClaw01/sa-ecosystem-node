@@ -225,6 +225,8 @@ const HTML_TEXT: Readonly<Record<string, string>> = { "&": "&amp;", "<": "&lt;",
  * Controls are refused at parse time. Backslash escapes are the second layer.
  * `<`, `>`, and `&` are HTML-escaped first, so a client that ignores the backslashes
  * still does not see a raw tag.
+ * `%` stays as written. It does not start markdown markup, and a percent-encoded
+ * X host is rejected when the summary is checked, after one decode.
  */
 export function markdownText(value: string): string {
   const encoded = value.replace(/[&<>]/g, (character) => HTML_TEXT[character] ?? character);

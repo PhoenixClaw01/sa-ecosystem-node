@@ -72,7 +72,7 @@ export function createPublicMcpFetch(
     let observed: Awaited<ReturnType<ToolTelemetry["observe"]>> = null;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const pending = (async () => {
-      // /pulse.md and /go/ are chosen before a feed, including when the request also asks for ?h2h=.
+      // Path forms /pulse.md and /go/ are chosen before a feed. Query forms are not.
       if (options?.pulse && prefersPulseRoute(request)) {
         const routed = await pulseRouteResponse(request, options.pulse, telemetry);
         if (routed) return routed;
@@ -121,7 +121,7 @@ export function createPublicMcpFetch(
   };
 }
 
-/** `/pulse.md` and `/go/` win over an `h2h` query, including the Vercel rewrite onto `/api/mcp`. */
+/** Path forms win over a feed. `?pulse=` and `?go=` are handled later, and only on `/api/mcp`. */
 function prefersPulseRoute(request: Request): boolean {
   let url: URL;
   try {
@@ -129,9 +129,7 @@ function prefersPulseRoute(request: Request): boolean {
   } catch {
     return false;
   }
-  if (url.pathname === "/pulse.md" || url.pathname.startsWith("/go/")) return true;
-  if (url.searchParams.get("pulse") === "md" || url.searchParams.has("go")) return true;
-  return false;
+  return url.pathname === "/pulse.md" || url.pathname.startsWith("/go/");
 }
 
 function resolveTelemetry(options?: {

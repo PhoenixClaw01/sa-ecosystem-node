@@ -13,7 +13,7 @@ import type { ToolTelemetry } from "./telemetry.js";
  *   name exactly one current listing answers 404 and redirects nowhere.
  *
  * On Vercel, dashboard/vercel.json rewrites each path to /api/mcp?pulse=md or /api/mcp?go=<key>.
- * Both forms are accepted.
+ * Those query forms are accepted only on /api/mcp. The path forms are /pulse.md and /go/<key>.
  */
 export interface PulseRoutes {
   markdown(): Promise<{ markdown: string; listingKeys: string[] }>;
@@ -52,8 +52,9 @@ export function pulseRouteFor(request: Request): PulseRoute | null {
     return null;
   }
   if (url.pathname === "/pulse.md") return { kind: "markdown" };
-  if (url.searchParams.get("pulse") === "md") return { kind: "markdown" };
   if (url.pathname.startsWith("/go/")) return { kind: "go", key: decodeKey(url.pathname.slice("/go/".length)) };
+  if (url.pathname !== "/api/mcp") return null;
+  if (url.searchParams.get("pulse") === "md") return { kind: "markdown" };
   const query = url.searchParams.get("go");
   if (query !== null) return { kind: "go", key: decodeKey(query) };
   return null;

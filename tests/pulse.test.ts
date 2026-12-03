@@ -269,6 +269,29 @@ describe("pulse schema", () => {
     expect(parseHubPayload({ ...base, body: GOOD_PULSE.happenings[1]?.note })).toBeNull();
   });
 
+  it.each([
+    ["a percent-encoded dot", "See x%2Ecom today."],
+    ["a percent-encoded host", "See https://x%2Ecom/someone/status/1 today."],
+    ["an ideographic dot", "See x\u3002com today."],
+    ["a halfwidth ideographic dot", "See x\uFF61com today."],
+    ["fullwidth letters and a fullwidth dot", "See \uFF58\uFF0E\uFF43\uFF4F\uFF4D today."],
+    ["a subdomain of x.com", "See https://mobile.x.com/someone today."],
+    ["a subdomain of twitter.com", "See video.twitter.com/today."],
+    ["a case change in the note", "SIGNAL: ECONOMY TUNING NOTES POSTED."],
+    ["an nbsp in the note", "Signal:\u00A0economy tuning notes posted."],
+    ["a soft hyphen in the note", "Signal: economy tun\u00ADing notes posted."],
+    ["a word joiner in the note", "Signal: economy tun\u2060ing notes posted."],
+    ["a word joiner in the host", "See x\u2060.com/someone/status/1 today."],
+    ["a case change in the row url", "HTTPS://X.COM/someone/status/1234567890"],
+  ])("rejects a summary that hides X text with %s", (_label, body) => {
+    expect(pulseBodyProblem(body, GOOD_PULSE)).toBe(true);
+  });
+
+  it("allows a host that only ends in the letters of x.com", () => {
+    expect(pulseBodyProblem("See notx.com and box.com today.", GOOD_PULSE)).toBe(false);
+    expect(pulseBodyProblem("See https://x.com.evil.example/a today.", GOOD_PULSE)).toBe(false);
+  });
+
   it("is a hub update kind only with a pulse object and a one-line body", () => {
     const base = { v: 1, id: "p", created_at: "2026-12-08T00:00:00.000Z", author: signer().publicKey, kind: "pulse", body: "Weekly.", refs: { pip: null, txs: [] }, prev: null };
     expect(parseHubPayload({ ...base, pulse: GOOD_PULSE })).not.toBeNull();
@@ -475,6 +498,9 @@ describe("pulse routes", () => {
     expect(pulseRouteFor(get("https://n.example/api/mcp?pulse=md"))).toEqual({ kind: "markdown" });
     expect(pulseRouteFor(get("https://n.example/go/shop-one"))).toEqual({ kind: "go", key: "shop-one" });
     expect(pulseRouteFor(get("https://n.example/api/mcp?go=shop-one"))).toEqual({ kind: "go", key: "shop-one" });
+    expect(pulseRouteFor(get("https://n.example/c4-markers.json?pulse=md"))).toBeNull();
+    expect(pulseRouteFor(get("https://n.example/.well-known/h2h-card.json?go=shop-one"))).toBeNull();
+    expect(pulseRouteFor(get("https://n.example/other?pulse=md"))).toBeNull();
     expect(pulseRouteFor(get("https://n.example/pulse.md", { method: "POST" }))).toBeNull();
     expect(pulseRouteFor(get("https://n.example/go/shop-one", { method: "POST" }))).toBeNull();
     expect(pulseRouteFor(get("https://n.example/mcp"))).toBeNull();
@@ -595,12 +621,41 @@ describe("public pulse and h2h routing", () => {
     const go = await fetchMcp(new Request("http://127.0.0.1/go/shop-one?h2h=card"));
     expect(go.status).toBe(302);
     expect(go.headers.get("location")).toBe("https://example.com/shop-one");
-    const rewritten = await fetchMcp(new Request("http://127.0.0.1/api/mcp?pulse=md&h2h=card"));
-    expect(rewritten.headers.get("content-type")).toContain("text/markdown");
     const card = await fetchMcp(new Request("http://127.0.0.1/api/mcp?h2h=card"));
     expect(card.status).toBe(200);
     expect(await card.json()).toMatchObject({ schema: "h2h.card.v0", served: "card" });
     await handler.close();
+  });
+
+  it("serves the feed when a pulse query is attached to an H2H path or to ?h2h=", async () => {
+    const { fetchMcp, handler } = entry();
+    const markers = await fetchMcp(new Request("http://127.0.0.1/c4-markers.json?pulse=md"));
+    expect(markers.headers.get("content-type")).toContain("application/json");
+    expect(await markers.json()).toMatchObject({ schema: "h2h.c4-markers.v1" });
+    const card = await fetchMcp(new Request("http://127.0.0.1/.well-known/h2h-card.json?go=shop-one"));
+    expect(card.status).toBe(200);
+    expect(await card.json()).toMatchObject({ schema: "h2h.card.v0" });
+    expect(card.headers.get("location")).toBeNull();
+    const rewritten = await fetchMcp(new Request("http://127.0.0.1/api/mcp?h2h=c4-markers&pulse=md"));
+    expect(await rewritten.json()).toMatchObject({ schema: "h2h.c4-markers.v1" });
+    const pulseOnly = await fetchMcp(new Request("http://127.0.0.1/api/mcp?pulse=md"));
+    expect(pulseOnly.headers.get("content-type")).toContain("text/markdown");
+    expect(await pulseOnly.text()).toBe("# Pulse\n");
+    await handler.close();
+  });
+
+  it("withholds the H2H rewrite when the query already asks for pulse or go", () => {
+    const vercel = JSON.parse(readFileSync("dashboard/vercel.json", "utf8")) as {
+      rewrites: { source: string; destination: string; missing?: { type: string; key: string }[] }[];
+    };
+    for (const source of ["/c4-markers.json", "/community-tools.json", "/.well-known/h2h-card.json"]) {
+      const rule = vercel.rewrites.find((entry) => entry.source === source);
+      expect(rule?.destination).toContain("h2h=");
+      expect(rule?.missing).toEqual([
+        { type: "query", key: "pulse" },
+        { type: "query", key: "go" },
+      ]);
+    }
   });
 
   it("counts /pulse.md, /go, and /api/mcp on one limiter and sets Retry-After from the window", async () => {

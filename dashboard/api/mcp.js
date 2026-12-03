@@ -238,8 +238,9 @@ function pulseRouteFor(request) {
     return null;
   }
   if (url3.pathname === "/pulse.md") return { kind: "markdown" };
-  if (url3.searchParams.get("pulse") === "md") return { kind: "markdown" };
   if (url3.pathname.startsWith("/go/")) return { kind: "go", key: decodeKey(url3.pathname.slice("/go/".length)) };
+  if (url3.pathname !== "/api/mcp") return null;
+  if (url3.searchParams.get("pulse") === "md") return { kind: "markdown" };
   const query = url3.searchParams.get("go");
   if (query !== null) return { kind: "go", key: decodeKey(query) };
   return null;
@@ -1979,9 +1980,7 @@ function prefersPulseRoute(request) {
   } catch {
     return false;
   }
-  if (url3.pathname === "/pulse.md" || url3.pathname.startsWith("/go/")) return true;
-  if (url3.searchParams.get("pulse") === "md" || url3.searchParams.has("go")) return true;
-  return false;
+  return url3.pathname === "/pulse.md" || url3.pathname.startsWith("/go/");
 }
 function resolveTelemetry(options) {
   if (options && Object.prototype.hasOwnProperty.call(options, "telemetry")) {
@@ -25788,7 +25787,6 @@ var X_SIGNAL_TITLE = "X signal";
 var TITLE_MAX = 120;
 var NOTE_MAX = 200;
 var X_NOTE_MAX = 120;
-var X_HOST = /(?:^|[^a-z0-9])(?:x\.com|twitter\.com)(?=$|[^a-z0-9])/i;
 var MAX_EVENT_DAYS = 90;
 var DAY_MS2 = 864e5;
 var DATE_PATTERN2 = /^\d{4}-\d{2}-\d{2}$/;
@@ -25936,11 +25934,39 @@ function parsePulse(value) {
   if (new Set(listings.map((row) => row.ref)).size !== listings.length) return null;
   return { weekOf: record4.weekOf, listings, happenings, ipNews };
 }
+function foldPulseText(value) {
+  return value.normalize("NFKC").replace(new RegExp("\\p{Cf}|\\u00AD", "gu"), "").replace(/\u3002/g, ".").replace(/\s+/gu, " ").trim().toLowerCase();
+}
+function decodePercentOnce(value) {
+  return value.replace(/%([0-9a-f]{2})/g, (_match, hex) => String.fromCharCode(Number.parseInt(hex, 16)));
+}
+var URL_LIKE = /(?:[a-z][a-z0-9+.-]*:\/\/)?[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:(?:\.|%2e)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+/g;
+function hostIsX(host) {
+  const name = host.endsWith(".") ? host.slice(0, -1) : host;
+  return name === "x.com" || name === "twitter.com" || name.endsWith(".x.com") || name.endsWith(".twitter.com");
+}
+function textHasXHost(folded) {
+  URL_LIKE.lastIndex = 0;
+  for (const match of folded.matchAll(URL_LIKE)) {
+    const decoded = decodePercentOnce(match[0]);
+    const absolute = /^[a-z][a-z0-9+.-]*:\/\//.test(decoded) ? decoded : `http://${decoded}`;
+    try {
+      if (hostIsX(new URL(absolute).hostname)) return true;
+    } catch {
+    }
+  }
+  return false;
+}
 function summaryCarriesXText(body, pulse) {
   const rows2 = [...pulse.happenings, ...pulse.ipNews].filter((row) => row.source === "x_signal");
   if (rows2.length === 0) return false;
-  if (X_HOST.test(body)) return true;
-  return rows2.some((row) => body.includes(row.url) || row.note !== void 0 && body.includes(row.note));
+  const folded = foldPulseText(body);
+  if (textHasXHost(folded)) return true;
+  return rows2.some((row) => {
+    const note2 = row.note === void 0 ? "" : foldPulseText(row.note);
+    const url3 = foldPulseText(row.url);
+    return note2.length > 0 && folded.includes(note2) || url3.length > 0 && folded.includes(url3);
+  });
 }
 function pulseBodyProblem(body, pulse) {
   if (plainText2(body, PULSE_SUMMARY_MAX) === null) return true;

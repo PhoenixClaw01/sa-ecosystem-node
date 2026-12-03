@@ -51,7 +51,7 @@ npm run hub-add-update -- --store ../sa-ecosystem-hub --id pulse-2026-12-08 --ki
 | `happenings` | Up to 10 rows of `title` (120), `date`, optional `endDate` (on or after `date`, at most 90 days), `category` (`tournament`, `community_event`, `guild_dac`, `creator_series`, `bounty`, `game_economy`), `url`, `source`, optional `note` |
 | `ipNews` | Up to 10 rows of `title`, `date`, `kind` (`product`, `launch`, `shop`, `announcement`), `url`, `source`, optional `note` |
 
-`body` on the update is a one-line summary of at most 600 characters. When the pulse has an `x_signal` row, that summary must not carry X text: no `x.com` or `twitter.com` host, and it must not repeat that row's `url` or `note`.
+`body` on the update is a one-line summary of at most 600 characters. When the pulse has an `x_signal` row, that summary must not carry X text. The summary, the note, and the row URL are compared after NFKC normalization, removal of format characters and U+00AD, whitespace collapsing, and case-folding. An ideographic full stop counts as a dot. Each URL-like token is percent-decoded once, and a host of `x.com`, `twitter.com`, or a subdomain of either is rejected.
 
 Every text field is plain text with no control, bidi, or zero-width characters, no leading or trailing space, and no wallet-shaped token. Every `url` is a canonical public `https` URL: no userinfo, no `localhost`, no IP address.
 
@@ -69,7 +69,7 @@ X is a signal layer, not a mirror. A row with `source: "x_signal"` is a derived 
 - `url` must be an `https://x.com/<handle>/status/<id>` link with no query or fragment. The port is 443: omitted, or written as `:443`. Any other port is refused. Profile pages, search pages, and other hosts are refused.
 - `note` is the only free text on the row. It is at most 120 characters, shorter than the 200 for other sources.
 - There is no field for a post's text, a quote, an image, or a thread. A row that carries one is rejected as an unknown field.
-- The 600-character summary must not carry that X text. A summary that contains `x.com`, `twitter.com`, the row's `url`, or the row's `note` is rejected.
+- The 600-character summary must not carry that X text. Comparison folds NFKC, strips format characters and the soft hyphen, collapses whitespace (including NBSP), and case-folds. Percent-encoding is decoded once inside each URL-like token. `x%2Ecom`, an ideographic or fullwidth dot, fullwidth letters, and a subdomain of `x.com` or `twitter.com` are the same host. The note and the row URL use that same folding, so a case change, NBSP, soft hyphen, or U+2060 does not hide them.
 
 The page labels these rows "signal from X, link only".
 
