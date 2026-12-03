@@ -300,6 +300,31 @@ describe("pulse schema", () => {
     ["a trailing dot on the host", "See https://x.com./someone/status/1 today."],
     ["two trailing dots on the host", "See https://mobile.x.com../a today."],
     ["a variation selector U+FE0E inside the note", "Signal: economy tun\uFE0Eing notes posted."],
+    ["a scheme with no slashes", "See https:x.com/a today."],
+    ["a scheme with one slash", "See https:/x.com/a today."],
+    ["a scheme with a backslash", "See https:\\x.com/a today."],
+    ["a scheme with a backslash and a slash", "See https:\\/x.com/a today."],
+    ["a scheme with a slash and a backslash", "See https:/\\x.com/a today."],
+    ["an http scheme with one slash", "See http:/x.com/a today."],
+    ["an http scheme with a backslash", "See http:\\x.com/a today."],
+    ["an uppercase scheme with one slash", "See HTTPS:/X.COM/a today."],
+    ["an uppercase scheme with a backslash", "See HTTPS:\\X.COM/a today."],
+    ["parentheses around an X url", "(https://x.com/someone/status/1)"],
+    ["angle brackets around an X url", "<https://x.com/someone/status/1>"],
+    ["a markdown link to an X url", "[post](https://x.com/someone/status/1)"],
+    ["quotes around an X url", '"https://x.com/someone/status/1"'],
+    ["a leading comma before an X url", ",https://x.com/a"],
+    ["a comma glued to an X url", "see,https://x.com/a"],
+    ["arabic number sign U+0600 in the host", "See x\u0600.com/a today."],
+    ["arabic end of ayah U+06DD in the host", "See x\u06DD.com/a today."],
+    ["syriac abbreviation mark U+070F in the host", "See x\u070F.com/a today."],
+    ["arabic disputed end of ayah U+08E2 in the host", "See x\u08E2.com/a today."],
+    ["interlinear annotation anchor U+FFF9 in the host", "See x\uFFF9.com/a today."],
+    ["interlinear annotation separator U+FFFA in the host", "See x\uFFFA.com/a today."],
+    ["interlinear annotation terminator U+FFFB in the host", "See x\uFFFB.com/a today."],
+    ["a doubled space in the note", "Signal:  economy tuning notes posted."],
+    ["arabic number sign U+0600 in the note", "Signal: economy tun\u0600ing notes posted."],
+    ["the row url as a folded substring", "See https://x.com/some\u0600one/status/1234567890 today."],
   ])("rejects a summary that hides X text with %s", (_label, body) => {
     expect(pulseBodyProblem(body, GOOD_PULSE)).toBe(true);
   });
@@ -307,7 +332,11 @@ describe("pulse schema", () => {
   it("allows a host that only ends in the letters of x.com", () => {
     expect(pulseBodyProblem("See notx.com and box.com today.", GOOD_PULSE)).toBe(false);
     expect(pulseBodyProblem("See https://x.com.evil.example/a today.", GOOD_PULSE)).toBe(false);
+    expect(pulseBodyProblem("See https://example.com/x.com/archive today.", GOOD_PULSE)).toBe(false);
     expect(pulseBodyProblem("See x\u2025com today.", GOOD_PULSE)).toBe(false);
+    expect(pulseBodyProblem("See \u0445.com today.", GOOD_PULSE)).toBe(false);
+    expect(pulseBodyProblem("See \u03c7.com today.", GOOD_PULSE)).toBe(false);
+    expect(pulseBodyProblem("The fleet tournament opens Friday.", GOOD_PULSE)).toBe(false);
     expect(pulseBodyProblem("See %2e%63om today.", GOOD_PULSE)).toBe(false);
   });
 

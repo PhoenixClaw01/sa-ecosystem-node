@@ -15,7 +15,8 @@ import { isPublicHttpsUrl } from "./https-url.js";
  *   the post. The link must be an x.com post on port 443. The title is the fixed
  *   label `X signal`. The note is the only free text, and it is capped shorter.
  *   The one-line summary must not repeat that X text. The fold percent-decodes,
- *   normalizes, and drops ignorable characters before a hostname is read.
+ *   normalizes, drops format and ignorable characters, and collapses whitespace
+ *   before a hostname is read.
  *
  * Unknown fields are rejected at every level. A wallet-shaped token is rejected
  * in every text field. Dates are real UTC calendar dates.
@@ -280,9 +281,11 @@ function decodePercentSequence(value: string): string {
 
 /**
  * Comparison form for a summary and for an X note.
- * Up to three UTF-8 percent-decodes, then NFKC, then every Default_Ignorable_Code_Point
- * is removed (format characters, variation selectors, U+034F, Mongolian free variation selectors).
- * Dot lookalikes become ".", then the text is case-folded.
+ * Up to three UTF-8 percent-decodes, then NFKC. Every format character
+ * (\p{Cf}, including U+0600, U+06DD, U+070F, U+08E2, and U+FFF9-FFFB) and
+ * every other Default_Ignorable_Code_Point is removed (variation selectors,
+ * U+034F, Mongolian variation selectors). Whitespace runs then collapse to
+ * a single space. Dot lookalikes become ".", then the text is case-folded.
  */
 function foldPulseText(value: string): string {
   let decoded = value;
@@ -291,7 +294,12 @@ function foldPulseText(value: string): string {
     if (next === decoded) break;
     decoded = next;
   }
-  return decoded.normalize("NFKC").replace(/\p{Default_Ignorable_Code_Point}/gu, "").replace(DOT_LOOKALIKE, ".").toLowerCase();
+  return decoded
+    .normalize("NFKC")
+    .replace(/\p{Cf}|\p{Default_Ignorable_Code_Point}/gu, "")
+    .replace(/\s+/gu, " ")
+    .replace(DOT_LOOKALIKE, ".")
+    .toLowerCase();
 }
 
 /** Hostname with every trailing dot removed. `x.com.` and `x.com..` are `x.com`. */
@@ -300,26 +308,94 @@ function hostIsX(host: string): boolean {
   return name === "x.com" || name === "twitter.com" || name.endsWith(".x.com") || name.endsWith(".twitter.com");
 }
 
+const SCHEME_PREFIX = /^[a-z][a-z0-9+.-]*:/i;
+/** Whitespace plus the wrappers that hide a URL inside a token: ()[]<>"'`,;| */
+const CANDIDATE_SPLIT = /[\s()[\]<>"'`,;|]+/u;
+
+function isAsciiLetter(code: number): boolean {
+  return (code >= 65 && code <= 90) || (code >= 97 && code <= 122);
+}
+
+function isSchemeChar(code: number): boolean {
+  return isAsciiLetter(code) || (code >= 48 && code <= 57) || code === 43 || code === 45 || code === 46;
+}
+
+function isHostChar(code: number): boolean {
+  return isAsciiLetter(code) || (code >= 48 && code <= 57) || code === 45 || code === 46;
+}
+
+function looksLikeUrl(value: string): boolean {
+  return value.includes(".") || value.includes(":") || value.includes("/") || value.includes("\\");
+}
+
+/**
+ * A schemed token is parsed as written (`https:x.com` and `https:/x.com` included).
+ * The `https://` prefix is only for a token that has no scheme. Every parse that
+ * succeeds contributes its host.
+ */
 function tokenHostIsX(token: string): boolean {
-  const attempts = token.includes("://") ? [token] : [`https://${token}`];
+  const attempts = SCHEME_PREFIX.test(token) ? [token] : [`https://${token}`];
   for (const attempt of attempts) {
     try {
       if (hostIsX(new URL(attempt).hostname)) return true;
     } catch {
-      // Not a URL. The other form may still parse.
+      // Not a URL.
     }
   }
   return false;
 }
 
-/** True when any whitespace-separated token's hostname is x.com, twitter.com, or a subdomain. */
+/**
+ * Suffixes of one structural piece. Colons, slash pairs, and host runs are
+ * scanned directly, with no nested quantifiers. The summary cap is 600 characters.
+ * A host run does not start after `/`, so a path segment such as `/x.com/` is
+ * left inside the URL that owns it.
+ */
+function pushUrlSuffixes(part: string, candidates: string[]): void {
+  for (let index = 0; index < part.length; index += 1) {
+    if (part.charCodeAt(index) !== 58) continue;
+    let start = index - 1;
+    while (start >= 0 && isSchemeChar(part.charCodeAt(start))) start -= 1;
+    for (let scheme = start + 1; scheme < index; scheme += 1) {
+      if (scheme > 0 && isAsciiLetter(part.charCodeAt(scheme))) candidates.push(part.slice(scheme));
+    }
+  }
+  for (let index = 0; index < part.length - 1; index += 1) {
+    if (index > 0 && part.charCodeAt(index) === 47 && part.charCodeAt(index + 1) === 47) candidates.push(part.slice(index));
+  }
+  for (let index = 0; index < part.length; index += 1) {
+    const code = part.charCodeAt(index);
+    if (!isAsciiLetter(code) && (code < 48 || code > 57)) continue;
+    if (index > 0) {
+      const previous = part.charCodeAt(index - 1);
+      if (isHostChar(previous) || previous === 47) continue;
+    }
+    let end = index;
+    let dot = false;
+    while (end < part.length && isHostChar(part.charCodeAt(end))) {
+      if (part.charCodeAt(end) === 46) dot = true;
+      end += 1;
+    }
+    if (dot && index > 0) candidates.push(part.slice(index));
+    if (end > index) index = end - 1;
+  }
+}
+
+/** Pieces split on whitespace and wrappers, plus each scheme, `//`, and host-like suffix. */
+function urlCandidates(body: string): string[] {
+  const candidates: string[] = [];
+  for (const part of body.split(CANDIDATE_SPLIT)) {
+    if (part.length === 0) continue;
+    candidates.push(part);
+    pushUrlSuffixes(part, candidates);
+  }
+  return candidates;
+}
+
+/** True when any structural candidate's hostname is x.com, twitter.com, or a subdomain. */
 function summaryHasXHost(body: string): boolean {
-  for (const raw of body.split(/\s+/u)) {
-    if (raw.length === 0) continue;
-    const folded = foldPulseText(raw);
-    const interesting = raw.includes(".") || raw.includes("://") || folded.includes(".") || folded.includes("://");
-    if (!interesting) continue;
-    if (tokenHostIsX(raw) || tokenHostIsX(folded)) return true;
+  for (const candidate of urlCandidates(body)) {
+    if (looksLikeUrl(candidate) && tokenHostIsX(candidate)) return true;
   }
   return false;
 }
@@ -331,11 +407,12 @@ function summaryHasXHost(body: string): boolean {
 function summaryCarriesXText(body: string, pulse: PulseRecord): boolean {
   const rows = [...pulse.happenings, ...pulse.ipNews].filter((row) => row.source === "x_signal");
   if (rows.length === 0) return false;
-  if (summaryHasXHost(body)) return true;
   const folded = foldPulseText(body);
+  if (summaryHasXHost(body) || summaryHasXHost(folded)) return true;
   return rows.some((row) => {
+    const url = foldPulseText(row.url);
     const note = row.note === undefined ? "" : foldPulseText(row.note);
-    return note.length > 0 && folded.includes(note);
+    return (url.length > 0 && folded.includes(url)) || (note.length > 0 && folded.includes(note));
   });
 }
 
