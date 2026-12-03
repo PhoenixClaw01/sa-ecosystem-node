@@ -1,5 +1,5 @@
 import { PULSE_SCHEMA, type PulseHappening, type PulseIpNews, type PulseListingRef } from "./pulse.js";
-import { listingReceiptKey, signedMeaning, type ListingView } from "./listing.js";
+import { listingReceiptKey, type ListingView } from "./listing.js";
 import type { VerifiedHubUpdate } from "./update.js";
 
 /**
@@ -72,6 +72,12 @@ export interface PulseDocument {
   pulse: PulseView | null;
   history: { id: string; weekOf: string; hash: string }[];
   note: string;
+}
+
+/** A pulse signature is not a listing signature. The sentence names the pulse. */
+export function pulseSignedMeaning(displayName: string | null): string {
+  const who = displayName ? displayName : "an allowlisted key";
+  return `Signed by ${who}. This signature means that signer published this weekly pulse. It does not move money, and this node never handles payment.`;
 }
 
 export function goPath(key: string): string {
@@ -191,7 +197,7 @@ export function buildPulseDocument(input: {
     signedBy: [...latest.signedBy],
     approvedBy: [...latest.approvedBy],
     selfApproved: latest.selfApproved,
-    signedMeaning: signedMeaning(displayName),
+    signedMeaning: pulseSignedMeaning(displayName),
     summary: latest.body,
     stale: ageDays > PULSE_STALE_DAYS,
     ageDays,
@@ -207,15 +213,22 @@ export function buildPulseDocument(input: {
     section,
     pulse,
     history,
-    note: "Read from the signed hub store. The signer, threshold, revocation, and manifest-pin checks match hub_updates. A listing link comes from this node's verified listing row, and goPath records one click-through receipt. A happening or news row from X is a derived signal and a link to the post. No post text is copied here.",
+    note: "Read from the signed hub store. The signer, threshold, revocation, and manifest-pin checks match hub_updates. A listing link comes from this node's verified listing row, and goPath records one click-through receipt. A happening or news row from X is a derived signal and a link to the post. Its title is the fixed label X signal, and the note is the only free text. The summary does not carry that X text.",
   };
 }
 
 const MARKDOWN_SPECIALS = /[\\`*_{}[\]()<>#+!|~&]/g;
+const HTML_TEXT: Readonly<Record<string, string>> = { "&": "&amp;", "<": "&lt;", ">": "&gt;" };
 
-/** Escapes text for one markdown line. Controls are already refused at parse time. */
+/**
+ * Escapes text for one markdown line.
+ * Controls are refused at parse time. Backslash escapes are the second layer.
+ * `<`, `>`, and `&` are HTML-escaped first, so a client that ignores the backslashes
+ * still does not see a raw tag.
+ */
 export function markdownText(value: string): string {
-  return value.replace(MARKDOWN_SPECIALS, (character) => `\\${character}`);
+  const encoded = value.replace(/[&<>]/g, (character) => HTML_TEXT[character] ?? character);
+  return encoded.replace(MARKDOWN_SPECIALS, (character) => `\\${character}`);
 }
 
 function link(label: string, url: string): string {

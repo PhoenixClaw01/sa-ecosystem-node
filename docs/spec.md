@@ -245,7 +245,7 @@ Kind `claim` binds one public key (for a player, their own wallet) to one listin
 
 ## Limits on the public MCP
 
-Each request has a 20 second timeout (`REQUEST_TIMEOUT_MS` in `src/public-mcp.ts`). The Vercel function `maxDuration` is 25 seconds (`dashboard/vercel.json`). The request body and the response are each capped at 512 KiB. A larger request is HTTP 413 before a tool runs. A larger response is replaced, not truncated. The server allows 120 requests per minute per client key on each instance. On Vercel, `TRUST_PROXY=1`, so the key is the first `X-Forwarded-For` hop. The limiter is in memory. It is not shared across instances, and a restart clears it.
+Each request has a 20 second timeout (`REQUEST_TIMEOUT_MS` in `src/public-mcp.ts`). The Vercel function `maxDuration` is 25 seconds (`dashboard/vercel.json`). The request body and the response are each capped at 512 KiB. A larger request is HTTP 413 before a tool runs. A larger response is replaced, not truncated. The server allows 120 requests per minute per client key on each instance. `/api/mcp`, `/pulse.md`, and `/go` share that one limiter, and a limited response sets `Retry-After` from `RATE_LIMIT_WINDOW_MS`. On Vercel, `TRUST_PROXY=1`, so the key is the first `X-Forwarded-For` hop. The limiter is in memory. It is not shared across instances, and a restart clears it.
 
 ## Run it yourself
 

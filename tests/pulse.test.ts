@@ -13,8 +13,8 @@ import { loadConfig, SIGNER_SET_KINDS } from "../src/config.js";
 import { createDaoReaders } from "../src/dao/readers.js";
 import { createNodeHandler } from "../src/handler.js";
 import { base58Encode } from "../src/hub/base58.js";
-import { isXPostUrl, parsePulse, PULSE_SECTION_MAX, type PulseRecord } from "../src/hub/pulse.js";
-import { buildPulseDocument, renderPulseMarkdown } from "../src/hub/pulse-view.js";
+import { isXPostUrl, parsePulse, pulseBodyProblem, PULSE_SECTION_MAX, X_SIGNAL_TITLE, type PulseRecord } from "../src/hub/pulse.js";
+import { buildPulseDocument, pulseSignedMeaning, renderPulseMarkdown } from "../src/hub/pulse-view.js";
 import { formatHubStoreManifest } from "../src/hub/store-init-cli.js";
 import {
   HUB_APPROVAL_DOMAIN,
@@ -74,7 +74,7 @@ const GOOD_PULSE: PulseRecord = {
       note: "Open signup.",
     },
     {
-      title: "Dev update thread",
+      title: X_SIGNAL_TITLE,
       date: "2026-12-09",
       category: "game_economy",
       url: "https://x.com/someone/status/1234567890",
@@ -215,10 +215,12 @@ describe("pulse schema", () => {
     ["a quoted-text field on a happening", (p) => (p.happenings = [{ title: "t", date: "2026-12-08", category: "bounty", url: "https://example.com/a", source: "community", text: "full post" }])],
     ["an end date before the start", (p) => (p.happenings = [{ title: "t", date: "2026-12-08", endDate: "2026-12-01", category: "bounty", url: "https://example.com/a", source: "community" }])],
     ["an event longer than 90 days", (p) => (p.happenings = [{ title: "t", date: "2026-12-08", endDate: "2027-06-01", category: "bounty", url: "https://example.com/a", source: "community" }])],
-    ["an X row that links to a profile", (p) => (p.happenings = [{ title: "t", date: "2026-12-08", category: "bounty", url: "https://x.com/someone", source: "x_signal" }])],
-    ["an X row that links to another host", (p) => (p.happenings = [{ title: "t", date: "2026-12-08", category: "bounty", url: "https://example.com/someone/status/12", source: "x_signal" }])],
-    ["an X row link with a query", (p) => (p.happenings = [{ title: "t", date: "2026-12-08", category: "bounty", url: "https://x.com/a/status/12?s=20", source: "x_signal" }])],
-    ["an X note longer than 120 characters", (p) => (p.happenings = [{ title: "t", date: "2026-12-08", category: "bounty", url: "https://x.com/a/status/12", source: "x_signal", note: "n".repeat(121) }])],
+    ["an X row that links to a profile", (p) => (p.happenings = [{ title: X_SIGNAL_TITLE, date: "2026-12-08", category: "bounty", url: "https://x.com/someone", source: "x_signal" }])],
+    ["an X row that links to another host", (p) => (p.happenings = [{ title: X_SIGNAL_TITLE, date: "2026-12-08", category: "bounty", url: "https://example.com/someone/status/12", source: "x_signal" }])],
+    ["an X row link with a query", (p) => (p.happenings = [{ title: X_SIGNAL_TITLE, date: "2026-12-08", category: "bounty", url: "https://x.com/a/status/12?s=20", source: "x_signal" }])],
+    ["an X row link on a port other than 443", (p) => (p.happenings = [{ title: X_SIGNAL_TITLE, date: "2026-12-08", category: "bounty", url: "https://x.com:444/a/status/12", source: "x_signal" }])],
+    ["an X row with a free title", (p) => (p.happenings = [{ title: "Dev update thread", date: "2026-12-08", category: "bounty", url: "https://x.com/a/status/12", source: "x_signal" }])],
+    ["an X note longer than 120 characters", (p) => (p.happenings = [{ title: X_SIGNAL_TITLE, date: "2026-12-08", category: "bounty", url: "https://x.com/a/status/12", source: "x_signal", note: "n".repeat(121) }])],
     ["a wallet-shaped token in a note", (p) => (p.ipNews = [{ title: "t", date: "2026-12-07", kind: "shop", url: "https://example.com/a", source: "official", note: "send to G2PhCi6MApcuC6f5o2CDQBWDnJt9hRcozHuuN55PYisU" }])],
     ["a control character in a title", (p) => (p.ipNews = [{ title: "a\nb", date: "2026-12-07", kind: "shop", url: "https://example.com/a", source: "official" }])],
     ["a bidi override in a title", (p) => (p.ipNews = [{ title: "a\u202eb", date: "2026-12-07", kind: "shop", url: "https://example.com/a", source: "official" }])],
@@ -234,10 +236,37 @@ describe("pulse schema", () => {
 
   it("checks X post links exactly", () => {
     expect(isXPostUrl("https://x.com/a_b/status/1")).toBe(true);
+    expect(isXPostUrl("https://x.com:443/a_b/status/1")).toBe(true);
+    expect(isXPostUrl("https://x.com:444/a/status/1")).toBe(false);
+    expect(isXPostUrl("https://x.com:8443/a/status/1")).toBe(false);
     expect(isXPostUrl("https://twitter.com/a/status/1")).toBe(false);
     expect(isXPostUrl("https://x.com/a/status/1/photo/1")).toBe(false);
     expect(isXPostUrl("https://x.com/search?q=a")).toBe(false);
     expect(isXPostUrl("https://x.com.evil.example/a/status/1")).toBe(false);
+  });
+
+  it("locks an X row title and keeps the note as the only free text", () => {
+    const note = "n".repeat(120);
+    const row = { title: X_SIGNAL_TITLE, date: "2026-12-08", category: "bounty" as const, url: "https://x.com/a/status/12", source: "x_signal" as const, note };
+    const parsed = parsePulse({ ...GOOD_PULSE, happenings: [row] });
+    expect(parsed?.happenings[0]).toMatchObject({ title: X_SIGNAL_TITLE, note });
+    expect(parsePulse({ ...GOOD_PULSE, happenings: [{ ...row, title: "Copied post title" }] })).toBeNull();
+    expect(parsePulse({ ...GOOD_PULSE, ipNews: [{ title: "Copied post", date: "2026-12-07", kind: "announcement", url: "https://x.com/a/status/12", source: "x_signal" }] })).toBeNull();
+    const news = { title: X_SIGNAL_TITLE, date: "2026-12-07", kind: "announcement" as const, url: "https://x.com:443/a/status/12", source: "x_signal" as const, note };
+    expect(parsePulse({ ...GOOD_PULSE, ipNews: [news] })?.ipNews[0]?.title).toBe(X_SIGNAL_TITLE);
+  });
+
+  it("refuses a summary that carries X text for an X row", () => {
+    expect(pulseBodyProblem("Weekly pulse.", GOOD_PULSE)).toBe(false);
+    expect(pulseBodyProblem("See https://x.com/someone/status/1234567890 today.", GOOD_PULSE)).toBe(true);
+    expect(pulseBodyProblem("Discussed on twitter.com this week.", GOOD_PULSE)).toBe(true);
+    expect(pulseBodyProblem("Signal: economy tuning notes posted.", GOOD_PULSE)).toBe(true);
+    const official: PulseRecord = { ...GOOD_PULSE, happenings: GOOD_PULSE.happenings.filter((row) => row.source !== "x_signal") };
+    expect(pulseBodyProblem("See https://x.com/someone/status/1", official)).toBe(false);
+    const base = { v: 1, id: "p", created_at: "2026-12-08T00:00:00.000Z", author: signer().publicKey, kind: "pulse", refs: { pip: null, txs: [] }, prev: null, pulse: GOOD_PULSE };
+    expect(parseHubPayload({ ...base, body: "Weekly pulse." })).not.toBeNull();
+    expect(parseHubPayload({ ...base, body: "See https://x.com/someone/status/1234567890" })).toBeNull();
+    expect(parseHubPayload({ ...base, body: GOOD_PULSE.happenings[1]?.note })).toBeNull();
   });
 
   it("is a hub update kind only with a pulse object and a one-line body", () => {
@@ -272,6 +301,8 @@ describe("verified pulse read", () => {
     expect(result.status).toBe("ok");
     const pulse = result.pulse as { listings: { change: string; ref: string; listing?: Record<string, unknown> }[]; unresolvedListings: number; stale: boolean; signerDisplayName: string; approvedBy: string[]; happenings: { when: string }[]; summary: string };
     expect(pulse.summary).toBe("Weekly pulse.");
+    expect((result.pulse as { signedMeaning: string }).signedMeaning).toBe(pulseSignedMeaning("Test agent"));
+    expect((result.pulse as { signedMeaning: string }).signedMeaning).not.toContain("published this listing");
     expect(pulse.signerDisplayName).toBe("Test agent");
     expect(pulse.approvedBy).toHaveLength(2);
     expect(pulse.stale).toBe(false);
@@ -381,6 +412,9 @@ describe("pulse markdown", () => {
     expect(page.markdown).toContain("# Star Atlas ecosystem pulse");
     expect(page.markdown).toContain("[Title of shop\\-one](</go/shop-one>)".replace("\\-", "-"));
     expect(page.markdown).toContain("signal from X, link only");
+    expect(page.markdown).toContain("[X signal](<https://x.com/someone/status/1234567890>)");
+    expect(page.markdown).toContain("published this weekly pulse");
+    expect(page.markdown).not.toContain("published this listing");
     expect(page.markdown).toContain("https://x.com/someone/status/1234567890");
     expect(page.markdown).not.toContain("https://example.com/shop-one");
     expect(page.markdown).toContain("1 named listing(s) could not be verified");
@@ -393,7 +427,7 @@ describe("pulse markdown", () => {
       ipNews: [{ title: "[click](javascript:alert(1)) <script>x</script> *b* _i_", date: "2026-12-07", kind: "shop", url: "https://example.com/a?x=1&y=2", source: "official", note: "![img](https://evil.example/p.png) | table" }],
     }) as PulseRecord;
     const document = buildPulseDocument({
-      pulses: [{ id: "p", pulse, weekOf: WEEK, created_at: "x", body: "Body <b>bold</b> [a](https://evil.example)", hash: "h", signer: "s", signedBy: [], approvedBy: [], selfApproved: false, kind: "pulse" } as never],
+      pulses: [{ id: "p", pulse, weekOf: WEEK, created_at: "x", body: "Body <b>bold</b> & [a](https://evil.example)", hash: "h", signer: "s", signedBy: [], approvedBy: [], selfApproved: false, kind: "pulse" } as never],
       listings: [],
       now: NOW,
     });
@@ -402,6 +436,10 @@ describe("pulse markdown", () => {
     expect(text).toContain("\\[click\\]\\(javascript:alert\\(1\\)\\)");
     expect(text).not.toContain("<script>");
     expect(text).not.toContain("<b>");
+    expect(text).toContain("\\&lt;script\\&gt;");
+    expect(text).toContain("\\&lt;b\\&gt;");
+    expect(text).toContain("\\&amp;");
+    expect(text).not.toContain(" & ");
     expect(text).not.toContain("![img]");
     expect(text).not.toMatch(/\]\(https:\/\/evil/);
     expect(text).toContain("(<https://example.com/a?x=1&y=2>)");
@@ -518,6 +556,64 @@ describe("pulse routes", () => {
     for (let index = 0; index < 4; index += 1) statuses.push((await pulseRouteResponse(get("https://n.example/go/shop-one"), limited.value, limited.telemetry))?.status ?? 0);
     expect(statuses).toEqual([302, 302, 429, 429]);
     expect(limited.receipts).toHaveLength(2);
+    const blocked = await pulseRouteResponse(get("https://n.example/go/shop-one"), limited.value, limited.telemetry);
+    expect(blocked?.headers.get("retry-after")).toBe("60");
+    const custom = routes();
+    custom.value.limiter = createRateLimiter({ limit: 1, windowMs: 15_000 });
+    await pulseRouteResponse(get("https://n.example/pulse.md"), custom.value, custom.telemetry);
+    const retry = await pulseRouteResponse(get("https://n.example/pulse.md"), custom.value, custom.telemetry);
+    expect(retry?.status).toBe(429);
+    expect(retry?.headers.get("retry-after")).toBe("15");
+  });
+});
+
+describe("public pulse and h2h routing", () => {
+  function entry(limit = 20, windowMs = 60_000) {
+    const limiter = createRateLimiter({ limit, windowMs });
+    const handler = createNodeHandler(stubDaoReaders() as unknown as NodeDeps, loadConfig({}), limiter);
+    const fetchMcp = createPublicMcpFetch(handler, {
+      pulse: {
+        markdown: async () => ({ markdown: "# Pulse\n", listingKeys: [] }),
+        resolveListing: async (key) => (key === "shop-one" ? { url: "https://example.com/shop-one" } : null),
+        limiter,
+        windowMs,
+      },
+      feeds: {
+        c4Markers: async () => ({ schema: "h2h.c4-markers.v1" }),
+        communityTools: () => ({ schema: "h2h.community-tools.v1" }),
+        card: () => ({ schema: "h2h.card.v0", served: "card" }),
+      },
+    });
+    return { fetchMcp, handler };
+  }
+
+  it("serves /pulse.md and /go when the query also asks for ?h2h=card", async () => {
+    const { fetchMcp, handler } = entry();
+    const page = await fetchMcp(new Request("http://127.0.0.1/pulse.md?h2h=card"));
+    expect(page.headers.get("content-type")).toContain("text/markdown");
+    expect(await page.text()).toBe("# Pulse\n");
+    const go = await fetchMcp(new Request("http://127.0.0.1/go/shop-one?h2h=card"));
+    expect(go.status).toBe(302);
+    expect(go.headers.get("location")).toBe("https://example.com/shop-one");
+    const rewritten = await fetchMcp(new Request("http://127.0.0.1/api/mcp?pulse=md&h2h=card"));
+    expect(rewritten.headers.get("content-type")).toContain("text/markdown");
+    const card = await fetchMcp(new Request("http://127.0.0.1/api/mcp?h2h=card"));
+    expect(card.status).toBe(200);
+    expect(await card.json()).toMatchObject({ schema: "h2h.card.v0", served: "card" });
+    await handler.close();
+  });
+
+  it("counts /pulse.md, /go, and /api/mcp on one limiter and sets Retry-After from the window", async () => {
+    const { fetchMcp, handler } = entry(2, 90_000);
+    expect((await fetchMcp(new Request("http://127.0.0.1/pulse.md"))).status).toBe(200);
+    expect((await fetchMcp(new Request("http://127.0.0.1/go/shop-one"))).status).toBe(302);
+    const mcp = await fetchMcp(new Request("http://127.0.0.1/api/mcp", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }));
+    expect(mcp.status).toBe(429);
+    expect(mcp.headers.get("retry-after")).toBe("90");
+    const again = await fetchMcp(new Request("http://127.0.0.1/pulse.md"));
+    expect(again.status).toBe(429);
+    expect(again.headers.get("retry-after")).toBe("90");
+    await handler.close();
   });
 });
 

@@ -12,7 +12,9 @@ import { isPublicHttpsUrl } from "./https-url.js";
  * - `happenings` and `ipNews` carry a title, a date, a public https link, and a
  *   short note. There is no field for a post body, a quote, or an author text.
  *   A row sourced from X (`source: "x_signal"`) is a derived signal plus a link to
- *   the post. The link must be an x.com post link and the note is capped shorter.
+ *   the post. The link must be an x.com post on port 443. The title is the fixed
+ *   label `X signal`. The note is the only free text, and it is capped shorter.
+ *   The one-line summary must not repeat that X text.
  *
  * Unknown fields are rejected at every level. A wallet-shaped token is rejected
  * in every text field. Dates are real UTC calendar dates.
@@ -39,9 +41,12 @@ export type PulseSource = (typeof PULSE_SOURCES)[number];
 
 export const PULSE_SECTION_MAX = 10;
 export const PULSE_SUMMARY_MAX = 600;
+/** The only title an `x_signal` row may carry. It is not free text. */
+export const X_SIGNAL_TITLE = "X signal";
 const TITLE_MAX = 120;
 const NOTE_MAX = 200;
 const X_NOTE_MAX = 120;
+const X_HOST = /(?:^|[^a-z0-9])(?:x\.com|twitter\.com)(?=$|[^a-z0-9])/i;
 const MAX_EVENT_DAYS = 90;
 const DAY_MS = 86_400_000;
 
@@ -123,23 +128,42 @@ function oneOf<T extends string>(allowed: readonly T[], value: unknown): value i
   return typeof value === "string" && (allowed as readonly string[]).includes(value);
 }
 
-/** True for an x.com post link in canonical form. Profile pages, search pages, and other hosts are refused. */
+/**
+ * True for an x.com post link. Profile pages, search pages, and other hosts are refused.
+ * The port is 443: omitted in the canonical spelling, or written as `:443`. Any other port is refused.
+ */
 export function isXPostUrl(value: string): boolean {
-  if (!isPublicHttpsUrl(value)) return false;
-  const parsed = new URL(value);
-  return parsed.hostname === "x.com" && !parsed.search && !parsed.hash && X_POST_PATH.test(parsed.pathname);
+  if (typeof value !== "string" || value.length === 0 || value.length > 500) return false;
+  let parsed: URL;
+  try {
+    parsed = new URL(value);
+  } catch {
+    return false;
+  }
+  // The URL parser drops the https default port, so an explicit :443 has an empty port and a shorter href.
+  if (parsed.hostname !== "x.com" || (parsed.port !== "" && parsed.port !== "443")) return false;
+  const canonical = parsed.href;
+  const withPort = canonical.replace("://x.com/", "://x.com:443/");
+  if (value !== canonical && value !== withPort) return false;
+  if (!isPublicHttpsUrl(canonical)) return false;
+  return !parsed.search && !parsed.hash && X_POST_PATH.test(parsed.pathname);
 }
 
 function linkAllowed(url: unknown, source: PulseSource): url is string {
-  if (!isPublicHttpsUrl(url)) return false;
-  if (source === "x_signal") return isXPostUrl(url);
-  return true;
+  if (source === "x_signal") return typeof url === "string" && isXPostUrl(url);
+  return isPublicHttpsUrl(url);
 }
 
 function noteFor(record: Record<string, unknown>, source: PulseSource): { ok: true; note?: string } | { ok: false } {
   if (!("note" in record)) return { ok: true };
   const note = plainText(record.note, source === "x_signal" ? X_NOTE_MAX : NOTE_MAX);
   return note ? { ok: true, note } : { ok: false };
+}
+
+/** An X row has one fixed title. Every other source keeps a plain title. */
+function titleFor(record: Record<string, unknown>, source: PulseSource): string | null {
+  if (source === "x_signal") return record.title === X_SIGNAL_TITLE ? X_SIGNAL_TITLE : null;
+  return plainText(record.title, TITLE_MAX);
 }
 
 function asRecord(value: unknown, allowed: ReadonlySet<string>): Record<string, unknown> | null {
@@ -163,7 +187,7 @@ function parseHappening(value: unknown): PulseHappening | null {
   const record = asRecord(value, HAPPENING_KEYS);
   if (!record) return null;
   if (!oneOf(PULSE_SOURCES, record.source) || !oneOf(PULSE_HAPPENING_CATEGORIES, record.category)) return null;
-  const title = plainText(record.title, TITLE_MAX);
+  const title = titleFor(record, record.source);
   const start = utcMidnight(record.date);
   if (!title || start === null || !linkAllowed(record.url, record.source)) return null;
   let endDate: string | undefined;
@@ -189,7 +213,7 @@ function parseIpNews(value: unknown): PulseIpNews | null {
   const record = asRecord(value, IP_NEWS_KEYS);
   if (!record) return null;
   if (!oneOf(PULSE_SOURCES, record.source) || !oneOf(PULSE_IP_NEWS_KINDS, record.kind)) return null;
-  const title = plainText(record.title, TITLE_MAX);
+  const title = titleFor(record, record.source);
   if (!title || utcMidnight(record.date) === null || !linkAllowed(record.url, record.source)) return null;
   const note = noteFor(record, record.source);
   if (!note.ok) return null;
@@ -228,9 +252,21 @@ export function parsePulse(value: unknown): PulseRecord | null {
   return { weekOf: record.weekOf as string, listings, happenings, ipNews };
 }
 
-/** The update body is the pulse's short summary. It is plain prose on one line. */
-export function pulseBodyProblem(body: string): boolean {
-  return plainText(body, PULSE_SUMMARY_MAX) === null;
+/**
+ * True when the summary repeats text from an `x_signal` row.
+ * The note on that row is the only free text. The summary is week prose and does not carry the post.
+ */
+function summaryCarriesXText(body: string, pulse: PulseRecord): boolean {
+  const rows = [...pulse.happenings, ...pulse.ipNews].filter((row) => row.source === "x_signal");
+  if (rows.length === 0) return false;
+  if (X_HOST.test(body)) return true;
+  return rows.some((row) => body.includes(row.url) || (row.note !== undefined && body.includes(row.note)));
+}
+
+/** The update body is the pulse's short summary. It is plain prose on one line, and it does not carry X text. */
+export function pulseBodyProblem(body: string, pulse: PulseRecord): boolean {
+  if (plainText(body, PULSE_SUMMARY_MAX) === null) return true;
+  return summaryCarriesXText(body, pulse);
 }
 
 export function copyPulse(pulse: PulseRecord): PulseRecord {

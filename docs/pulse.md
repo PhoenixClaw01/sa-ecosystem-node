@@ -14,13 +14,23 @@ With no verified pulse the tool answers `status: "none"` and the page says so. N
 
 ## How it is signed
 
-A pulse is a hub update of kind `pulse`. The weekly scout writes the update file, an allowlisted agent key signs it, and a second key approves it, exactly like a listing or a guild. The node accepts it only when:
+A pulse is a hub update of kind `pulse`. The weekly scout writes the update file, an allowlisted agent key signs it, and a second key approves it, exactly like a listing or a guild. Put that scout key only in a new signer set, and keep it out of `hub/signers.json` and `hub/signers/agents.json`:
+
+```json
+{ "id": "scout", "threshold": 2, "kinds": ["pulse"] }
+```
+
+The set's own file holds the scout key and the second approver. Add the set to `hub.signerSets` (or `HUB_SIGNER_SETS`) with its own `path`. `kinds` is `["pulse"]`, so the scout key can publish a pulse and nothing else. Do not add that key to the default signer files.
+
+The node accepts a pulse only when:
 
 1. the manifest hash matches the pinned commit,
 2. the author is on a trusted signer set (a set can be scoped to `"kinds": ["pulse"]`, so a scout key can publish pulses and nothing else),
 3. the author signature verifies over the canonical bytes, including the whole `pulse` object,
 4. the set's threshold of distinct, non-revoked approvals is met, and
 5. the payload matches the schema below. An unknown field anywhere rejects the whole update.
+
+`HUB_REVOKED_SIGNERS` drops approvals only. A listed key's approval does not count toward the threshold. The list does not remove the key from a signer set, and it does not drop the author signature. A pulse can still be authored by a key that remains on the set when other, non-revoked approvals meet the threshold.
 
 A changed row breaks the signature. A pulse dated in the future is held back until that day. When two pulses are valid, the newest `weekOf` wins, so republishing an old week does not replace the current one. Earlier weeks are listed in `history`.
 
@@ -41,7 +51,7 @@ npm run hub-add-update -- --store ../sa-ecosystem-hub --id pulse-2026-12-08 --ki
 | `happenings` | Up to 10 rows of `title` (120), `date`, optional `endDate` (on or after `date`, at most 90 days), `category` (`tournament`, `community_event`, `guild_dac`, `creator_series`, `bounty`, `game_economy`), `url`, `source`, optional `note` |
 | `ipNews` | Up to 10 rows of `title`, `date`, `kind` (`product`, `launch`, `shop`, `announcement`), `url`, `source`, optional `note` |
 
-`body` on the update is a one-line summary of at most 600 characters.
+`body` on the update is a one-line summary of at most 600 characters. When the pulse has an `x_signal` row, that summary must not carry X text: no `x.com` or `twitter.com` host, and it must not repeat that row's `url` or `note`.
 
 Every text field is plain text with no control, bidi, or zero-width characters, no leading or trailing space, and no wallet-shaped token. Every `url` is a canonical public `https` URL: no userinfo, no `localhost`, no IP address.
 
@@ -55,9 +65,11 @@ Every text field is plain text with no control, bidi, or zero-width characters, 
 
 X is a signal layer, not a mirror. A row with `source: "x_signal"` is a derived signal plus a link:
 
-- `url` must be an `https://x.com/<handle>/status/<id>` link with no query or fragment. Profile pages, search pages, and other hosts are refused.
-- `note` is at most 120 characters, shorter than the 200 for other sources.
+- `title` is the fixed label `X signal`. Any other title is rejected. It is not free text.
+- `url` must be an `https://x.com/<handle>/status/<id>` link with no query or fragment. The port is 443: omitted, or written as `:443`. Any other port is refused. Profile pages, search pages, and other hosts are refused.
+- `note` is the only free text on the row. It is at most 120 characters, shorter than the 200 for other sources.
 - There is no field for a post's text, a quote, an image, or a thread. A row that carries one is rejected as an unknown field.
+- The 600-character summary must not carry that X text. A summary that contains `x.com`, `twitter.com`, the row's `url`, or the row's `note` is rejected.
 
 The page labels these rows "signal from X, link only".
 
@@ -68,9 +80,9 @@ The page labels these rows "signal from X, link only".
 ## Security posture
 
 - Fail closed: any signature, threshold, pin, revocation, schema, or reader failure shows nothing. `/pulse.md` answers 503 with a fixed message. `/go` answers 404 or 503 and never redirects without a verified destination.
-- No open redirect: `/go` takes a key, never a URL. The key must match `^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$` and name exactly one current listing. The `Location` is that row's signed `url`.
-- Markdown is escaped on output (`\ ` * _ { } [ ] ( ) < > # + ! | ~ &`) and link targets are written in angle brackets, so signed text cannot become markup, an image, or a script link.
-- `/pulse.md` and `/go` are per-client rate limited on the public entry, and answer 429 when the limit is hit.
+- No open redirect: `/go` takes a key, never a URL. The key must match `^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$` and name exactly one current listing. The `Location` is that row's signed `url`. `/go` follows that signed URL. The node checks the name when the listing is verified and does not resolve DNS, so the name may resolve to a loopback address. A client that follows the redirect connects there.
+- Markdown is escaped on output. Controls are refused at parse time. Backslash escapes cover `\ ` * _ { } [ ] ( ) < > # + ! | ~ &. `<`, `>`, and `&` are also HTML-entity-escaped (`&lt;`, `&gt;`, `&amp;`) before those backslashes, and link targets are written in angle brackets, so signed text cannot become markup, an image, or a script link.
+- `/pulse.md`, `/go`, and `/api/mcp` share one per-client rate limiter on the public entry. A limited request is HTTP 429, and `Retry-After` is `RATE_LIMIT_WINDOW_MS` rounded up to seconds. The default window is 60 seconds.
 - Receipts never block or change a response. A sink error, a bad key, or a thrown error is swallowed.
 - No payment, no signing, no write. The server holds no key.
 

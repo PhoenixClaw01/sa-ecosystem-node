@@ -1,5 +1,5 @@
 import { SafeClientError } from "./errors.js";
-import { clientKeyFromRequest, type RateLimiter } from "./rate-limit.js";
+import { clientKeyFromRequest, retryAfterSeconds, type RateLimiter } from "./rate-limit.js";
 import type { ToolTelemetry } from "./telemetry.js";
 
 /**
@@ -18,8 +18,13 @@ import type { ToolTelemetry } from "./telemetry.js";
 export interface PulseRoutes {
   markdown(): Promise<{ markdown: string; listingKeys: string[] }>;
   resolveListing(key: string): Promise<{ url: string } | null>;
-  /** Per-client limit for these routes. Omit it and the routes are not limited here. */
+  /**
+   * Per-client limit for these routes. Omit it and the routes are not limited here.
+   * On the public entry this is the same limiter as `/api/mcp`.
+   */
   limiter?: RateLimiter;
+  /** Window for Retry-After when the limiter does not carry one. Milliseconds. */
+  windowMs?: number;
   trustProxy?: boolean;
 }
 
@@ -85,7 +90,10 @@ export async function pulseRouteResponse(
   if (!route) return null;
   if (routes.limiter) {
     const decision = routes.limiter.check(clientKeyFromRequest(request, routes.trustProxy === true));
-    if (!decision.allowed) return text(request, 429, "Too many requests. Try again in a minute.\n", { "retry-after": "60" });
+    if (!decision.allowed) {
+      const seconds = retryAfterSeconds(routes.windowMs ?? routes.limiter.windowMs);
+      return text(request, 429, "Too many requests. Try again in a minute.\n", { "retry-after": seconds });
+    }
   }
   const userAgent = request.headers.get("user-agent");
   if (route.kind === "markdown") {

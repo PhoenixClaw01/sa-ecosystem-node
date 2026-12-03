@@ -366,7 +366,7 @@ export function parseHubPayload(value: unknown): HubUpdatePayload | null {
   } else if (record.kind === "pulse") {
     if (extraKey !== "pulse") return null;
     pulse = parsePulse(record.pulse) ?? undefined;
-    if (!pulse || pulseBodyProblem(record.body)) return null;
+    if (!pulse || pulseBodyProblem(record.body, pulse)) return null;
   } else if (extraKey !== undefined) {
     return null;
   }

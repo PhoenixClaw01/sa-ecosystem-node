@@ -20,9 +20,11 @@ create table if not exists listing_receipts (
 create index if not exists listing_receipts_key_idx on listing_receipts (listing_key, receipt, called_at desc);
 
 alter table listing_receipts enable row level security;
+alter table listing_receipts force row level security;
 
--- The table owner can insert. Add an insert policy only for the role whose key you set
--- as MCP_TELEMETRY_KEY. Do not add a policy that lets the public read this table.
+-- FORCE ROW LEVEL SECURITY applies the policies to the table owner as well.
+-- Add an insert policy only for the role whose key you set as MCP_TELEMETRY_KEY.
+-- Do not add a policy that lets the public read this table.
 -- Example, after that role exists:
 -- create policy listing_receipts_insert on listing_receipts
 --   for insert to mcp_telemetry with check (true);

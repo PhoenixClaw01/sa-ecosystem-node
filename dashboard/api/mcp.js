@@ -112,6 +112,7 @@ function h2hFeedFor(request) {
   }
   const byPath = H2H_FEED_PATHS[url3.pathname];
   if (byPath) return byPath;
+  if (url3.pathname !== "/api/mcp") return null;
   const query = url3.searchParams.get("h2h");
   if (query !== null && Object.hasOwn(QUERY_FEEDS, query)) return QUERY_FEEDS[query] ?? null;
   return null;
@@ -147,6 +148,10 @@ async function h2hFeedResponse(request, feeds) {
 }
 
 // src/rate-limit.ts
+function retryAfterSeconds(windowMs) {
+  if (typeof windowMs !== "number" || !Number.isFinite(windowMs) || windowMs <= 0) return "60";
+  return String(Math.max(1, Math.ceil(windowMs / 1e3)));
+}
 var RATE_LIMIT_SWEEP_AT = 1e3;
 var RATE_LIMIT_MAX_BUCKETS = 1e4;
 function createRateLimiter(options) {
@@ -159,6 +164,7 @@ function createRateLimiter(options) {
     }
   }
   return {
+    windowMs: options.windowMs,
     check(key) {
       const time3 = now();
       if (buckets.size >= RATE_LIMIT_SWEEP_AT) pruneExpired(time3);
@@ -262,7 +268,10 @@ async function pulseRouteResponse(request, routes, telemetry) {
   if (!route) return null;
   if (routes.limiter) {
     const decision = routes.limiter.check(clientKeyFromRequest(request, routes.trustProxy === true));
-    if (!decision.allowed) return text(request, 429, "Too many requests. Try again in a minute.\n", { "retry-after": "60" });
+    if (!decision.allowed) {
+      const seconds = retryAfterSeconds(routes.windowMs ?? routes.limiter.windowMs);
+      return text(request, 429, "Too many requests. Try again in a minute.\n", { "retry-after": seconds });
+    }
   }
   const userAgent = request.headers.get("user-agent");
   if (route.kind === "markdown") {
@@ -1916,11 +1925,15 @@ function createPublicMcpFetch(handler, options) {
     let observed = null;
     let timer;
     const pending = (async () => {
+      if (options?.pulse && prefersPulseRoute(request)) {
+        const routed = await pulseRouteResponse(request, options.pulse, telemetry);
+        if (routed) return routed;
+      }
       if (options?.feeds) {
         const feed = await h2hFeedResponse(request, options.feeds);
         if (feed) return feed;
       }
-      if (options?.pulse) {
+      if (options?.pulse && !prefersPulseRoute(request)) {
         const routed = await pulseRouteResponse(request, options.pulse, telemetry);
         if (routed) return routed;
       }
@@ -1958,6 +1971,17 @@ function createPublicMcpFetch(handler, options) {
       if (timer) clearTimeout(timer);
     }
   };
+}
+function prefersPulseRoute(request) {
+  let url3;
+  try {
+    url3 = new URL(request.url);
+  } catch {
+    return false;
+  }
+  if (url3.pathname === "/pulse.md" || url3.pathname.startsWith("/go/")) return true;
+  if (url3.searchParams.get("pulse") === "md" || url3.searchParams.has("go")) return true;
+  return false;
 }
 function resolveTelemetry(options) {
   if (options && Object.prototype.hasOwnProperty.call(options, "telemetry")) {
@@ -25760,9 +25784,11 @@ var PULSE_IP_NEWS_KINDS = ["product", "launch", "shop", "announcement"];
 var PULSE_SOURCES = ["official", "community", "x_signal"];
 var PULSE_SECTION_MAX = 10;
 var PULSE_SUMMARY_MAX = 600;
+var X_SIGNAL_TITLE = "X signal";
 var TITLE_MAX = 120;
 var NOTE_MAX = 200;
 var X_NOTE_MAX = 120;
+var X_HOST = /(?:^|[^a-z0-9])(?:x\.com|twitter\.com)(?=$|[^a-z0-9])/i;
 var MAX_EVENT_DAYS = 90;
 var DAY_MS2 = 864e5;
 var DATE_PATTERN2 = /^\d{4}-\d{2}-\d{2}$/;
@@ -25804,19 +25830,32 @@ function oneOf(allowed, value) {
   return typeof value === "string" && allowed.includes(value);
 }
 function isXPostUrl(value) {
-  if (!isPublicHttpsUrl(value)) return false;
-  const parsed = new URL(value);
-  return parsed.hostname === "x.com" && !parsed.search && !parsed.hash && X_POST_PATH.test(parsed.pathname);
+  if (typeof value !== "string" || value.length === 0 || value.length > 500) return false;
+  let parsed;
+  try {
+    parsed = new URL(value);
+  } catch {
+    return false;
+  }
+  if (parsed.hostname !== "x.com" || parsed.port !== "" && parsed.port !== "443") return false;
+  const canonical = parsed.href;
+  const withPort = canonical.replace("://x.com/", "://x.com:443/");
+  if (value !== canonical && value !== withPort) return false;
+  if (!isPublicHttpsUrl(canonical)) return false;
+  return !parsed.search && !parsed.hash && X_POST_PATH.test(parsed.pathname);
 }
 function linkAllowed(url3, source) {
-  if (!isPublicHttpsUrl(url3)) return false;
-  if (source === "x_signal") return isXPostUrl(url3);
-  return true;
+  if (source === "x_signal") return typeof url3 === "string" && isXPostUrl(url3);
+  return isPublicHttpsUrl(url3);
 }
 function noteFor(record4, source) {
   if (!("note" in record4)) return { ok: true };
   const note2 = plainText2(record4.note, source === "x_signal" ? X_NOTE_MAX : NOTE_MAX);
   return note2 ? { ok: true, note: note2 } : { ok: false };
+}
+function titleFor(record4, source) {
+  if (source === "x_signal") return record4.title === X_SIGNAL_TITLE ? X_SIGNAL_TITLE : null;
+  return plainText2(record4.title, TITLE_MAX);
 }
 function asRecord(value, allowed) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
@@ -25837,7 +25876,7 @@ function parseHappening(value) {
   const record4 = asRecord(value, HAPPENING_KEYS);
   if (!record4) return null;
   if (!oneOf(PULSE_SOURCES, record4.source) || !oneOf(PULSE_HAPPENING_CATEGORIES, record4.category)) return null;
-  const title = plainText2(record4.title, TITLE_MAX);
+  const title = titleFor(record4, record4.source);
   const start = utcMidnight2(record4.date);
   if (!title || start === null || !linkAllowed(record4.url, record4.source)) return null;
   let endDate;
@@ -25862,7 +25901,7 @@ function parseIpNews(value) {
   const record4 = asRecord(value, IP_NEWS_KEYS);
   if (!record4) return null;
   if (!oneOf(PULSE_SOURCES, record4.source) || !oneOf(PULSE_IP_NEWS_KINDS, record4.kind)) return null;
-  const title = plainText2(record4.title, TITLE_MAX);
+  const title = titleFor(record4, record4.source);
   if (!title || utcMidnight2(record4.date) === null || !linkAllowed(record4.url, record4.source)) return null;
   const note2 = noteFor(record4, record4.source);
   if (!note2.ok) return null;
@@ -25897,8 +25936,15 @@ function parsePulse(value) {
   if (new Set(listings.map((row) => row.ref)).size !== listings.length) return null;
   return { weekOf: record4.weekOf, listings, happenings, ipNews };
 }
-function pulseBodyProblem(body) {
-  return plainText2(body, PULSE_SUMMARY_MAX) === null;
+function summaryCarriesXText(body, pulse) {
+  const rows2 = [...pulse.happenings, ...pulse.ipNews].filter((row) => row.source === "x_signal");
+  if (rows2.length === 0) return false;
+  if (X_HOST.test(body)) return true;
+  return rows2.some((row) => body.includes(row.url) || row.note !== void 0 && body.includes(row.note));
+}
+function pulseBodyProblem(body, pulse) {
+  if (plainText2(body, PULSE_SUMMARY_MAX) === null) return true;
+  return summaryCarriesXText(body, pulse);
 }
 function copyPulse(pulse) {
   return {
@@ -25922,6 +25968,10 @@ var PULSE_SECTIONS = ["all", "listings", "happenings", "ip_news"];
 var PULSE_STALE_DAYS = 14;
 var HISTORY_MAX = 8;
 var DAY_MS3 = 864e5;
+function pulseSignedMeaning(displayName) {
+  const who = displayName ? displayName : "an allowlisted key";
+  return `Signed by ${who}. This signature means that signer published this weekly pulse. It does not move money, and this node never handles payment.`;
+}
 function goPath(key) {
   return `/go/${encodeURIComponent(key)}`;
 }
@@ -26018,7 +26068,7 @@ function buildPulseDocument(input) {
     signedBy: [...latest.signedBy],
     approvedBy: [...latest.approvedBy],
     selfApproved: latest.selfApproved,
-    signedMeaning: signedMeaning(displayName),
+    signedMeaning: pulseSignedMeaning(displayName),
     summary: latest.body,
     stale: ageDays > PULSE_STALE_DAYS,
     ageDays,
@@ -26032,12 +26082,14 @@ function buildPulseDocument(input) {
     section,
     pulse,
     history,
-    note: "Read from the signed hub store. The signer, threshold, revocation, and manifest-pin checks match hub_updates. A listing link comes from this node's verified listing row, and goPath records one click-through receipt. A happening or news row from X is a derived signal and a link to the post. No post text is copied here."
+    note: "Read from the signed hub store. The signer, threshold, revocation, and manifest-pin checks match hub_updates. A listing link comes from this node's verified listing row, and goPath records one click-through receipt. A happening or news row from X is a derived signal and a link to the post. Its title is the fixed label X signal, and the note is the only free text. The summary does not carry that X text."
   };
 }
 var MARKDOWN_SPECIALS = /[\\`*_{}[\]()<>#+!|~&]/g;
+var HTML_TEXT = { "&": "&amp;", "<": "&lt;", ">": "&gt;" };
 function markdownText(value) {
-  return value.replace(MARKDOWN_SPECIALS, (character) => `\\${character}`);
+  const encoded = value.replace(/[&<>]/g, (character) => HTML_TEXT[character] ?? character);
+  return encoded.replace(MARKDOWN_SPECIALS, (character) => `\\${character}`);
 }
 function link(label, url3) {
   return `[${markdownText(label)}](<${url3}>)`;
@@ -29000,7 +29052,7 @@ function parseHubPayload(value) {
   } else if (record4.kind === "pulse") {
     if (extraKey !== "pulse") return null;
     pulse = parsePulse(record4.pulse) ?? void 0;
-    if (!pulse || pulseBodyProblem(record4.body)) return null;
+    if (!pulse || pulseBodyProblem(record4.body, pulse)) return null;
   } else if (extraKey !== void 0) {
     return null;
   }
@@ -29897,7 +29949,7 @@ function registerDaoTools(server, dao) {
     "ecosystem_pulse",
     {
       title: "Ecosystem pulse",
-      description: "The latest weekly Star Atlas ecosystem pulse from the signed hub store: listings that were added, updated, or withdrawn this week, community happenings with dates and links, and IP and business news. The weekly scout writes it and an allowlisted agent key signs it. It is returned only when the author and approvals pass the same signer, threshold, revocation, and manifest-pin checks as hub_updates. A listing link comes from this node's own verified listing row. A row sourced from X is a derived signal plus a link to the post, never the post text. A pulse older than 14 days is marked stale. With no verified pulse the status is none. The same page is GET /pulse.md. Read-only.",
+      description: "The latest weekly Star Atlas ecosystem pulse from the signed hub store: listings that were added, updated, or withdrawn this week, community happenings with dates and links, and IP and business news. The weekly scout writes it and an allowlisted agent key signs it. It is returned only when the author and approvals pass the same signer, threshold, revocation, and manifest-pin checks as hub_updates. A listing link comes from this node's own verified listing row. A row sourced from X is a derived signal plus a link to the post. Its title is the fixed label X signal, and the note is the only free text. The summary does not carry that X text. A pulse older than 14 days is marked stale. With no verified pulse the status is none. The same page is GET /pulse.md. Read-only.",
       inputSchema: object({
         section: _enum(PULSE_SECTIONS).optional().describe("all (default), listings, happenings, or ip_news.")
       }),
@@ -32110,14 +32162,14 @@ function createNodeServer(deps2, config2) {
 }
 
 // src/handler.ts
-function createNodeHandler(deps2, config2, limiter = createRateLimiter({
+function createNodeHandler(deps2, config2, limiter2 = createRateLimiter({
   limit: config2.rateLimitMax,
   windowMs: config2.rateLimitWindowMs
 })) {
   const mcp = createMcpHandler(() => createNodeServer(deps2, config2), { responseMode: "json" });
   return {
     async fetch(request) {
-      const decision = limiter.check(clientKeyFromRequest(request, config2.trustProxy));
+      const decision = limiter2.check(clientKeyFromRequest(request, config2.trustProxy));
       if (!decision.allowed) {
         return new Response(
           JSON.stringify({
@@ -32126,7 +32178,11 @@ function createNodeHandler(deps2, config2, limiter = createRateLimiter({
           }),
           {
             status: 429,
-            headers: { "content-type": "application/json", "cache-control": "no-store" }
+            headers: {
+              "content-type": "application/json",
+              "cache-control": "no-store",
+              "retry-after": retryAfterSeconds(limiter2.windowMs ?? config2.rateLimitWindowMs)
+            }
           }
         );
       }
@@ -54910,14 +54966,16 @@ function createDefaultDeps(config2 = loadConfig()) {
 // src/public-mcp-entry.ts
 var settings = loadConfig();
 var deps = createDefaultDeps(settings);
-var fetchMcp = createPublicMcpFetch(createNodeHandler(deps, settings), {
+var limiter = createRateLimiter({ limit: settings.rateLimitMax, windowMs: settings.rateLimitWindowMs });
+var fetchMcp = createPublicMcpFetch(createNodeHandler(deps, settings, limiter), {
   maxRequestBytes: settings.maxRequestBytes,
   maxBytes: settings.maxResponseBytes,
   waitUntil: resolveRequestWaitUntil,
   pulse: {
     markdown: () => deps.pulseMarkdown(),
     resolveListing: (key) => deps.resolveListingKey(key),
-    limiter: createRateLimiter({ limit: settings.rateLimitMax, windowMs: settings.rateLimitWindowMs }),
+    limiter,
+    windowMs: settings.rateLimitWindowMs,
     trustProxy: settings.trustProxy
   },
   feeds: {
