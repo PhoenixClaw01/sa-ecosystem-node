@@ -325,6 +325,19 @@ describe("pulse schema", () => {
     ["a doubled space in the note", "Signal:  economy tuning notes posted."],
     ["arabic number sign U+0600 in the note", "Signal: economy tun\u0600ing notes posted."],
     ["the row url as a folded substring", "See https://x.com/some\u0600one/status/1234567890 today."],
+    ["a bare x.com port", "See x.com:443/someone/status/1 today."],
+    ["a bare mobile.x.com port", "See mobile.x.com:443/a today."],
+    ["a bare twitter.com port", "See twitter.com:443/user/status/1 today."],
+    ["a bare video.twitter.com port", "See video.twitter.com:80/a today."],
+    ["a fullwidth colon before the port", "See x.com\uFF1A443/someone/status/1 today."],
+    ["parentheses around a bare host port", "(x.com:443/a)"],
+    ["backticks around a bare host port", "`x.com:443/a`"],
+    ["a protocol-relative X host", "See //x.com/a today."],
+    ["a file URL whose host is x.com", "See file://x.com/a today."],
+    ["a search query that names x.com", "See example.com/search?q=x.com today."],
+    ["an https search query that names x.com", "See https://example.com/search?q=x.com today."],
+    ["braille blank U+2800 in the note", "Signal:\u2800economy tuning notes posted."],
+    ["braille blank U+2800 in the host", "See https://x.com\u2800/someone today."],
   ])("rejects a summary that hides X text with %s", (_label, body) => {
     expect(pulseBodyProblem(body, GOOD_PULSE)).toBe(true);
   });
@@ -333,11 +346,31 @@ describe("pulse schema", () => {
     expect(pulseBodyProblem("See notx.com and box.com today.", GOOD_PULSE)).toBe(false);
     expect(pulseBodyProblem("See https://x.com.evil.example/a today.", GOOD_PULSE)).toBe(false);
     expect(pulseBodyProblem("See https://example.com/x.com/archive today.", GOOD_PULSE)).toBe(false);
+    expect(pulseBodyProblem("See https://example.com//x.com/archive today.", GOOD_PULSE)).toBe(false);
+    expect(pulseBodyProblem("See https://example.com\\x.com\\archive today.", GOOD_PULSE)).toBe(false);
+    expect(pulseBodyProblem("See file:///x.com/a today.", GOOD_PULSE)).toBe(false);
+    expect(pulseBodyProblem("See box.com:443/a today.", GOOD_PULSE)).toBe(false);
+    expect(pulseBodyProblem("See notx.com:443/a today.", GOOD_PULSE)).toBe(false);
+    expect(pulseBodyProblem("See x.com.evil.example:443/a today.", GOOD_PULSE)).toBe(false);
     expect(pulseBodyProblem("See x\u2025com today.", GOOD_PULSE)).toBe(false);
     expect(pulseBodyProblem("See \u0445.com today.", GOOD_PULSE)).toBe(false);
     expect(pulseBodyProblem("See \u03c7.com today.", GOOD_PULSE)).toBe(false);
     expect(pulseBodyProblem("The fleet tournament opens Friday.", GOOD_PULSE)).toBe(false);
     expect(pulseBodyProblem("See %2e%63om today.", GOOD_PULSE)).toBe(false);
+  });
+
+  it("ignores a folded x_signal note shorter than 8 characters", () => {
+    const withNote = (note: string): PulseRecord => ({
+      ...GOOD_PULSE,
+      happenings: GOOD_PULSE.happenings.map((row) => (row.source === "x_signal" ? { ...row, note } : row)),
+    });
+    for (const note of ["a", "to", "en"]) {
+      expect(pulseBodyProblem("The fleet tournament opens Friday.", withNote(note))).toBe(false);
+    }
+    expect(pulseBodyProblem("See https://x.com/a today.", withNote("en"))).toBe(true);
+    expect(pulseBodyProblem("Crew abcdefg posted.", withNote("abcdefg"))).toBe(false);
+    expect(pulseBodyProblem("Crew abcdefgh posted.", withNote("abcdefgh"))).toBe(true);
+    expect(pulseBodyProblem("The fleet tournament opens Friday.", withNote("abcdefgh"))).toBe(false);
   });
 
   it("is a hub update kind only with a pulse object and a one-line body", () => {

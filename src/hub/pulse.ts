@@ -284,8 +284,10 @@ function decodePercentSequence(value: string): string {
  * Up to three UTF-8 percent-decodes, then NFKC. Every format character
  * (\p{Cf}, including U+0600, U+06DD, U+070F, U+08E2, and U+FFF9-FFFB) and
  * every other Default_Ignorable_Code_Point is removed (variation selectors,
- * U+034F, Mongolian variation selectors). Whitespace runs then collapse to
- * a single space. Dot lookalikes become ".", then the text is case-folded.
+ * U+034F, Mongolian variation selectors). Whitespace runs, including U+2800
+ * BRAILLE PATTERN BLANK, then collapse to a single space. The same fold is
+ * applied before a hostname is read. Dot lookalikes become ".", then the text
+ * is case-folded.
  */
 function foldPulseText(value: string): string {
   let decoded = value;
@@ -297,10 +299,13 @@ function foldPulseText(value: string): string {
   return decoded
     .normalize("NFKC")
     .replace(/\p{Cf}|\p{Default_Ignorable_Code_Point}/gu, "")
-    .replace(/\s+/gu, " ")
+    .replace(/[\s\u2800]+/gu, " ")
     .replace(DOT_LOOKALIKE, ".")
     .toLowerCase();
 }
+
+/** A folded note shorter than this is ordinary prose (`a`, `to`, `en`). */
+const FOLDED_NOTE_MIN = 8;
 
 /** Hostname with every trailing dot removed. `x.com.` and `x.com..` are `x.com`. */
 function hostIsX(host: string): boolean {
@@ -309,8 +314,8 @@ function hostIsX(host: string): boolean {
 }
 
 const SCHEME_PREFIX = /^[a-z][a-z0-9+.-]*:/i;
-/** Whitespace plus the wrappers that hide a URL inside a token: ()[]<>"'`,;| */
-const CANDIDATE_SPLIT = /[\s()[\]<>"'`,;|]+/u;
+/** Whitespace plus the wrappers that hide a URL inside a token, including a backtick. */
+const CANDIDATE_SPLIT = /[\s()[\]<>"'`,;|`]+/u;
 
 function isAsciiLetter(code: number): boolean {
   return (code >= 65 && code <= 90) || (code >= 97 && code <= 122);
@@ -330,45 +335,73 @@ function looksLikeUrl(value: string): boolean {
 
 /**
  * A schemed token is parsed as written (`https:x.com` and `https:/x.com` included).
- * The `https://` prefix is only for a token that has no scheme. Every parse that
- * succeeds contributes its host.
+ * When that parsed scheme contains a dot (`x.com:443`), the token is parsed again
+ * with an `https://` prefix. A token with no scheme uses that prefix only.
+ * Every parse that succeeds contributes its host.
  */
 function tokenHostIsX(token: string): boolean {
-  const attempts = SCHEME_PREFIX.test(token) ? [token] : [`https://${token}`];
-  for (const attempt of attempts) {
+  if (SCHEME_PREFIX.test(token)) {
     try {
-      if (hostIsX(new URL(attempt).hostname)) return true;
+      const parsed = new URL(token);
+      if (hostIsX(parsed.hostname)) return true;
+      if (parsed.protocol.slice(0, -1).includes(".")) {
+        try {
+          return hostIsX(new URL(`https://${token}`).hostname);
+        } catch {
+          return false;
+        }
+      }
     } catch {
       // Not a URL.
     }
+    return false;
   }
-  return false;
+  try {
+    return hostIsX(new URL(`https://${token}`).hostname);
+  } catch {
+    return false;
+  }
+}
+
+/** True when `part` is already a URL, so its host has been parsed. */
+function urlAlreadyParsed(part: string): boolean {
+  if (!SCHEME_PREFIX.test(part)) return false;
+  try {
+    new URL(part);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**
  * Suffixes of one structural piece. Colons, slash pairs, and host runs are
  * scanned directly, with no nested quantifiers. The summary cap is 600 characters.
- * A host run does not start after `/`, so a path segment such as `/x.com/` is
- * left inside the URL that owns it.
+ * Only the start of a scheme run is pushed. A `//` inside a URL whose host
+ * already parsed is left alone. A host run does not start after `/` or `\`.
  */
 function pushUrlSuffixes(part: string, candidates: string[]): void {
   for (let index = 0; index < part.length; index += 1) {
     if (part.charCodeAt(index) !== 58) continue;
     let start = index - 1;
     while (start >= 0 && isSchemeChar(part.charCodeAt(start))) start -= 1;
-    for (let scheme = start + 1; scheme < index; scheme += 1) {
-      if (scheme > 0 && isAsciiLetter(part.charCodeAt(scheme))) candidates.push(part.slice(scheme));
+    const schemeStart = start + 1;
+    if (schemeStart > 0 && schemeStart < index && isAsciiLetter(part.charCodeAt(schemeStart))) {
+      candidates.push(part.slice(schemeStart));
     }
   }
-  for (let index = 0; index < part.length - 1; index += 1) {
-    if (index > 0 && part.charCodeAt(index) === 47 && part.charCodeAt(index + 1) === 47) candidates.push(part.slice(index));
+  if (!urlAlreadyParsed(part)) {
+    for (let index = 0; index < part.length - 1; index += 1) {
+      if (index > 0 && part.charCodeAt(index) === 47 && part.charCodeAt(index + 1) === 47) candidates.push(part.slice(index));
+    }
   }
   for (let index = 0; index < part.length; index += 1) {
     const code = part.charCodeAt(index);
     if (!isAsciiLetter(code) && (code < 48 || code > 57)) continue;
     if (index > 0) {
       const previous = part.charCodeAt(index - 1);
-      if (isHostChar(previous) || previous === 47) continue;
+      // `=` and `?` are not path separators, so example.com/search?q=x.com stays rejected on purpose.
+      if (isHostChar(previous) || previous === 47 || previous === 92) continue;
     }
     let end = index;
     let dot = false;
@@ -411,8 +444,9 @@ function summaryCarriesXText(body: string, pulse: PulseRecord): boolean {
   if (summaryHasXHost(body) || summaryHasXHost(folded)) return true;
   return rows.some((row) => {
     const url = foldPulseText(row.url);
+    if (url.length > 0 && folded.includes(url)) return true;
     const note = row.note === undefined ? "" : foldPulseText(row.note);
-    return (url.length > 0 && folded.includes(url)) || (note.length > 0 && folded.includes(note));
+    return note.length >= FOLDED_NOTE_MIN && folded.includes(note);
   });
 }
 

@@ -25985,14 +25985,15 @@ function foldPulseText(value) {
     if (next === decoded) break;
     decoded = next;
   }
-  return decoded.normalize("NFKC").replace(new RegExp("\\p{Cf}|\\p{Default_Ignorable_Code_Point}", "gu"), "").replace(/\s+/gu, " ").replace(DOT_LOOKALIKE, ".").toLowerCase();
+  return decoded.normalize("NFKC").replace(new RegExp("\\p{Cf}|\\p{Default_Ignorable_Code_Point}", "gu"), "").replace(/[\s\u2800]+/gu, " ").replace(DOT_LOOKALIKE, ".").toLowerCase();
 }
+var FOLDED_NOTE_MIN = 8;
 function hostIsX(host) {
   const name = host.toLowerCase().replace(/\.+$/u, "");
   return name === "x.com" || name === "twitter.com" || name.endsWith(".x.com") || name.endsWith(".twitter.com");
 }
 var SCHEME_PREFIX = /^[a-z][a-z0-9+.-]*:/i;
-var CANDIDATE_SPLIT = /[\s()[\]<>"'`,;|]+/u;
+var CANDIDATE_SPLIT = /[\s()[\]<>"'`,;|`]+/u;
 function isAsciiLetter(code) {
   return code >= 65 && code <= 90 || code >= 97 && code <= 122;
 }
@@ -26006,33 +26007,57 @@ function looksLikeUrl(value) {
   return value.includes(".") || value.includes(":") || value.includes("/") || value.includes("\\");
 }
 function tokenHostIsX(token) {
-  const attempts = SCHEME_PREFIX.test(token) ? [token] : [`https://${token}`];
-  for (const attempt of attempts) {
+  if (SCHEME_PREFIX.test(token)) {
     try {
-      if (hostIsX(new URL(attempt).hostname)) return true;
+      const parsed = new URL(token);
+      if (hostIsX(parsed.hostname)) return true;
+      if (parsed.protocol.slice(0, -1).includes(".")) {
+        try {
+          return hostIsX(new URL(`https://${token}`).hostname);
+        } catch {
+          return false;
+        }
+      }
     } catch {
     }
+    return false;
   }
-  return false;
+  try {
+    return hostIsX(new URL(`https://${token}`).hostname);
+  } catch {
+    return false;
+  }
+}
+function urlAlreadyParsed(part) {
+  if (!SCHEME_PREFIX.test(part)) return false;
+  try {
+    new URL(part);
+    return true;
+  } catch {
+    return false;
+  }
 }
 function pushUrlSuffixes(part, candidates) {
   for (let index = 0; index < part.length; index += 1) {
     if (part.charCodeAt(index) !== 58) continue;
     let start = index - 1;
     while (start >= 0 && isSchemeChar(part.charCodeAt(start))) start -= 1;
-    for (let scheme = start + 1; scheme < index; scheme += 1) {
-      if (scheme > 0 && isAsciiLetter(part.charCodeAt(scheme))) candidates.push(part.slice(scheme));
+    const schemeStart = start + 1;
+    if (schemeStart > 0 && schemeStart < index && isAsciiLetter(part.charCodeAt(schemeStart))) {
+      candidates.push(part.slice(schemeStart));
     }
   }
-  for (let index = 0; index < part.length - 1; index += 1) {
-    if (index > 0 && part.charCodeAt(index) === 47 && part.charCodeAt(index + 1) === 47) candidates.push(part.slice(index));
+  if (!urlAlreadyParsed(part)) {
+    for (let index = 0; index < part.length - 1; index += 1) {
+      if (index > 0 && part.charCodeAt(index) === 47 && part.charCodeAt(index + 1) === 47) candidates.push(part.slice(index));
+    }
   }
   for (let index = 0; index < part.length; index += 1) {
     const code = part.charCodeAt(index);
     if (!isAsciiLetter(code) && (code < 48 || code > 57)) continue;
     if (index > 0) {
       const previous = part.charCodeAt(index - 1);
-      if (isHostChar(previous) || previous === 47) continue;
+      if (isHostChar(previous) || previous === 47 || previous === 92) continue;
     }
     let end = index;
     let dot = false;
@@ -26066,8 +26091,9 @@ function summaryCarriesXText(body, pulse) {
   if (summaryHasXHost(body) || summaryHasXHost(folded)) return true;
   return rows2.some((row) => {
     const url3 = foldPulseText(row.url);
+    if (url3.length > 0 && folded.includes(url3)) return true;
     const note2 = row.note === void 0 ? "" : foldPulseText(row.note);
-    return url3.length > 0 && folded.includes(url3) || note2.length > 0 && folded.includes(note2);
+    return note2.length >= FOLDED_NOTE_MIN && folded.includes(note2);
   });
 }
 function pulseBodyProblem(body, pulse) {
