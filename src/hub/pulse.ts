@@ -363,11 +363,18 @@ function tokenHostIsX(token: string): boolean {
   }
 }
 
-/** True when `part` is already a URL, so its host has been parsed. */
+/**
+ * True when `part` is already a URL, so its host has been parsed.
+ * An unschemed token is tried with an `https://` prefix, which keeps
+ * `example.com//x.com/archive` inside example.com.
+ */
 function urlAlreadyParsed(part: string): boolean {
-  if (!SCHEME_PREFIX.test(part)) return false;
   try {
-    new URL(part);
+    if (SCHEME_PREFIX.test(part)) {
+      new URL(part);
+      return true;
+    }
+    new URL(`https://${part}`);
     return true;
   } catch {
     return false;

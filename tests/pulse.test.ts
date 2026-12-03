@@ -336,6 +336,9 @@ describe("pulse schema", () => {
     ["a file URL whose host is x.com", "See file://x.com/a today."],
     ["a search query that names x.com", "See example.com/search?q=x.com today."],
     ["an https search query that names x.com", "See https://example.com/search?q=x.com today."],
+    ["a hash that names x.com", "See #x.com today."],
+    ["an at-sign that names x.com", "See @x.com today."],
+    ["an at-sign path on another host", "See https://example.com/@x.com today."],
     ["braille blank U+2800 in the note", "Signal:\u2800economy tuning notes posted."],
     ["braille blank U+2800 in the host", "See https://x.com\u2800/someone today."],
   ])("rejects a summary that hides X text with %s", (_label, body) => {
@@ -347,6 +350,12 @@ describe("pulse schema", () => {
     expect(pulseBodyProblem("See https://x.com.evil.example/a today.", GOOD_PULSE)).toBe(false);
     expect(pulseBodyProblem("See https://example.com/x.com/archive today.", GOOD_PULSE)).toBe(false);
     expect(pulseBodyProblem("See https://example.com//x.com/archive today.", GOOD_PULSE)).toBe(false);
+    expect(pulseBodyProblem("See example.com//x.com/archive today.", GOOD_PULSE)).toBe(false);
+    expect(pulseBodyProblem("See example.com///x.com/archive today.", GOOD_PULSE)).toBe(false);
+    expect(pulseBodyProblem("See www.example.com//x.com/archive today.", GOOD_PULSE)).toBe(false);
+    expect(pulseBodyProblem("See https://example.com?q=/x.com today.", GOOD_PULSE)).toBe(false);
+    expect(pulseBodyProblem("See https://example.com?q=\\x.com today.", GOOD_PULSE)).toBe(false);
+    expect(pulseBodyProblem("See https://example.com?next=//x.com/a today.", GOOD_PULSE)).toBe(false);
     expect(pulseBodyProblem("See https://example.com\\x.com\\archive today.", GOOD_PULSE)).toBe(false);
     expect(pulseBodyProblem("See file:///x.com/a today.", GOOD_PULSE)).toBe(false);
     expect(pulseBodyProblem("See box.com:443/a today.", GOOD_PULSE)).toBe(false);
@@ -357,6 +366,16 @@ describe("pulse schema", () => {
     expect(pulseBodyProblem("See \u03c7.com today.", GOOD_PULSE)).toBe(false);
     expect(pulseBodyProblem("The fleet tournament opens Friday.", GOOD_PULSE)).toBe(false);
     expect(pulseBodyProblem("See %2e%63om today.", GOOD_PULSE)).toBe(false);
+  });
+
+  it("does not host-scan a note field", () => {
+    const note = "See https://x.com/someone/status/1 today.";
+    const pulse: PulseRecord = {
+      ...GOOD_PULSE,
+      happenings: GOOD_PULSE.happenings.map((row) => (row.source === "community" ? { ...row, note } : row)),
+    };
+    expect(parsePulse(pulse)?.happenings[0]?.note).toBe(note);
+    expect(pulseBodyProblem("Weekly pulse.", pulse)).toBe(false);
   });
 
   it("ignores a folded x_signal note shorter than 8 characters", () => {

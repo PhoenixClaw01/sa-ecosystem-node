@@ -26029,9 +26029,12 @@ function tokenHostIsX(token) {
   }
 }
 function urlAlreadyParsed(part) {
-  if (!SCHEME_PREFIX.test(part)) return false;
   try {
-    new URL(part);
+    if (SCHEME_PREFIX.test(part)) {
+      new URL(part);
+      return true;
+    }
+    new URL(`https://${part}`);
     return true;
   } catch {
     return false;
