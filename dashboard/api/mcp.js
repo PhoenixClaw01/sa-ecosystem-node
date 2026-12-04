@@ -35,10 +35,10 @@ function base58Encode(bytes) {
   for (let index = digits.length - 1; index >= 0; index -= 1) encoded += ALPHABET[digits[index] ?? 0] ?? "";
   return encoded;
 }
-function base58Decode(text2) {
-  if (text2.length === 0 || text2.length > 128) throw new Error("Invalid base58.");
+function base58Decode(text3) {
+  if (text3.length === 0 || text3.length > 128) throw new Error("Invalid base58.");
   const bytes = [0];
-  for (const char of text2) {
+  for (const char of text3) {
     const value = ALPHABET.indexOf(char);
     if (value < 0) throw new Error("Invalid base58.");
     let carry = value;
@@ -52,7 +52,7 @@ function base58Decode(text2) {
       carry >>= 8;
     }
   }
-  for (let index = 0; text2[index] === "1" && index < text2.length - 1; index += 1) bytes.push(0);
+  for (let index = 0; text3[index] === "1" && index < text3.length - 1; index += 1) bytes.push(0);
   return Uint8Array.from(bytes.reverse());
 }
 
@@ -112,6 +112,7 @@ function h2hFeedFor(request) {
   }
   const byPath = H2H_FEED_PATHS[url3.pathname];
   if (byPath) return byPath;
+  if (url3.pathname !== "/api/mcp") return null;
   const query = url3.searchParams.get("h2h");
   if (query !== null && Object.hasOwn(QUERY_FEEDS, query)) return QUERY_FEEDS[query] ?? null;
   return null;
@@ -135,15 +136,898 @@ async function h2hFeedResponse(request, feeds) {
       }
     });
   }
-  const text2 = `${JSON.stringify(body, null, 2)}
+  const text3 = `${JSON.stringify(body, null, 2)}
 `;
-  return new Response(request.method === "HEAD" ? null : text2, {
+  return new Response(request.method === "HEAD" ? null : text3, {
     status: 200,
     headers: {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "public, max-age=300, s-maxage=300"
     }
   });
+}
+
+// src/rate-limit.ts
+function retryAfterSeconds(windowMs) {
+  if (typeof windowMs !== "number" || !Number.isFinite(windowMs) || windowMs <= 0) return "60";
+  return String(Math.max(1, Math.ceil(windowMs / 1e3)));
+}
+var RATE_LIMIT_SWEEP_AT = 1e3;
+var RATE_LIMIT_MAX_BUCKETS = 1e4;
+function createRateLimiter(options) {
+  const buckets = /* @__PURE__ */ new Map();
+  const now = options.now ?? Date.now;
+  const maxBuckets = options.maxBuckets ?? RATE_LIMIT_MAX_BUCKETS;
+  function pruneExpired(time3) {
+    for (const [bucketKey, bucket] of buckets) {
+      if (time3 - bucket.windowStart >= options.windowMs) buckets.delete(bucketKey);
+    }
+  }
+  return {
+    windowMs: options.windowMs,
+    check(key) {
+      const time3 = now();
+      if (buckets.size >= RATE_LIMIT_SWEEP_AT) pruneExpired(time3);
+      const existing = buckets.get(key);
+      const expired = !existing || time3 - existing.windowStart >= options.windowMs;
+      if (expired) {
+        if (!existing && buckets.size >= maxBuckets) {
+          pruneExpired(time3);
+          if (buckets.size >= maxBuckets) {
+            return { allowed: false, limit: options.limit, remaining: 0, placeholder: true };
+          }
+        }
+        buckets.set(key, { windowStart: time3, count: 1 });
+        return {
+          allowed: true,
+          limit: options.limit,
+          remaining: Math.max(0, options.limit - 1),
+          placeholder: true
+        };
+      }
+      if (existing.count >= options.limit) {
+        return { allowed: false, limit: options.limit, remaining: 0, placeholder: true };
+      }
+      existing.count += 1;
+      return {
+        allowed: true,
+        limit: options.limit,
+        remaining: Math.max(0, options.limit - existing.count),
+        placeholder: true
+      };
+    }
+  };
+}
+function firstForwardedHop(value) {
+  const first = value?.split(",")[0]?.trim();
+  return first || void 0;
+}
+function rateLimitClientKey(input) {
+  if (input.trustProxy) {
+    const forwarded = firstForwardedHop(input.forwardedFor ?? void 0);
+    if (forwarded) return forwarded;
+  }
+  const remote = input.remoteAddress?.trim();
+  if (remote) return remote;
+  return "local";
+}
+function clientKeyFromRequest(request, trustProxy) {
+  const socket = request.socket;
+  return rateLimitClientKey({
+    forwardedFor: request.headers.get("x-forwarded-for"),
+    remoteAddress: socket?.remoteAddress,
+    trustProxy
+  });
+}
+
+// src/pulse-routes.ts
+var KEY_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$/;
+var PULSE_CSP = "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; sandbox";
+var SECURITY_HEADERS = {
+  "content-security-policy": PULSE_CSP,
+  "x-content-type-options": "nosniff",
+  "referrer-policy": "no-referrer",
+  "x-robots-tag": "noindex"
+};
+function pulseRouteFor(request) {
+  if (request.method !== "GET" && request.method !== "HEAD") return null;
+  let url3;
+  try {
+    url3 = new URL(request.url);
+  } catch {
+    return null;
+  }
+  if (url3.pathname === "/pulse.md") return { kind: "markdown" };
+  if (url3.pathname.startsWith("/go/")) return { kind: "go", key: decodeKey(url3.pathname.slice("/go/".length)) };
+  if (url3.pathname !== "/api/mcp") return null;
+  if (url3.searchParams.get("pulse") === "md") return { kind: "markdown" };
+  const query = url3.searchParams.get("go");
+  if (query !== null) return { kind: "go", key: decodeKey(query) };
+  return null;
+}
+function decodeKey(raw) {
+  let value;
+  try {
+    value = decodeURIComponent(raw);
+  } catch {
+    return null;
+  }
+  return KEY_PATTERN.test(value) ? value : null;
+}
+function isPrefetch(request) {
+  const purpose = `${request.headers.get("sec-purpose") ?? ""} ${request.headers.get("purpose") ?? ""} ${request.headers.get("x-moz") ?? ""}`.toLowerCase();
+  return purpose.includes("prefetch") || purpose.includes("prerender");
+}
+function text(request, status2, body, extra = {}) {
+  return new Response(request.method === "HEAD" ? null : body, {
+    status: status2,
+    headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store", ...SECURITY_HEADERS, ...extra }
+  });
+}
+async function pulseRouteResponse(request, routes, telemetry) {
+  const route = pulseRouteFor(request);
+  if (!route) return null;
+  if (routes.limiter) {
+    const decision = routes.limiter.check(clientKeyFromRequest(request, routes.trustProxy === true));
+    if (!decision.allowed) {
+      const seconds = retryAfterSeconds(routes.windowMs ?? routes.limiter.windowMs);
+      return text(request, 429, "Too many requests. Try again in a minute.\n", { "retry-after": seconds });
+    }
+  }
+  const userAgent = request.headers.get("user-agent");
+  if (route.kind === "markdown") {
+    let page;
+    try {
+      page = await routes.markdown();
+    } catch (error2) {
+      const message = error2 instanceof SafeClientError ? error2.message : "The pulse is unavailable right now. No data was returned.";
+      return text(request, 503, `${message}
+`, { "retry-after": "300" });
+    }
+    if (request.method === "GET") {
+      for (const key of page.listingKeys) {
+        telemetry?.receipt?.({ receipt: "lookup", listingKey: key, surface: "pulse_md", userAgent, headers: request.headers });
+      }
+    }
+    return new Response(request.method === "HEAD" ? null : page.markdown, {
+      status: 200,
+      headers: {
+        "content-type": "text/markdown; charset=utf-8",
+        "cache-control": "public, max-age=300, s-maxage=300",
+        ...SECURITY_HEADERS
+      }
+    });
+  }
+  if (route.key === null) return text(request, 404, "Not found.\n");
+  let target;
+  try {
+    target = await routes.resolveListing(route.key);
+  } catch {
+    return text(request, 503, "This link cannot be checked right now. No redirect was made.\n", { "retry-after": "300" });
+  }
+  if (!target) return text(request, 404, "Not found.\n");
+  if (request.method === "GET" && !isPrefetch(request)) {
+    telemetry?.receipt?.({ receipt: "click", listingKey: route.key, surface: "go", userAgent, headers: request.headers });
+  }
+  return new Response(null, {
+    status: 302,
+    headers: { location: target.url, "cache-control": "no-store", ...SECURITY_HEADERS }
+  });
+}
+
+// src/hub/github-archive.ts
+import { gunzipSync } from "node:zlib";
+var HUB_ARCHIVE_MAX_BYTES = 16 * 1024 * 1024;
+var HUB_ARCHIVE_UNCOMPRESSED_MAX_BYTES = 20 * 1024 * 1024;
+var HUB_FETCH_TIMEOUT_MS = 2e4;
+var COMMIT_PATTERN = /^[0-9a-f]{40}$/;
+var OWNER_PATTERN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/;
+var REPO_PATTERN = /^[A-Za-z0-9_][A-Za-z0-9._-]{0,99}$/;
+var HUB_ARCHIVE_MAX_FILES = 4096;
+var HUB_ARCHIVE_MAX_HEADERS = 8192;
+var MAX_PAX_BYTES = 8192;
+var MAX_HEADER_NAME = 512;
+var READ_ERROR = "The hub git store could not be read. No updates were returned.";
+var COMMIT_ERROR = "The hub store commit did not match the pin. No updates were returned.";
+var TOO_MANY = "The hub archive has too many entries. No updates were returned.";
+function parseGithubRepo(repo) {
+  if (!repo.startsWith("https://") || repo.startsWith("-") || /\s/.test(repo)) return null;
+  let parsed;
+  try {
+    parsed = new URL(repo);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== "https:" || parsed.hostname !== "github.com") return null;
+  if (parsed.username || parsed.password || parsed.search || parsed.hash || parsed.port) return null;
+  const match = /^\/([A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?)\/([A-Za-z0-9_][A-Za-z0-9._-]{0,99})(?:\.git)?\/?$/.exec(
+    parsed.pathname
+  );
+  if (!match) return null;
+  const owner = match[1] ?? "";
+  let name = match[2] ?? "";
+  if (name.toLowerCase().endsWith(".git")) name = name.slice(0, -4);
+  if (!OWNER_PATTERN.test(owner) || !REPO_PATTERN.test(name) || name.includes("..") || name.endsWith(".")) return null;
+  return { owner, name };
+}
+async function fetchGithubArchive(repo, commit, maxFileBytes, fetchImpl) {
+  if (!COMMIT_PATTERN.test(commit)) refuse(COMMIT_ERROR);
+  const parsed = parseGithubRepo(repo);
+  if (!parsed) refuse(READ_ERROR);
+  const signal = AbortSignal.timeout(HUB_FETCH_TIMEOUT_MS);
+  const first = archiveUrl(parsed, commit, 0);
+  const second = archiveUrl(parsed, commit, 1);
+  let response;
+  try {
+    response = await fetchImpl(first, fetchInit(signal));
+  } catch {
+    refuse(READ_ERROR);
+  }
+  if (isRedirect(response.status)) {
+    const location = response.headers.get("location");
+    if (!location || !codeloadRedirectAllowed(location, parsed, commit)) refuse(READ_ERROR);
+    try {
+      response = await fetchImpl(second, fetchInit(signal));
+    } catch {
+      refuse(READ_ERROR);
+    }
+  }
+  if (isRedirect(response.status) || response.status !== 200) refuse(READ_ERROR);
+  const disposition = response.headers.get("content-disposition");
+  if (disposition !== null) {
+    if (disposition.length > 500) refuse(READ_ERROR);
+    const filename = /filename="?([^";]+)"?/i.exec(disposition)?.[1];
+    if (!filename || !filename.endsWith(`-${commit}.tar.gz`)) refuse(COMMIT_ERROR);
+  }
+  let compressed;
+  try {
+    compressed = await readLimited(response, HUB_ARCHIVE_MAX_BYTES);
+  } catch (error2) {
+    if (error2 instanceof SafeClientError) throw error2;
+    refuse(READ_ERROR);
+  }
+  let uncompressed;
+  try {
+    uncompressed = gunzipSync(compressed, { maxOutputLength: HUB_ARCHIVE_UNCOMPRESSED_MAX_BYTES });
+  } catch {
+    refuse(READ_ERROR);
+  }
+  const entries = parseTar(uncompressed, maxFileBytes);
+  return { files: filesForCommit(entries, commit), sourceUrl: repo };
+}
+function fetchInit(signal) {
+  return {
+    method: "GET",
+    redirect: "manual",
+    cache: "no-store",
+    credentials: "omit",
+    signal,
+    headers: {
+      accept: "application/gzip",
+      "user-agent": "sa-ecosystem-node"
+    }
+  };
+}
+function archiveUrl(repo, commit, hop) {
+  const owner = encodeURIComponent(repo.owner);
+  const name = encodeURIComponent(repo.name);
+  if (hop === 0) return `https://github.com/${owner}/${name}/archive/${commit}.tar.gz`;
+  return `https://codeload.github.com/${owner}/${name}/tar.gz/${commit}`;
+}
+function codeloadRedirectAllowed(location, repo, commit) {
+  let parsed;
+  try {
+    parsed = new URL(location);
+  } catch {
+    return false;
+  }
+  if (parsed.username || parsed.password || parsed.search || parsed.hash || parsed.port) return false;
+  if (parsed.protocol !== "https:" || parsed.hostname !== "codeload.github.com") return false;
+  const parts = parsed.pathname.split("/");
+  if (parts.length !== 5 || parts[0] !== "" || parts[3] !== "tar.gz" || parts[4] !== commit) return false;
+  const owner = parts[1] ?? "";
+  const name = parts[2] ?? "";
+  return owner.toLowerCase() === repo.owner.toLowerCase() && name.toLowerCase() === repo.name.toLowerCase();
+}
+function isRedirect(status2) {
+  return status2 === 301 || status2 === 302 || status2 === 303 || status2 === 307 || status2 === 308;
+}
+async function readLimited(response, max) {
+  const declared = response.headers.get("content-length");
+  if (declared !== null) {
+    if (!/^[0-9]+$/.test(declared)) refuse(READ_ERROR);
+    const size = Number(declared);
+    if (!Number.isSafeInteger(size) || size > max) refuse(READ_ERROR);
+  }
+  const body = response.body;
+  if (!body) refuse(READ_ERROR);
+  const reader = body.getReader();
+  const chunks = [];
+  let total = 0;
+  for (; ; ) {
+    const next = await reader.read();
+    if (next.done) break;
+    total += next.value.byteLength;
+    if (total > max) {
+      await reader.cancel().catch(() => void 0);
+      refuse(READ_ERROR);
+    }
+    chunks.push(next.value);
+  }
+  return Buffer.concat(chunks, total);
+}
+function parseTar(buffer, maxFileBytes) {
+  let offset = 0;
+  let headers = 0;
+  let files = 0;
+  let pendingName = null;
+  let comment = null;
+  const entries = [];
+  while (offset < buffer.length) {
+    if (offset + 512 > buffer.length) refuse(READ_ERROR);
+    const header = buffer.subarray(offset, offset + 512);
+    offset += 512;
+    if (isZero(header)) {
+      const next = buffer.subarray(offset, offset + 512);
+      if (next.length === 512 && isZero(next)) {
+        offset += 512;
+        break;
+      }
+      if (next.length === 0) break;
+      refuse(READ_ERROR);
+    }
+    const stored = readOctal(header, 148, 8);
+    if (stored === null || stored !== headerChecksum(header)) refuse(READ_ERROR);
+    headers += 1;
+    if (headers > HUB_ARCHIVE_MAX_HEADERS) refuse(TOO_MANY);
+    if ((header[124] & 128) !== 0) refuse(READ_ERROR);
+    const size = readOctal(header, 124, 12);
+    if (size === null || size > buffer.length - offset) refuse(READ_ERROR);
+    const payload = buffer.subarray(offset, offset + size);
+    offset += size;
+    const padding = size % 512 === 0 ? 0 : 512 - size % 512;
+    if (offset + padding > buffer.length) refuse(READ_ERROR);
+    offset += padding;
+    const type = header[156] === 0 ? "0" : String.fromCharCode(header[156] ?? 0);
+    if (type === "g") {
+      if (size > MAX_PAX_BYTES) refuse(READ_ERROR);
+      const records = parsePax(payload);
+      if (records.has("size") || records.has("path") || records.has("linkpath")) refuse(READ_ERROR);
+      const value = records.get("comment");
+      if (value !== void 0) {
+        if (comment !== null && comment !== value) refuse(COMMIT_ERROR);
+        comment = value;
+      }
+      continue;
+    }
+    if (type === "x" || type === "L") {
+      if (size > MAX_PAX_BYTES) refuse(READ_ERROR);
+      if (type === "x") {
+        const records = parsePax(payload);
+        if (records.has("size")) refuse(READ_ERROR);
+        const name2 = records.get("path");
+        if (name2 !== void 0 && name2.length > MAX_HEADER_NAME) refuse(READ_ERROR);
+        pendingName = name2 ?? null;
+      } else {
+        const name2 = payload.toString("utf8").replace(/\0+$/g, "");
+        if (name2.length > MAX_HEADER_NAME) refuse(READ_ERROR);
+        pendingName = name2;
+      }
+      continue;
+    }
+    if (type !== "0" && type !== "5") refuse(READ_ERROR);
+    const ustarName = tarName(header);
+    const name = pendingName ?? ustarName;
+    pendingName = null;
+    if (name.length > MAX_HEADER_NAME) refuse(READ_ERROR);
+    const segments = safeSegments(name);
+    if (!segments) refuse(READ_ERROR);
+    if (type === "5") {
+      entries.push({ segments, bytes: null, directory: true });
+      continue;
+    }
+    files += 1;
+    if (files > HUB_ARCHIVE_MAX_FILES) refuse(TOO_MANY);
+    entries.push({
+      segments,
+      bytes: size > maxFileBytes ? null : Buffer.from(payload),
+      directory: false
+    });
+  }
+  if (offset < buffer.length && !isZero(buffer.subarray(offset))) refuse(READ_ERROR);
+  return { comment, entries };
+}
+function filesForCommit(parsed, commit) {
+  if (parsed.comment !== commit) refuse(COMMIT_ERROR);
+  const prefix = new RegExp(`^[A-Za-z0-9._-]{1,100}-${commit}$`);
+  let root = null;
+  const files = /* @__PURE__ */ new Map();
+  for (const entry of parsed.entries) {
+    const first = entry.segments[0];
+    if (!first || !prefix.test(first)) refuse(COMMIT_ERROR);
+    if (root === null) root = first;
+    if (first !== root) refuse(COMMIT_ERROR);
+    if (entry.directory || entry.segments.length === 1) continue;
+    const relative = entry.segments.slice(1).join("/");
+    if (relative.length > 200) refuse(READ_ERROR);
+    if (files.has(relative)) refuse(READ_ERROR);
+    files.set(relative, entry.bytes);
+  }
+  if (root === null) refuse(COMMIT_ERROR);
+  return files;
+}
+function safeSegments(name) {
+  if (name.length === 0 || name.includes("\\") || /[\0\r\n]/.test(name) || name.startsWith("/")) return null;
+  const trimmed = name.endsWith("/") ? name.slice(0, -1) : name;
+  if (trimmed.length === 0) return null;
+  const segments = trimmed.split("/");
+  if (segments.some((segment) => segment === "" || segment === "." || segment === ".." || segment === ".git")) return null;
+  return segments;
+}
+function tarName(header) {
+  const name = textField(header, 0, 100);
+  const prefix = textField(header, 345, 155);
+  if (name === null || prefix === null) refuse(READ_ERROR);
+  return prefix.length > 0 ? `${prefix}/${name}` : name;
+}
+function textField(header, start, length) {
+  let end = start;
+  const stop = start + length;
+  while (end < stop && header[end] !== 0) end += 1;
+  const value = header.toString("utf8", start, end);
+  if (value.includes("\0")) return null;
+  return value;
+}
+function parsePax(body) {
+  const records = /* @__PURE__ */ new Map();
+  let offset = 0;
+  while (offset < body.length && body[offset] !== 0) {
+    let space = offset;
+    while (space < body.length && body[space] !== 32) space += 1;
+    if (space >= body.length) refuse(READ_ERROR);
+    const lengthText = body.toString("utf8", offset, space);
+    if (!/^[0-9]+$/.test(lengthText)) refuse(READ_ERROR);
+    const length = Number(lengthText);
+    if (!Number.isInteger(length) || length < 4 || offset + length > body.length) refuse(READ_ERROR);
+    const record4 = body.toString("utf8", offset, offset + length);
+    if (!record4.endsWith("\n")) refuse(READ_ERROR);
+    const eq = record4.indexOf("=");
+    const keyStart = space - offset + 1;
+    if (eq <= keyStart) refuse(READ_ERROR);
+    const key = record4.slice(keyStart, eq);
+    const value = record4.slice(eq + 1, -1);
+    if (key.length === 0 || key.includes("\0") || value.includes("\0")) refuse(READ_ERROR);
+    records.set(key, value);
+    offset += length;
+  }
+  return records;
+}
+function headerChecksum(header) {
+  let sum = 0;
+  for (let index = 0; index < 512; index += 1) {
+    sum += index >= 148 && index < 156 ? 32 : header[index] ?? 0;
+  }
+  return sum;
+}
+function readOctal(header, start, length) {
+  let end = start;
+  const stop = start + length;
+  while (end < stop && header[end] !== 0 && header[end] !== 32) end += 1;
+  if (end === start) return null;
+  let value = 0;
+  for (let index = start; index < end; index += 1) {
+    const byte = header[index] ?? 0;
+    if (byte < 48 || byte > 55) return null;
+    value = value * 8 + (byte - 48);
+    if (!Number.isSafeInteger(value)) return null;
+  }
+  return value;
+}
+function isZero(buffer) {
+  for (const byte of buffer) {
+    if (byte !== 0) return false;
+  }
+  return true;
+}
+function refuse(message) {
+  throw new SafeClientError(message);
+}
+
+// src/hub/https-url.ts
+import { isIP } from "node:net";
+function hasForbiddenCharacter(value) {
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code <= 31 || code === 127 || code === 133 || code === 65279) return true;
+    if (code >= 8203 && code <= 8207) return true;
+    if (code === 8232 || code === 8233) return true;
+    if (code >= 8234 && code <= 8238) return true;
+    if (code >= 8294 && code <= 8297) return true;
+  }
+  return false;
+}
+function isDottedPublicHost(hostname) {
+  const bare = hostname.startsWith("[") && hostname.endsWith("]") ? hostname.slice(1, -1) : hostname;
+  if (isIP(hostname) !== 0 || isIP(bare) !== 0) return false;
+  const host = hostname.toLowerCase();
+  if (host === "localhost" || host.endsWith(".localhost")) return false;
+  const labels = host.split(".");
+  if (labels.length < 2 || labels.some((label) => label.length === 0)) return false;
+  return true;
+}
+function isPublicHttpsUrl(value) {
+  if (typeof value !== "string" || value.length === 0 || value.length > 500 || value !== value.trim()) return false;
+  if (hasForbiddenCharacter(value) || value.includes("\\") || !value.startsWith("https://")) return false;
+  let parsed;
+  try {
+    parsed = new URL(value);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== "https:" || value !== parsed.href) return false;
+  if (parsed.username || parsed.password) return false;
+  return isDottedPublicHost(parsed.hostname);
+}
+
+// src/stubs/hub-update.ts
+var ECOSYSTEM_CATEGORIES = [
+  "ip_and_business",
+  "creators",
+  "developers_and_tools",
+  "guilds_and_dacs",
+  "events"
+];
+
+// src/hub/listing.ts
+var IMAGE_ALT_MAX = 140;
+var RELATIVE_IMAGE_MAX = 200;
+var RELATIVE_IMAGE_PATH = /^[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/;
+var IMAGE_EXTENSION = /\.(png|jpe?g|webp)$/i;
+var LISTING_STREAMS = ["referral", "hybrid", "irl", "player"];
+var LISTING_STATUSES = ["available", "sold_out", "inquire_only", "paused", "withdrawn"];
+var OWNERSHIP_PROOF_METHODS = ["wallet_signed", "site_code", "signer_review"];
+var MAX_LISTING_DAYS = 90;
+var DAY_MS = 864e5;
+var DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+var LISTING_KEYS = /* @__PURE__ */ new Set([
+  "asOf",
+  "category",
+  "disclosure",
+  "expiresAt",
+  "image",
+  "listingId",
+  "offerText",
+  "owner",
+  "ownershipProof",
+  "status",
+  "stream",
+  "title",
+  "url",
+  "verifyLiveNote"
+]);
+var REQUIRED_KEYS = ["asOf", "category", "expiresAt", "owner", "status", "stream", "title", "url"];
+function parseListing(value) {
+  const inspected = inspectListing(value);
+  return inspected.ok ? inspected.listing : null;
+}
+function inspectListing(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return { ok: false, reason: "malformed" };
+  const record4 = value;
+  const keys = Object.keys(record4);
+  if (keys.some((key) => !LISTING_KEYS.has(key))) return { ok: false, reason: "unknown_field" };
+  if (REQUIRED_KEYS.some((key) => !keys.includes(key))) return { ok: false, reason: "malformed" };
+  if (!isStream(record4.stream) || !isCategory(record4.category) || !isStatus(record4.status)) {
+    return { ok: false, reason: "malformed" };
+  }
+  const title = plainText(record4.title, 160);
+  const owner = plainText(record4.owner, 120);
+  if (!title || !owner || !validUrl(record4.url)) return { ok: false, reason: "malformed" };
+  if (typeof record4.asOf !== "string" || typeof record4.expiresAt !== "string") return { ok: false, reason: "malformed" };
+  if (utcMidnight(record4.asOf) === null || utcMidnight(record4.expiresAt) === null) return { ok: false, reason: "malformed" };
+  const days = spanDays(record4.asOf, record4.expiresAt);
+  if (days === null || days < 0 || days > MAX_LISTING_DAYS) return { ok: false, reason: "expiry_window" };
+  const offerText = optionalText(record4, keys, "offerText", 500);
+  if (!offerText.ok) return { ok: false, reason: "malformed" };
+  const verifyLiveNote = optionalText(record4, keys, "verifyLiveNote", 500);
+  if (!verifyLiveNote.ok) return { ok: false, reason: "malformed" };
+  if (record4.stream === "referral" && !keys.includes("disclosure")) return { ok: false, reason: "referral_disclosure" };
+  let disclosure;
+  if (keys.includes("disclosure")) {
+    const text3 = plainText(record4.disclosure, 500);
+    if (!text3) return { ok: false, reason: record4.stream === "referral" ? "referral_disclosure" : "malformed" };
+    disclosure = text3;
+  }
+  let ownershipProof;
+  if (keys.includes("ownershipProof")) {
+    const proof = inspectProof(record4.ownershipProof);
+    if (!proof.ok) return proof;
+    ownershipProof = proof.proof;
+  }
+  let listingId;
+  if (keys.includes("listingId")) {
+    if (typeof record4.listingId !== "string" || !LISTING_ID_PATTERN.test(record4.listingId)) {
+      return { ok: false, reason: "malformed" };
+    }
+    listingId = record4.listingId;
+  }
+  let image;
+  if (keys.includes("image")) {
+    const parsed = inspectImage(record4.image);
+    if (!parsed.ok) return parsed;
+    image = parsed.image;
+  }
+  return {
+    ok: true,
+    listing: {
+      stream: record4.stream,
+      category: record4.category,
+      title,
+      owner,
+      url: record4.url,
+      ...offerText.text ? { offerText: offerText.text } : {},
+      ...verifyLiveNote.text ? { verifyLiveNote: verifyLiveNote.text } : {},
+      status: record4.status,
+      ...disclosure ? { disclosure } : {},
+      asOf: record4.asOf,
+      expiresAt: record4.expiresAt,
+      ...ownershipProof ? { ownershipProof } : {},
+      ...image ? { image } : {},
+      ...listingId ? { listingId } : {}
+    }
+  };
+}
+var LISTING_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$/;
+function listingIdentity(listing) {
+  if (listing.listingId) return `id:${listing.listingId}`;
+  return `fallback:${listing.stream}|${listing.category}|${foldListingText(listing.title)}|${foldListingText(listing.owner)}`;
+}
+function foldListingText(value) {
+  return value.trim().toLowerCase().replace(/\s+/g, " ");
+}
+function copyListing(listing) {
+  return {
+    stream: listing.stream,
+    category: listing.category,
+    title: listing.title,
+    owner: listing.owner,
+    url: listing.url,
+    ...listing.offerText ? { offerText: listing.offerText } : {},
+    ...listing.verifyLiveNote ? { verifyLiveNote: listing.verifyLiveNote } : {},
+    status: listing.status,
+    ...listing.disclosure ? { disclosure: listing.disclosure } : {},
+    asOf: listing.asOf,
+    expiresAt: listing.expiresAt,
+    ...listing.ownershipProof ? { ownershipProof: { method: listing.ownershipProof.method, evidenceRef: listing.ownershipProof.evidenceRef } } : {},
+    ...listing.image ? { image: copyImage(listing.image) } : {},
+    ...listing.listingId ? { listingId: listing.listingId } : {}
+  };
+}
+function listingCanonical(listing) {
+  const document = {
+    asOf: listing.asOf,
+    category: listing.category,
+    expiresAt: listing.expiresAt,
+    owner: listing.owner,
+    status: listing.status,
+    stream: listing.stream,
+    title: listing.title,
+    url: listing.url
+  };
+  if (listing.disclosure) document.disclosure = listing.disclosure;
+  if (listing.offerText) document.offerText = listing.offerText;
+  if (listing.ownershipProof) {
+    document.ownershipProof = { method: listing.ownershipProof.method, evidenceRef: listing.ownershipProof.evidenceRef };
+  }
+  if (listing.verifyLiveNote) document.verifyLiveNote = listing.verifyLiveNote;
+  if (listing.listingId) document.listingId = listing.listingId;
+  if (listing.image) document.image = imageCanonical(listing.image);
+  return document;
+}
+function utcDateStamp(now) {
+  return now.toISOString().slice(0, 10);
+}
+function listingReceiptKey(listing) {
+  if (listing.stream === "player") return null;
+  const key = listing.listingId ?? listing.id;
+  return LISTING_ID_PATTERN.test(key) ? key : null;
+}
+function signedMeaning(displayName) {
+  const who = displayName ? displayName : "an allowlisted wallet";
+  return `Signed by ${who}. This signature means that signer published this listing. It does not move money, and this node never handles payment.`;
+}
+function claimantSignedMeaning() {
+  return "Signed by the claimant for this listing. This signature does not move money, and this node never handles payment.";
+}
+function projectListings(updates, query, labels, today, pin = null) {
+  const byIdentity = /* @__PURE__ */ new Map();
+  for (const update of updates) {
+    const listing = update.listing;
+    const key = listingIdentity(listing);
+    if (listing.status === "withdrawn") {
+      byIdentity.delete(key);
+      continue;
+    }
+    const signerDisplayName = labels.get(update.signer) ?? null;
+    const expired = listing.expiresAt < today;
+    byIdentity.set(key, {
+      id: update.id,
+      created_at: update.created_at,
+      hash: update.hash,
+      expired,
+      stream: listing.stream,
+      category: listing.category,
+      title: listing.title,
+      owner: listing.owner,
+      url: listing.url,
+      ...listing.offerText ? { offerText: listing.offerText } : {},
+      ...listing.verifyLiveNote ? { verifyLiveNote: listing.verifyLiveNote } : {},
+      status: listing.status,
+      ...listing.disclosure ? { disclosure: listing.disclosure } : {},
+      asOf: listing.asOf,
+      expiresAt: listing.expiresAt,
+      ...listing.ownershipProof ? { ownershipProof: { method: listing.ownershipProof.method, evidenceRef: listing.ownershipProof.evidenceRef } } : {},
+      ...listing.listingId ? { listingId: listing.listingId } : {},
+      ...listing.image ? { image: viewImage(listing.image, pin) } : {},
+      signer: update.signer,
+      signerDisplayName,
+      signedBy: [...update.signedBy],
+      approvedBy: [...update.approvedBy],
+      signedMeaning: update.claimant ? claimantSignedMeaning() : signedMeaning(signerDisplayName),
+      selfApproved: update.selfApproved,
+      ...update.claimed ? { claimed: true } : {}
+    });
+  }
+  const rows2 = [];
+  for (const row of byIdentity.values()) {
+    if (query.stream && row.stream !== query.stream) continue;
+    if (query.category && row.category !== query.category) continue;
+    if (query.status && row.status !== query.status) continue;
+    if (row.expired && !query.includeExpired) continue;
+    rows2.push(row);
+  }
+  return rows2;
+}
+function inspectProof(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return { ok: false, reason: "malformed" };
+  const record4 = value;
+  const keys = Object.keys(record4);
+  if (keys.some((key) => key !== "method" && key !== "evidenceRef")) return { ok: false, reason: "unknown_field" };
+  if (keys.length !== 2) return { ok: false, reason: "malformed" };
+  if (!isProofMethod(record4.method)) return { ok: false, reason: "malformed" };
+  const evidenceRef = plainText(record4.evidenceRef, 300);
+  if (!evidenceRef) return { ok: false, reason: "malformed" };
+  return { ok: true, proof: { method: record4.method, evidenceRef } };
+}
+function optionalText(record4, keys, key, max) {
+  if (!keys.includes(key)) return { ok: true };
+  const text3 = plainText(record4[key], max);
+  if (!text3) return { ok: false };
+  return { ok: true, text: text3 };
+}
+function hasForbiddenCharacter2(value) {
+  for (let index = 0; index < value.length; index += 1) {
+    const code = value.charCodeAt(index);
+    if (code <= 31 || code === 127 || code === 133 || code === 65279) return true;
+    if (code >= 8203 && code <= 8207) return true;
+    if (code === 8232 || code === 8233) return true;
+    if (code >= 8234 && code <= 8238) return true;
+    if (code >= 8294 && code <= 8297) return true;
+  }
+  return false;
+}
+function plainText(value, max) {
+  if (typeof value !== "string") return null;
+  if (value.length === 0 || value.length > max || value !== value.trim()) return null;
+  if (hasForbiddenCharacter2(value)) return null;
+  return value;
+}
+function validUrl(value) {
+  return isPublicHttpsUrl(value);
+}
+var IMAGE_KEYS = /* @__PURE__ */ new Set(["alt", "link", "url"]);
+function inspectImage(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return { ok: false, reason: "malformed" };
+  const record4 = value;
+  const keys = Object.keys(record4);
+  if (keys.some((key) => !IMAGE_KEYS.has(key))) return { ok: false, reason: "unknown_field" };
+  if (!keys.includes("url") || !keys.includes("alt")) return { ok: false, reason: "malformed" };
+  const alt = plainText(record4.alt, IMAGE_ALT_MAX);
+  if (!alt || !isImageReference(record4.url)) return { ok: false, reason: "malformed" };
+  if (keys.includes("link")) {
+    if (!validUrl(record4.link)) return { ok: false, reason: "malformed" };
+    return { ok: true, image: { url: record4.url, alt, link: record4.link } };
+  }
+  return { ok: true, image: { url: record4.url, alt } };
+}
+function copyImage(image) {
+  return { url: image.url, alt: image.alt, ...image.link ? { link: image.link } : {} };
+}
+function imageCanonical(image) {
+  return image.link ? { alt: image.alt, url: image.url, link: image.link } : { alt: image.alt, url: image.url };
+}
+function pinnedHubLogoUrl(value, pin) {
+  if (!pin || !/^[0-9a-f]{40}$/.test(pin.commit)) return null;
+  const repo = parseGithubRepo(pin.repo);
+  if (!repo) return null;
+  let parsed;
+  try {
+    parsed = new URL(value);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== "https:" || parsed.hostname !== "raw.githubusercontent.com") return null;
+  if (parsed.username || parsed.password || parsed.search || parsed.hash || parsed.port) return null;
+  if (value !== parsed.href) return null;
+  const prefix = `/${repo.owner}/${repo.name}/${pin.commit}/`;
+  if (!parsed.pathname.startsWith(prefix)) return null;
+  const file = parsed.pathname.slice(prefix.length);
+  if (!isRelativeImagePath(file)) return null;
+  return value;
+}
+function resolveImageUrl(url3, pin) {
+  if (!pin || !isRelativeImagePath(url3) || !/^[0-9a-f]{40}$/.test(pin.commit)) return null;
+  const repo = parseGithubRepo(pin.repo);
+  if (!repo) return null;
+  const resolved = `https://raw.githubusercontent.com/${repo.owner}/${repo.name}/${pin.commit}/${url3}`;
+  return isHttpsImageUrl(resolved) ? resolved : null;
+}
+function viewImage(image, pin) {
+  const src = resolveImageUrl(image.url, pin);
+  return { ...copyImage(image), ...src ? { src } : {} };
+}
+function isImageReference(value) {
+  return typeof value === "string" && (isHttpsImageUrl(value) || isRelativeImagePath(value));
+}
+function isHttpsImageUrl(value) {
+  if (!isPublicHttpsUrl(value)) return false;
+  let parsed;
+  try {
+    parsed = new URL(value);
+  } catch {
+    return false;
+  }
+  if (parsed.search || parsed.hash) return false;
+  return imagePathOk(parsed.pathname);
+}
+function isRelativeImagePath(value) {
+  if (value.length === 0 || value.length > RELATIVE_IMAGE_MAX) return false;
+  if (value.includes("%") || value.includes("\\") || !RELATIVE_IMAGE_PATH.test(value)) return false;
+  const segments = value.split("/");
+  if (segments.some((segment) => segment === "." || segment === ".." || segment === ".git")) return false;
+  return imagePathOk(value);
+}
+function imagePathOk(path4) {
+  const lower = path4.toLowerCase();
+  if (lower.includes(".svg")) return false;
+  return IMAGE_EXTENSION.test(path4);
+}
+function utcMidnight(value) {
+  if (!DATE_PATTERN.test(value)) return null;
+  const year = Number(value.slice(0, 4));
+  const month2 = Number(value.slice(5, 7));
+  const day = Number(value.slice(8, 10));
+  const time3 = Date.UTC(year, month2 - 1, day);
+  const date4 = new Date(time3);
+  if (date4.getUTCFullYear() !== year || date4.getUTCMonth() !== month2 - 1 || date4.getUTCDate() !== day) return null;
+  return time3;
+}
+function spanDays(asOf, expiresAt) {
+  const start = utcMidnight(asOf);
+  const end = utcMidnight(expiresAt);
+  if (start === null || end === null) return null;
+  return Math.round((end - start) / DAY_MS);
+}
+function isStream(value) {
+  return typeof value === "string" && LISTING_STREAMS.includes(value);
+}
+function isStatus(value) {
+  return typeof value === "string" && LISTING_STATUSES.includes(value);
+}
+function isCategory(value) {
+  return typeof value === "string" && ECOSYSTEM_CATEGORIES.includes(value);
+}
+function isProofMethod(value) {
+  return typeof value === "string" && OWNERSHIP_PROOF_METHODS.includes(value);
 }
 
 // src/tool-names.ts
@@ -160,6 +1044,7 @@ var READ_ONLY_TOOLS = [
   "list_categories",
   "hub_updates",
   "list_listings",
+  "ecosystem_pulse",
   "search_hub",
   "claim_status",
   "list_c4_markers",
@@ -262,6 +1147,14 @@ var TELEMETRY_META_FIELDS = [
   "anchored",
   "story_status"
 ];
+var RECEIPT_EVENT = "listing_receipt";
+var RECEIPT_KINDS = ["lookup", "click"];
+var RECEIPT_SURFACES = ["list_listings", "search_hub", "ecosystem_pulse", "pulse_md", "go"];
+var RECEIPT_MAX_PER_CALL = 50;
+var RECEIPT_KEY_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$/;
+var RECEIPT_TOOLS = /* @__PURE__ */ new Set(["list_listings", "search_hub", "ecosystem_pulse"]);
+var RECEIPT_KIND_SET = new Set(RECEIPT_KINDS);
+var RECEIPT_SURFACE_SET = new Set(RECEIPT_SURFACES);
 var DEFAULT_TIMEOUT_MS = 1500;
 var MIN_TIMEOUT_MS = 100;
 var MAX_TIMEOUT_MS = 3e3;
@@ -289,6 +1182,7 @@ var KINDS = /* @__PURE__ */ new Set([
   "claim",
   "attestation",
   "reputation-link",
+  "pulse",
   "all"
 ]);
 var DIRECTIONS = /* @__PURE__ */ new Set(["in", "out", "all"]);
@@ -335,6 +1229,7 @@ function readTelemetryConfig(env = process.env, options) {
       env: coarseEnv(env),
       timeoutMs: timeoutMs(env.MCP_TELEMETRY_TIMEOUT_MS),
       rest: false,
+      ...receiptConfig(env),
       fetch: options.fetch ?? globalThis.fetch,
       sink: options.sink,
       write,
@@ -361,6 +1256,19 @@ function createToolTelemetry(options) {
   const config2 = readTelemetryConfig(options?.env ?? process.env, options);
   if (!config2) return disabledTelemetry();
   let chain = Promise.resolve();
+  const sendReceipt = (event) => {
+    try {
+      send(
+        config2,
+        event,
+        (work) => {
+          chain = chain.then(() => work).catch(() => void 0);
+        },
+        { url: config2.receiptsUrl, rest: config2.receiptsRest }
+      );
+    } catch {
+    }
+  };
   const telemetry = {
     enabled: true,
     sinkKind: config2.kind,
@@ -391,6 +1299,16 @@ function createToolTelemetry(options) {
                 chain = chain.then(() => work).catch(() => void 0);
               });
             }
+            if (config2.receipts && classified.outcome === "ok" && RECEIPT_TOOLS.has(call.tool)) {
+              for (const key of listingKeysIn(call.tool, payloadResult(message))) {
+                const receipt = sealReceipt(
+                  { receipt: "lookup", listingKey: key, surface: call.tool, clientFamily: call.clientFamily, selfTraffic: call.selfTraffic },
+                  config2.env,
+                  calledAt
+                );
+                if (receipt) sendReceipt(receipt);
+              }
+            }
           } catch {
           }
         }
@@ -419,9 +1337,33 @@ function createToolTelemetry(options) {
       } catch {
       }
     },
+    receipt(input) {
+      try {
+        if (!config2.receipts) return;
+        const receipt = sealReceipt(
+          {
+            receipt: input.receipt,
+            listingKey: input.listingKey,
+            surface: input.surface,
+            clientFamily: clientFamily(input.userAgent),
+            selfTraffic: isSelfTraffic(input.headers ?? null, input.userAgent)
+          },
+          config2.env,
+          (/* @__PURE__ */ new Date()).toISOString()
+        );
+        if (receipt) sendReceipt(receipt);
+      } catch {
+      }
+    },
     settled: () => chain
   };
   return telemetry;
+}
+function receiptConfig(env) {
+  const flag = env.MCP_TELEMETRY_RECEIPTS?.trim().toLowerCase() ?? "";
+  const off = flag === "off" || flag === "0" || flag === "false" || flag === "noop";
+  const url3 = off ? null : sinkUrl(env.MCP_TELEMETRY_RECEIPTS_URL);
+  return { receipts: !off, receiptsUrl: url3, receiptsRest: url3 ? restTable(url3) : false };
 }
 function resolveRequestWaitUntil() {
   try {
@@ -465,13 +1407,13 @@ function argumentMeta(tool2, args) {
   return meta2;
 }
 function clientFamily(userAgent) {
-  const text2 = (userAgent ?? "").slice(0, 300).toLowerCase();
-  if (text2.includes("cursor")) return "cursor";
-  if (text2.includes("claude")) return "claude";
-  if (text2.includes("vscode") || text2.includes("visual studio code")) return "vscode";
-  if (text2.includes("chatgpt") || text2.includes("openai")) return "chatgpt";
-  if (text2.includes("mozilla") || text2.includes("chrome") || text2.includes("safari") || text2.includes("firefox")) return "browser";
-  if (text2.includes("node")) return "node";
+  const text3 = (userAgent ?? "").slice(0, 300).toLowerCase();
+  if (text3.includes("cursor")) return "cursor";
+  if (text3.includes("claude")) return "claude";
+  if (text3.includes("vscode") || text3.includes("visual studio code")) return "vscode";
+  if (text3.includes("chatgpt") || text3.includes("openai")) return "chatgpt";
+  if (text3.includes("mozilla") || text3.includes("chrome") || text3.includes("safari") || text3.includes("firefox")) return "browser";
+  if (text3.includes("node")) return "node";
   return "unknown";
 }
 function disabledTelemetry() {
@@ -485,6 +1427,8 @@ function disabledTelemetry() {
     },
     noteStatus() {
     },
+    receipt() {
+    },
     settled: () => Promise.resolve()
   };
 }
@@ -496,6 +1440,7 @@ function stdoutConfig(env, options, write) {
     env: coarseEnv(env),
     timeoutMs: timeoutMs(env.MCP_TELEMETRY_TIMEOUT_MS),
     rest: false,
+    ...receiptConfig(env),
     fetch: options?.fetch ?? globalThis.fetch,
     write,
     waitUntil: options?.waitUntil
@@ -509,6 +1454,7 @@ function httpConfig(env, url3, kind, options, write) {
     env: coarseEnv(env),
     timeoutMs: timeoutMs(env.MCP_TELEMETRY_TIMEOUT_MS),
     rest: restTable(url3),
+    ...receiptConfig(env),
     fetch: options?.fetch ?? globalThis.fetch,
     write,
     waitUntil: options?.waitUntil
@@ -588,7 +1534,7 @@ function identityPresent(args) {
   const identity = args.identity;
   return typeof identity === "string" && identity.trim().length > 0;
 }
-function send(config2, event, track) {
+function send(config2, event, track, target = { url: config2.url, rest: config2.rest }) {
   let body;
   try {
     body = JSON.stringify(event);
@@ -611,7 +1557,7 @@ function send(config2, event, track) {
     }
     if (config2.kind !== "both") return;
   }
-  const url3 = config2.url;
+  const url3 = target.url;
   if (!url3) return;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), config2.timeoutMs);
@@ -622,7 +1568,7 @@ function send(config2, event, track) {
   };
   if (config2.key) {
     headers.authorization = `Bearer ${config2.key}`;
-    if (config2.rest) {
+    if (target.rest) {
       headers.apikey = config2.key;
       headers.prefer = "return=minimal";
     }
@@ -687,6 +1633,49 @@ function sealEvent(call, classified, env, calledAt, latencyMs) {
   }
   return event;
 }
+function sealReceipt(input, env, calledAt) {
+  if (!RECEIPT_KIND_SET.has(input.receipt) || !RECEIPT_SURFACE_SET.has(input.surface)) return null;
+  if (!RECEIPT_KEY_PATTERN.test(input.listingKey)) return null;
+  if (!FAMILIES.has(input.clientFamily) || !ENV_PATTERN.test(env) || !CALLED_AT_PATTERN.test(calledAt)) return null;
+  return {
+    event: RECEIPT_EVENT,
+    receipt: input.receipt,
+    listing_key: input.listingKey,
+    surface: input.surface,
+    called_at: calledAt,
+    env,
+    client_family: input.clientFamily,
+    self_traffic: input.selfTraffic === true
+  };
+}
+function payloadResult(message) {
+  if (!message || typeof message !== "object" || Array.isArray(message)) return {};
+  const result = message.result;
+  if (!result || typeof result !== "object" || Array.isArray(result)) return {};
+  return structuredData(result);
+}
+function listingKeysIn(tool2, data) {
+  const keys = [];
+  const add = (key) => {
+    if (typeof key === "string" && keys.length < RECEIPT_MAX_PER_CALL && !keys.includes(key)) keys.push(key);
+  };
+  const rows2 = (value) => Array.isArray(value) ? value.filter((item) => Boolean(item) && typeof item === "object" && !Array.isArray(item)) : [];
+  if (tool2 === "list_listings") {
+    for (const row of rows2(data.listings)) {
+      if (typeof row.id !== "string" || typeof row.stream !== "string") continue;
+      add(listingReceiptKey({ id: row.id, stream: row.stream, ...typeof row.listingId === "string" ? { listingId: row.listingId } : {} }));
+    }
+  } else if (tool2 === "search_hub") {
+    for (const row of rows2(data.results)) if (row.kind === "listing") add(row.key);
+  } else if (tool2 === "ecosystem_pulse") {
+    const pulse = data.pulse && typeof data.pulse === "object" && !Array.isArray(data.pulse) ? data.pulse : null;
+    for (const row of rows2(pulse?.listings)) {
+      const listing = row.listing && typeof row.listing === "object" && !Array.isArray(row.listing) ? row.listing : null;
+      add(listing?.key);
+    }
+  }
+  return keys;
+}
 function classifyCall(call, message, status2) {
   if (status2 === 413) return sizeCap();
   if (!message || typeof message !== "object" || Array.isArray(message)) return fromStatus(status2);
@@ -707,20 +1696,20 @@ function classifyCall(call, message, status2) {
   return classifySuccess(call.tool, structuredData(result), call.lookupFiltered);
 }
 function classifyFailure(message) {
-  const text2 = message.toLowerCase();
-  if (text2.includes("timed out") || text2.includes("timeout")) {
+  const text3 = message.toLowerCase();
+  if (text3.includes("timed out") || text3.includes("timeout")) {
     return { outcome: "error", result_count: null, error_class: "timeout" };
   }
-  if (text2.includes("rate limit") || text2.includes("rate_limited")) {
+  if (text3.includes("rate limit") || text3.includes("rate_limited")) {
     return { outcome: "error", result_count: null, error_class: "rate_limited" };
   }
-  if (text2.includes("not yet populated") || text2.includes("not available") || text2.includes("unavailable") || text2.includes("refresh-treasury")) {
+  if (text3.includes("not yet populated") || text3.includes("not available") || text3.includes("unavailable") || text3.includes("refresh-treasury")) {
     return { outcome: "error", result_count: null, error_class: "unavailable" };
   }
-  if (text2.includes("no galaxy proposal") || text2.includes("not found") || text2.includes("does not exist") || text2.includes("no matching")) {
+  if (text3.includes("no galaxy proposal") || text3.includes("not found") || text3.includes("does not exist") || text3.includes("no matching")) {
     return { outcome: "unmatched", result_count: 0, error_class: null };
   }
-  if (text2.includes("size cap") || text2.includes("payload too large") || text2.includes("entity too large") || text2.includes("invalid") || text2.includes("must be") || text2.includes("provide ") || text2.includes("expected") || text2.includes("too small") || text2.includes("too big") || text2.includes("unrecognized") || text2.includes("required")) {
+  if (text3.includes("size cap") || text3.includes("payload too large") || text3.includes("entity too large") || text3.includes("invalid") || text3.includes("must be") || text3.includes("provide ") || text3.includes("expected") || text3.includes("too small") || text3.includes("too big") || text3.includes("unrecognized") || text3.includes("required")) {
     return { outcome: "invalid_args", result_count: null, error_class: "invalid_args" };
   }
   return { outcome: "error", result_count: null, error_class: "upstream" };
@@ -793,10 +1782,10 @@ function structuredData(result) {
   if (structured && typeof structured === "object" && !Array.isArray(structured)) {
     return structured;
   }
-  const text2 = textContent(result.content).trim();
-  if (!text2.startsWith("{")) return {};
+  const text3 = textContent(result.content).trim();
+  if (!text3.startsWith("{")) return {};
   try {
-    const parsed = JSON.parse(text2);
+    const parsed = JSON.parse(text3);
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
   } catch {
     return {};
@@ -805,15 +1794,15 @@ function structuredData(result) {
 }
 function textContent(content) {
   if (!Array.isArray(content)) return "";
-  let text2 = "";
+  let text3 = "";
   for (const item of content) {
     if (!item || typeof item !== "object") continue;
     const value = item.text;
     if (typeof value !== "string") continue;
-    text2 += value;
-    if (text2.length >= 500) return text2.slice(0, 500);
+    text3 += value;
+    if (text3.length >= 500) return text3.slice(0, 500);
   }
-  return text2;
+  return text3;
 }
 function arrayCount(value) {
   return Array.isArray(value) ? value.length : null;
@@ -848,10 +1837,10 @@ function idKey(id) {
   return "other";
 }
 function parseRpcBody(body) {
-  const text2 = new TextDecoder().decode(body).trim();
-  if (!text2) return null;
-  if (text2.startsWith("{") || text2.startsWith("[")) return JSON.parse(text2);
-  const data = text2.split("\n").filter((line) => line.startsWith("data:")).map((line) => line.slice(5).trim()).filter((line) => line.length > 0 && line !== "[DONE]");
+  const text3 = new TextDecoder().decode(body).trim();
+  if (!text3) return null;
+  if (text3.startsWith("{") || text3.startsWith("[")) return JSON.parse(text3);
+  const data = text3.split("\n").filter((line) => line.startsWith("data:")).map((line) => line.slice(5).trim()).filter((line) => line.length > 0 && line !== "[DONE]");
   const last = data[data.length - 1];
   return last ? JSON.parse(last) : null;
 }
@@ -937,9 +1926,18 @@ function createPublicMcpFetch(handler, options) {
     let observed = null;
     let timer;
     const pending = (async () => {
+      if (routingQueryConflict(request)) return routingConflict();
+      if (options?.pulse && prefersPulseRoute(request)) {
+        const routed = await pulseRouteResponse(request, options.pulse, telemetry);
+        if (routed) return routed;
+      }
       if (options?.feeds) {
         const feed = await h2hFeedResponse(request, options.feeds);
         if (feed) return feed;
+      }
+      if (options?.pulse && !prefersPulseRoute(request)) {
+        const routed = await pulseRouteResponse(request, options.pulse, telemetry);
+        if (routed) return routed;
       }
       const prepared = await limitedRequest(request, maxRequestBytes);
       if (prepared instanceof Response) return prepared;
@@ -975,6 +1973,39 @@ function createPublicMcpFetch(handler, options) {
       if (timer) clearTimeout(timer);
     }
   };
+}
+var ROUTING_QUERY_KEYS = ["h2h", "pulse", "go"];
+function routingQueryConflict(request) {
+  let url3;
+  try {
+    url3 = new URL(request.url);
+  } catch {
+    return false;
+  }
+  if (url3.pathname !== "/api/mcp") return false;
+  let names = 0;
+  for (const key of ROUTING_QUERY_KEYS) {
+    const values = url3.searchParams.getAll(key);
+    if (values.length === 0) continue;
+    if (new Set(values).size > 1) return true;
+    names += 1;
+  }
+  return names > 1;
+}
+function routingConflict() {
+  return new Response("Bad request.\n", {
+    status: 400,
+    headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" }
+  });
+}
+function prefersPulseRoute(request) {
+  let url3;
+  try {
+    url3 = new URL(request.url);
+  } catch {
+    return false;
+  }
+  return url3.pathname === "/pulse.md" || url3.pathname.startsWith("/go/");
 }
 function resolveTelemetry(options) {
   if (options && Object.prototype.hasOwnProperty.call(options, "telemetry")) {
@@ -1059,7 +2090,8 @@ var SIGNER_SET_KINDS = [
   "attestation",
   "c4-anchor",
   "community-tool",
-  "reputation-link"
+  "reputation-link",
+  "pulse"
 ];
 function httpUrl(value, fallback, name) {
   const raw = value?.trim() || fallback;
@@ -1262,15 +2294,15 @@ function readNodeConfigFile(env) {
     if (existsSync(candidate)) filePath = candidate;
   }
   if (!filePath) return {};
-  let text2;
+  let text3;
   try {
-    text2 = readFileSync(filePath, "utf8");
+    text3 = readFileSync(filePath, "utf8");
   } catch {
     throw new Error("The node config file could not be read.");
   }
   let parsed;
   try {
-    parsed = JSON.parse(text2);
+    parsed = JSON.parse(text3);
   } catch {
     throw new Error("The node config file is not valid JSON.");
   }
@@ -1304,17 +2336,17 @@ function nodeConfigToEnv(value) {
     throw new Error("The node config file does not match schema v1.");
   }
   const env = {};
-  const text2 = (key, name) => {
+  const text3 = (key, name) => {
     const item = record4[key];
     if (item === void 0) return;
     if (typeof item !== "string") throw new Error(`The node config file ${name} must be a string.`);
     env[name] = item;
   };
-  text2("zinkRpcUrl", "ZINK_RPC_URL");
-  text2("solanaRpcUrl", "SOLANA_RPC_URL");
-  text2("galaxyBaseUrl", "GALAXY_BASE_URL");
-  text2("treasuryCachePath", "TREASURY_CACHE_PATH");
-  text2("host", "HOST");
+  text3("zinkRpcUrl", "ZINK_RPC_URL");
+  text3("solanaRpcUrl", "SOLANA_RPC_URL");
+  text3("galaxyBaseUrl", "GALAXY_BASE_URL");
+  text3("treasuryCachePath", "TREASURY_CACHE_PATH");
+  text3("host", "HOST");
   if (record4.solanaRpcFallbackUrls !== void 0) {
     if (!Array.isArray(record4.solanaRpcFallbackUrls) || record4.solanaRpcFallbackUrls.some((item) => typeof item !== "string")) {
       throw new Error("The node config file solanaRpcFallbackUrls must be an array of strings.");
@@ -1370,17 +2402,17 @@ function envFromHub(value, env) {
   if (Object.keys(hub).some((key) => !hubKeys.has(key))) {
     throw new Error("The node config file hub has a field that is not allowed.");
   }
-  const text2 = (key, name) => {
+  const text3 = (key, name) => {
     const item = hub[key];
     if (item === void 0) return;
     if (typeof item !== "string") throw new Error(`The node config file hub.${key} must be a string.`);
     env[name] = item;
   };
-  text2("gitRepo", "HUB_GIT_REPO");
-  text2("gitCommit", "HUB_GIT_COMMIT");
-  text2("storeManifest", "HUB_STORE_MANIFEST");
-  text2("storeManifestHash", "HUB_STORE_MANIFEST_HASH");
-  text2("signersPath", "HUB_SIGNERS_PATH");
+  text3("gitRepo", "HUB_GIT_REPO");
+  text3("gitCommit", "HUB_GIT_COMMIT");
+  text3("storeManifest", "HUB_STORE_MANIFEST");
+  text3("storeManifestHash", "HUB_STORE_MANIFEST_HASH");
+  text3("signersPath", "HUB_SIGNERS_PATH");
   if (hub.approvalThreshold !== void 0) {
     if (typeof hub.approvalThreshold !== "number" || !Number.isInteger(hub.approvalThreshold)) {
       throw new Error("The node config file hub.approvalThreshold must be an integer.");
@@ -18335,7 +19367,7 @@ var require_core$3 = /* @__PURE__ */ __commonJSMin(((exports) => {
     }
     errorsText(errors = this.errors, { separator = ", ", dataVar = "data" } = {}) {
       if (!errors || errors.length === 0) return "No errors";
-      return errors.map((e5) => `${dataVar}${e5.instancePath} ${e5.message}`).reduce((text2, msg) => text2 + separator + msg);
+      return errors.map((e5) => `${dataVar}${e5.instancePath} ${e5.message}`).reduce((text3, msg) => text3 + separator + msg);
     }
     $dataMetaSchema(metaSchema, keywordsJsonPointers) {
       const rules2 = this.RULES.all;
@@ -19949,12 +20981,12 @@ var require_discriminator = /* @__PURE__ */ __commonJSMin(((exports) => {
     },
     code(cxt) {
       const { gen, data, schema, parentSchema, it: it3 } = cxt;
-      const { oneOf } = parentSchema;
+      const { oneOf: oneOf2 } = parentSchema;
       if (!it3.opts.discriminator) throw new Error("discriminator: requires discriminator option");
       const tagName = schema.propertyName;
       if (typeof tagName != "string") throw new Error("discriminator: requires propertyName");
       if (schema.mapping) throw new Error("discriminator: mapping is not supported");
-      if (!oneOf) throw new Error("discriminator: requires oneOf keyword");
+      if (!oneOf2) throw new Error("discriminator: requires oneOf keyword");
       const valid = gen.let("valid", false);
       const tag = gen.const("tag", (0, codegen_1._)`${data}${(0, codegen_1.getProperty)(tagName)}`);
       gen.if((0, codegen_1._)`typeof ${tag} == "string"`, () => validateMapping(), () => cxt.error(false, {
@@ -19992,8 +21024,8 @@ var require_discriminator = /* @__PURE__ */ __commonJSMin(((exports) => {
         const oneOfMapping = {};
         const topRequired = hasRequired(parentSchema);
         let tagRequired = true;
-        for (let i = 0; i < oneOf.length; i++) {
-          let sch = oneOf[i];
+        for (let i = 0; i < oneOf2.length; i++) {
+          let sch = oneOf2[i];
           if ((sch === null || sch === void 0 ? void 0 : sch.$ref) && !(0, util_1.schemaHasRulesButRef)(sch, it3.self.RULES)) {
             const ref = sch.$ref;
             sch = compile_1.resolveRef.call(it3.self, it3.schemaEnv.root, it3.baseId, ref);
@@ -23738,21 +24770,21 @@ async function readRequestBody(request, maxBytes = DEFAULT_MAX_REQUEST_BODY_SIZE
   const reader = request.body.getReader();
   const decoder = new TextDecoder();
   let received = 0;
-  let text2 = "";
+  let text3 = "";
   try {
     for (; ; ) {
       const { done, value } = await reader.read();
       if (done) break;
       received += value.byteLength;
       if (received > maxBytes) return { tooLarge: true };
-      text2 += decoder.decode(value, { stream: true });
+      text3 += decoder.decode(value, { stream: true });
     }
   } finally {
     reader.releaseLock();
   }
   return {
     tooLarge: false,
-    text: text2 + decoder.decode()
+    text: text3 + decoder.decode()
   };
 }
 var WebStandardStreamableHTTPServerTransport = class {
@@ -24761,659 +25793,36 @@ function createMcpHandler(factory, options = {}) {
   };
 }
 
-// src/rate-limit.ts
-var RATE_LIMIT_SWEEP_AT = 1e3;
-var RATE_LIMIT_MAX_BUCKETS = 1e4;
-function createRateLimiter(options) {
-  const buckets = /* @__PURE__ */ new Map();
-  const now = options.now ?? Date.now;
-  const maxBuckets = options.maxBuckets ?? RATE_LIMIT_MAX_BUCKETS;
-  function pruneExpired(time3) {
-    for (const [bucketKey, bucket] of buckets) {
-      if (time3 - bucket.windowStart >= options.windowMs) buckets.delete(bucketKey);
-    }
-  }
-  return {
-    check(key) {
-      const time3 = now();
-      if (buckets.size >= RATE_LIMIT_SWEEP_AT) pruneExpired(time3);
-      const existing = buckets.get(key);
-      const expired = !existing || time3 - existing.windowStart >= options.windowMs;
-      if (expired) {
-        if (!existing && buckets.size >= maxBuckets) {
-          pruneExpired(time3);
-          if (buckets.size >= maxBuckets) {
-            return { allowed: false, limit: options.limit, remaining: 0, placeholder: true };
-          }
-        }
-        buckets.set(key, { windowStart: time3, count: 1 });
-        return {
-          allowed: true,
-          limit: options.limit,
-          remaining: Math.max(0, options.limit - 1),
-          placeholder: true
-        };
-      }
-      if (existing.count >= options.limit) {
-        return { allowed: false, limit: options.limit, remaining: 0, placeholder: true };
-      }
-      existing.count += 1;
-      return {
-        allowed: true,
-        limit: options.limit,
-        remaining: Math.max(0, options.limit - existing.count),
-        placeholder: true
-      };
-    }
-  };
-}
-function firstForwardedHop(value) {
-  const first = value?.split(",")[0]?.trim();
-  return first || void 0;
-}
-function rateLimitClientKey(input) {
-  if (input.trustProxy) {
-    const forwarded = firstForwardedHop(input.forwardedFor ?? void 0);
-    if (forwarded) return forwarded;
-  }
-  const remote = input.remoteAddress?.trim();
-  if (remote) return remote;
-  return "local";
-}
-function clientKeyFromRequest(request, trustProxy) {
-  const socket = request.socket;
-  return rateLimitClientKey({
-    forwardedFor: request.headers.get("x-forwarded-for"),
-    remoteAddress: socket?.remoteAddress,
-    trustProxy
-  });
-}
-
-// src/hub/github-archive.ts
-import { gunzipSync } from "node:zlib";
-var HUB_ARCHIVE_MAX_BYTES = 16 * 1024 * 1024;
-var HUB_ARCHIVE_UNCOMPRESSED_MAX_BYTES = 20 * 1024 * 1024;
-var HUB_FETCH_TIMEOUT_MS = 2e4;
-var COMMIT_PATTERN = /^[0-9a-f]{40}$/;
-var OWNER_PATTERN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/;
-var REPO_PATTERN = /^[A-Za-z0-9_][A-Za-z0-9._-]{0,99}$/;
-var HUB_ARCHIVE_MAX_FILES = 4096;
-var HUB_ARCHIVE_MAX_HEADERS = 8192;
-var MAX_PAX_BYTES = 8192;
-var MAX_HEADER_NAME = 512;
-var READ_ERROR = "The hub git store could not be read. No updates were returned.";
-var COMMIT_ERROR = "The hub store commit did not match the pin. No updates were returned.";
-var TOO_MANY = "The hub archive has too many entries. No updates were returned.";
-function parseGithubRepo(repo) {
-  if (!repo.startsWith("https://") || repo.startsWith("-") || /\s/.test(repo)) return null;
-  let parsed;
-  try {
-    parsed = new URL(repo);
-  } catch {
-    return null;
-  }
-  if (parsed.protocol !== "https:" || parsed.hostname !== "github.com") return null;
-  if (parsed.username || parsed.password || parsed.search || parsed.hash || parsed.port) return null;
-  const match = /^\/([A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?)\/([A-Za-z0-9_][A-Za-z0-9._-]{0,99})(?:\.git)?\/?$/.exec(
-    parsed.pathname
-  );
-  if (!match) return null;
-  const owner = match[1] ?? "";
-  let name = match[2] ?? "";
-  if (name.toLowerCase().endsWith(".git")) name = name.slice(0, -4);
-  if (!OWNER_PATTERN.test(owner) || !REPO_PATTERN.test(name) || name.includes("..") || name.endsWith(".")) return null;
-  return { owner, name };
-}
-async function fetchGithubArchive(repo, commit, maxFileBytes, fetchImpl) {
-  if (!COMMIT_PATTERN.test(commit)) refuse(COMMIT_ERROR);
-  const parsed = parseGithubRepo(repo);
-  if (!parsed) refuse(READ_ERROR);
-  const signal = AbortSignal.timeout(HUB_FETCH_TIMEOUT_MS);
-  const first = archiveUrl(parsed, commit, 0);
-  const second = archiveUrl(parsed, commit, 1);
-  let response;
-  try {
-    response = await fetchImpl(first, fetchInit(signal));
-  } catch {
-    refuse(READ_ERROR);
-  }
-  if (isRedirect(response.status)) {
-    const location = response.headers.get("location");
-    if (!location || !codeloadRedirectAllowed(location, parsed, commit)) refuse(READ_ERROR);
-    try {
-      response = await fetchImpl(second, fetchInit(signal));
-    } catch {
-      refuse(READ_ERROR);
-    }
-  }
-  if (isRedirect(response.status) || response.status !== 200) refuse(READ_ERROR);
-  const disposition = response.headers.get("content-disposition");
-  if (disposition !== null) {
-    if (disposition.length > 500) refuse(READ_ERROR);
-    const filename = /filename="?([^";]+)"?/i.exec(disposition)?.[1];
-    if (!filename || !filename.endsWith(`-${commit}.tar.gz`)) refuse(COMMIT_ERROR);
-  }
-  let compressed;
-  try {
-    compressed = await readLimited(response, HUB_ARCHIVE_MAX_BYTES);
-  } catch (error2) {
-    if (error2 instanceof SafeClientError) throw error2;
-    refuse(READ_ERROR);
-  }
-  let uncompressed;
-  try {
-    uncompressed = gunzipSync(compressed, { maxOutputLength: HUB_ARCHIVE_UNCOMPRESSED_MAX_BYTES });
-  } catch {
-    refuse(READ_ERROR);
-  }
-  const entries = parseTar(uncompressed, maxFileBytes);
-  return { files: filesForCommit(entries, commit), sourceUrl: repo };
-}
-function fetchInit(signal) {
-  return {
-    method: "GET",
-    redirect: "manual",
-    cache: "no-store",
-    credentials: "omit",
-    signal,
-    headers: {
-      accept: "application/gzip",
-      "user-agent": "sa-ecosystem-node"
-    }
-  };
-}
-function archiveUrl(repo, commit, hop) {
-  const owner = encodeURIComponent(repo.owner);
-  const name = encodeURIComponent(repo.name);
-  if (hop === 0) return `https://github.com/${owner}/${name}/archive/${commit}.tar.gz`;
-  return `https://codeload.github.com/${owner}/${name}/tar.gz/${commit}`;
-}
-function codeloadRedirectAllowed(location, repo, commit) {
-  let parsed;
-  try {
-    parsed = new URL(location);
-  } catch {
-    return false;
-  }
-  if (parsed.username || parsed.password || parsed.search || parsed.hash || parsed.port) return false;
-  if (parsed.protocol !== "https:" || parsed.hostname !== "codeload.github.com") return false;
-  const parts = parsed.pathname.split("/");
-  if (parts.length !== 5 || parts[0] !== "" || parts[3] !== "tar.gz" || parts[4] !== commit) return false;
-  const owner = parts[1] ?? "";
-  const name = parts[2] ?? "";
-  return owner.toLowerCase() === repo.owner.toLowerCase() && name.toLowerCase() === repo.name.toLowerCase();
-}
-function isRedirect(status2) {
-  return status2 === 301 || status2 === 302 || status2 === 303 || status2 === 307 || status2 === 308;
-}
-async function readLimited(response, max) {
-  const declared = response.headers.get("content-length");
-  if (declared !== null) {
-    if (!/^[0-9]+$/.test(declared)) refuse(READ_ERROR);
-    const size = Number(declared);
-    if (!Number.isSafeInteger(size) || size > max) refuse(READ_ERROR);
-  }
-  const body = response.body;
-  if (!body) refuse(READ_ERROR);
-  const reader = body.getReader();
-  const chunks = [];
-  let total = 0;
-  for (; ; ) {
-    const next = await reader.read();
-    if (next.done) break;
-    total += next.value.byteLength;
-    if (total > max) {
-      await reader.cancel().catch(() => void 0);
-      refuse(READ_ERROR);
-    }
-    chunks.push(next.value);
-  }
-  return Buffer.concat(chunks, total);
-}
-function parseTar(buffer, maxFileBytes) {
-  let offset = 0;
-  let headers = 0;
-  let files = 0;
-  let pendingName = null;
-  let comment = null;
-  const entries = [];
-  while (offset < buffer.length) {
-    if (offset + 512 > buffer.length) refuse(READ_ERROR);
-    const header = buffer.subarray(offset, offset + 512);
-    offset += 512;
-    if (isZero(header)) {
-      const next = buffer.subarray(offset, offset + 512);
-      if (next.length === 512 && isZero(next)) {
-        offset += 512;
-        break;
-      }
-      if (next.length === 0) break;
-      refuse(READ_ERROR);
-    }
-    const stored = readOctal(header, 148, 8);
-    if (stored === null || stored !== headerChecksum(header)) refuse(READ_ERROR);
-    headers += 1;
-    if (headers > HUB_ARCHIVE_MAX_HEADERS) refuse(TOO_MANY);
-    if ((header[124] & 128) !== 0) refuse(READ_ERROR);
-    const size = readOctal(header, 124, 12);
-    if (size === null || size > buffer.length - offset) refuse(READ_ERROR);
-    const payload = buffer.subarray(offset, offset + size);
-    offset += size;
-    const padding = size % 512 === 0 ? 0 : 512 - size % 512;
-    if (offset + padding > buffer.length) refuse(READ_ERROR);
-    offset += padding;
-    const type = header[156] === 0 ? "0" : String.fromCharCode(header[156] ?? 0);
-    if (type === "g") {
-      if (size > MAX_PAX_BYTES) refuse(READ_ERROR);
-      const records = parsePax(payload);
-      if (records.has("size") || records.has("path") || records.has("linkpath")) refuse(READ_ERROR);
-      const value = records.get("comment");
-      if (value !== void 0) {
-        if (comment !== null && comment !== value) refuse(COMMIT_ERROR);
-        comment = value;
-      }
-      continue;
-    }
-    if (type === "x" || type === "L") {
-      if (size > MAX_PAX_BYTES) refuse(READ_ERROR);
-      if (type === "x") {
-        const records = parsePax(payload);
-        if (records.has("size")) refuse(READ_ERROR);
-        const name2 = records.get("path");
-        if (name2 !== void 0 && name2.length > MAX_HEADER_NAME) refuse(READ_ERROR);
-        pendingName = name2 ?? null;
-      } else {
-        const name2 = payload.toString("utf8").replace(/\0+$/g, "");
-        if (name2.length > MAX_HEADER_NAME) refuse(READ_ERROR);
-        pendingName = name2;
-      }
-      continue;
-    }
-    if (type !== "0" && type !== "5") refuse(READ_ERROR);
-    const ustarName = tarName(header);
-    const name = pendingName ?? ustarName;
-    pendingName = null;
-    if (name.length > MAX_HEADER_NAME) refuse(READ_ERROR);
-    const segments = safeSegments(name);
-    if (!segments) refuse(READ_ERROR);
-    if (type === "5") {
-      entries.push({ segments, bytes: null, directory: true });
-      continue;
-    }
-    files += 1;
-    if (files > HUB_ARCHIVE_MAX_FILES) refuse(TOO_MANY);
-    entries.push({
-      segments,
-      bytes: size > maxFileBytes ? null : Buffer.from(payload),
-      directory: false
-    });
-  }
-  if (offset < buffer.length && !isZero(buffer.subarray(offset))) refuse(READ_ERROR);
-  return { comment, entries };
-}
-function filesForCommit(parsed, commit) {
-  if (parsed.comment !== commit) refuse(COMMIT_ERROR);
-  const prefix = new RegExp(`^[A-Za-z0-9._-]{1,100}-${commit}$`);
-  let root = null;
-  const files = /* @__PURE__ */ new Map();
-  for (const entry of parsed.entries) {
-    const first = entry.segments[0];
-    if (!first || !prefix.test(first)) refuse(COMMIT_ERROR);
-    if (root === null) root = first;
-    if (first !== root) refuse(COMMIT_ERROR);
-    if (entry.directory || entry.segments.length === 1) continue;
-    const relative = entry.segments.slice(1).join("/");
-    if (relative.length > 200) refuse(READ_ERROR);
-    if (files.has(relative)) refuse(READ_ERROR);
-    files.set(relative, entry.bytes);
-  }
-  if (root === null) refuse(COMMIT_ERROR);
-  return files;
-}
-function safeSegments(name) {
-  if (name.length === 0 || name.includes("\\") || /[\0\r\n]/.test(name) || name.startsWith("/")) return null;
-  const trimmed = name.endsWith("/") ? name.slice(0, -1) : name;
-  if (trimmed.length === 0) return null;
-  const segments = trimmed.split("/");
-  if (segments.some((segment) => segment === "" || segment === "." || segment === ".." || segment === ".git")) return null;
-  return segments;
-}
-function tarName(header) {
-  const name = textField(header, 0, 100);
-  const prefix = textField(header, 345, 155);
-  if (name === null || prefix === null) refuse(READ_ERROR);
-  return prefix.length > 0 ? `${prefix}/${name}` : name;
-}
-function textField(header, start, length) {
-  let end = start;
-  const stop = start + length;
-  while (end < stop && header[end] !== 0) end += 1;
-  const value = header.toString("utf8", start, end);
-  if (value.includes("\0")) return null;
-  return value;
-}
-function parsePax(body) {
-  const records = /* @__PURE__ */ new Map();
-  let offset = 0;
-  while (offset < body.length && body[offset] !== 0) {
-    let space = offset;
-    while (space < body.length && body[space] !== 32) space += 1;
-    if (space >= body.length) refuse(READ_ERROR);
-    const lengthText = body.toString("utf8", offset, space);
-    if (!/^[0-9]+$/.test(lengthText)) refuse(READ_ERROR);
-    const length = Number(lengthText);
-    if (!Number.isInteger(length) || length < 4 || offset + length > body.length) refuse(READ_ERROR);
-    const record4 = body.toString("utf8", offset, offset + length);
-    if (!record4.endsWith("\n")) refuse(READ_ERROR);
-    const eq = record4.indexOf("=");
-    const keyStart = space - offset + 1;
-    if (eq <= keyStart) refuse(READ_ERROR);
-    const key = record4.slice(keyStart, eq);
-    const value = record4.slice(eq + 1, -1);
-    if (key.length === 0 || key.includes("\0") || value.includes("\0")) refuse(READ_ERROR);
-    records.set(key, value);
-    offset += length;
-  }
-  return records;
-}
-function headerChecksum(header) {
-  let sum = 0;
-  for (let index = 0; index < 512; index += 1) {
-    sum += index >= 148 && index < 156 ? 32 : header[index] ?? 0;
-  }
-  return sum;
-}
-function readOctal(header, start, length) {
-  let end = start;
-  const stop = start + length;
-  while (end < stop && header[end] !== 0 && header[end] !== 32) end += 1;
-  if (end === start) return null;
-  let value = 0;
-  for (let index = start; index < end; index += 1) {
-    const byte = header[index] ?? 0;
-    if (byte < 48 || byte > 55) return null;
-    value = value * 8 + (byte - 48);
-    if (!Number.isSafeInteger(value)) return null;
-  }
-  return value;
-}
-function isZero(buffer) {
-  for (const byte of buffer) {
-    if (byte !== 0) return false;
-  }
-  return true;
-}
-function refuse(message) {
-  throw new SafeClientError(message);
-}
-
-// src/hub/https-url.ts
-import { isIP } from "node:net";
-function hasForbiddenCharacter(value) {
-  for (let index = 0; index < value.length; index += 1) {
-    const code = value.charCodeAt(index);
-    if (code <= 31 || code === 127 || code === 133 || code === 65279) return true;
-    if (code >= 8203 && code <= 8207) return true;
-    if (code === 8232 || code === 8233) return true;
-    if (code >= 8234 && code <= 8238) return true;
-    if (code >= 8294 && code <= 8297) return true;
-  }
-  return false;
-}
-function isDottedPublicHost(hostname) {
-  const bare = hostname.startsWith("[") && hostname.endsWith("]") ? hostname.slice(1, -1) : hostname;
-  if (isIP(hostname) !== 0 || isIP(bare) !== 0) return false;
-  const host = hostname.toLowerCase();
-  if (host === "localhost" || host.endsWith(".localhost")) return false;
-  const labels = host.split(".");
-  if (labels.length < 2 || labels.some((label) => label.length === 0)) return false;
-  return true;
-}
-function isPublicHttpsUrl(value) {
-  if (typeof value !== "string" || value.length === 0 || value.length > 500 || value !== value.trim()) return false;
-  if (hasForbiddenCharacter(value) || value.includes("\\") || !value.startsWith("https://")) return false;
-  let parsed;
-  try {
-    parsed = new URL(value);
-  } catch {
-    return false;
-  }
-  if (parsed.protocol !== "https:" || value !== parsed.href) return false;
-  if (parsed.username || parsed.password) return false;
-  return isDottedPublicHost(parsed.hostname);
-}
-
-// src/stubs/hub-update.ts
-var ECOSYSTEM_CATEGORIES = [
-  "ip_and_business",
-  "creators",
-  "developers_and_tools",
-  "guilds_and_dacs",
-  "events"
+// src/hub/pulse.ts
+var PULSE_SCHEMA = "sa-ecosystem-node.pulse.v1";
+var PULSE_LISTING_CHANGES = ["added", "updated", "withdrawn"];
+var PULSE_HAPPENING_CATEGORIES = [
+  "tournament",
+  "community_event",
+  "guild_dac",
+  "creator_series",
+  "bounty",
+  "game_economy"
 ];
-
-// src/hub/listing.ts
-var IMAGE_ALT_MAX = 140;
-var RELATIVE_IMAGE_MAX = 200;
-var RELATIVE_IMAGE_PATH = /^[A-Za-z0-9._-]+(?:\/[A-Za-z0-9._-]+)*$/;
-var IMAGE_EXTENSION = /\.(png|jpe?g|webp)$/i;
-var LISTING_STREAMS = ["referral", "hybrid", "irl", "player"];
-var LISTING_STATUSES = ["available", "sold_out", "inquire_only", "paused", "withdrawn"];
-var OWNERSHIP_PROOF_METHODS = ["wallet_signed", "site_code", "signer_review"];
-var MAX_LISTING_DAYS = 90;
-var DAY_MS = 864e5;
-var DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-var LISTING_KEYS = /* @__PURE__ */ new Set([
-  "asOf",
-  "category",
-  "disclosure",
-  "expiresAt",
-  "image",
-  "listingId",
-  "offerText",
-  "owner",
-  "ownershipProof",
-  "status",
-  "stream",
-  "title",
-  "url",
-  "verifyLiveNote"
-]);
-var REQUIRED_KEYS = ["asOf", "category", "expiresAt", "owner", "status", "stream", "title", "url"];
-function parseListing(value) {
-  const inspected = inspectListing(value);
-  return inspected.ok ? inspected.listing : null;
-}
-function inspectListing(value) {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return { ok: false, reason: "malformed" };
-  const record4 = value;
-  const keys = Object.keys(record4);
-  if (keys.some((key) => !LISTING_KEYS.has(key))) return { ok: false, reason: "unknown_field" };
-  if (REQUIRED_KEYS.some((key) => !keys.includes(key))) return { ok: false, reason: "malformed" };
-  if (!isStream(record4.stream) || !isCategory(record4.category) || !isStatus(record4.status)) {
-    return { ok: false, reason: "malformed" };
-  }
-  const title = plainText(record4.title, 160);
-  const owner = plainText(record4.owner, 120);
-  if (!title || !owner || !validUrl(record4.url)) return { ok: false, reason: "malformed" };
-  if (typeof record4.asOf !== "string" || typeof record4.expiresAt !== "string") return { ok: false, reason: "malformed" };
-  if (utcMidnight(record4.asOf) === null || utcMidnight(record4.expiresAt) === null) return { ok: false, reason: "malformed" };
-  const days = spanDays(record4.asOf, record4.expiresAt);
-  if (days === null || days < 0 || days > MAX_LISTING_DAYS) return { ok: false, reason: "expiry_window" };
-  const offerText = optionalText(record4, keys, "offerText", 500);
-  if (!offerText.ok) return { ok: false, reason: "malformed" };
-  const verifyLiveNote = optionalText(record4, keys, "verifyLiveNote", 500);
-  if (!verifyLiveNote.ok) return { ok: false, reason: "malformed" };
-  if (record4.stream === "referral" && !keys.includes("disclosure")) return { ok: false, reason: "referral_disclosure" };
-  let disclosure;
-  if (keys.includes("disclosure")) {
-    const text2 = plainText(record4.disclosure, 500);
-    if (!text2) return { ok: false, reason: record4.stream === "referral" ? "referral_disclosure" : "malformed" };
-    disclosure = text2;
-  }
-  let ownershipProof;
-  if (keys.includes("ownershipProof")) {
-    const proof = inspectProof(record4.ownershipProof);
-    if (!proof.ok) return proof;
-    ownershipProof = proof.proof;
-  }
-  let listingId;
-  if (keys.includes("listingId")) {
-    if (typeof record4.listingId !== "string" || !LISTING_ID_PATTERN.test(record4.listingId)) {
-      return { ok: false, reason: "malformed" };
-    }
-    listingId = record4.listingId;
-  }
-  let image;
-  if (keys.includes("image")) {
-    const parsed = inspectImage(record4.image);
-    if (!parsed.ok) return parsed;
-    image = parsed.image;
-  }
-  return {
-    ok: true,
-    listing: {
-      stream: record4.stream,
-      category: record4.category,
-      title,
-      owner,
-      url: record4.url,
-      ...offerText.text ? { offerText: offerText.text } : {},
-      ...verifyLiveNote.text ? { verifyLiveNote: verifyLiveNote.text } : {},
-      status: record4.status,
-      ...disclosure ? { disclosure } : {},
-      asOf: record4.asOf,
-      expiresAt: record4.expiresAt,
-      ...ownershipProof ? { ownershipProof } : {},
-      ...image ? { image } : {},
-      ...listingId ? { listingId } : {}
-    }
-  };
-}
-var LISTING_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$/;
-function listingIdentity(listing) {
-  if (listing.listingId) return `id:${listing.listingId}`;
-  return `fallback:${listing.stream}|${listing.category}|${foldListingText(listing.title)}|${foldListingText(listing.owner)}`;
-}
-function foldListingText(value) {
-  return value.trim().toLowerCase().replace(/\s+/g, " ");
-}
-function copyListing(listing) {
-  return {
-    stream: listing.stream,
-    category: listing.category,
-    title: listing.title,
-    owner: listing.owner,
-    url: listing.url,
-    ...listing.offerText ? { offerText: listing.offerText } : {},
-    ...listing.verifyLiveNote ? { verifyLiveNote: listing.verifyLiveNote } : {},
-    status: listing.status,
-    ...listing.disclosure ? { disclosure: listing.disclosure } : {},
-    asOf: listing.asOf,
-    expiresAt: listing.expiresAt,
-    ...listing.ownershipProof ? { ownershipProof: { method: listing.ownershipProof.method, evidenceRef: listing.ownershipProof.evidenceRef } } : {},
-    ...listing.image ? { image: copyImage(listing.image) } : {},
-    ...listing.listingId ? { listingId: listing.listingId } : {}
-  };
-}
-function listingCanonical(listing) {
-  const document = {
-    asOf: listing.asOf,
-    category: listing.category,
-    expiresAt: listing.expiresAt,
-    owner: listing.owner,
-    status: listing.status,
-    stream: listing.stream,
-    title: listing.title,
-    url: listing.url
-  };
-  if (listing.disclosure) document.disclosure = listing.disclosure;
-  if (listing.offerText) document.offerText = listing.offerText;
-  if (listing.ownershipProof) {
-    document.ownershipProof = { method: listing.ownershipProof.method, evidenceRef: listing.ownershipProof.evidenceRef };
-  }
-  if (listing.verifyLiveNote) document.verifyLiveNote = listing.verifyLiveNote;
-  if (listing.listingId) document.listingId = listing.listingId;
-  if (listing.image) document.image = imageCanonical(listing.image);
-  return document;
-}
-function utcDateStamp(now) {
-  return now.toISOString().slice(0, 10);
-}
-function signedMeaning(displayName) {
-  const who = displayName ? displayName : "an allowlisted wallet";
-  return `Signed by ${who}. This signature means that signer published this listing. It does not move money, and this node never handles payment.`;
-}
-function claimantSignedMeaning() {
-  return "Signed by the claimant for this listing. This signature does not move money, and this node never handles payment.";
-}
-function projectListings(updates, query, labels, today, pin = null) {
-  const byIdentity = /* @__PURE__ */ new Map();
-  for (const update of updates) {
-    const listing = update.listing;
-    const key = listingIdentity(listing);
-    if (listing.status === "withdrawn") {
-      byIdentity.delete(key);
-      continue;
-    }
-    const signerDisplayName = labels.get(update.signer) ?? null;
-    const expired = listing.expiresAt < today;
-    byIdentity.set(key, {
-      id: update.id,
-      created_at: update.created_at,
-      hash: update.hash,
-      expired,
-      stream: listing.stream,
-      category: listing.category,
-      title: listing.title,
-      owner: listing.owner,
-      url: listing.url,
-      ...listing.offerText ? { offerText: listing.offerText } : {},
-      ...listing.verifyLiveNote ? { verifyLiveNote: listing.verifyLiveNote } : {},
-      status: listing.status,
-      ...listing.disclosure ? { disclosure: listing.disclosure } : {},
-      asOf: listing.asOf,
-      expiresAt: listing.expiresAt,
-      ...listing.ownershipProof ? { ownershipProof: { method: listing.ownershipProof.method, evidenceRef: listing.ownershipProof.evidenceRef } } : {},
-      ...listing.listingId ? { listingId: listing.listingId } : {},
-      ...listing.image ? { image: viewImage(listing.image, pin) } : {},
-      signer: update.signer,
-      signerDisplayName,
-      signedBy: [...update.signedBy],
-      approvedBy: [...update.approvedBy],
-      signedMeaning: update.claimant ? claimantSignedMeaning() : signedMeaning(signerDisplayName),
-      selfApproved: update.selfApproved,
-      ...update.claimed ? { claimed: true } : {}
-    });
-  }
-  const rows2 = [];
-  for (const row of byIdentity.values()) {
-    if (query.stream && row.stream !== query.stream) continue;
-    if (query.category && row.category !== query.category) continue;
-    if (query.status && row.status !== query.status) continue;
-    if (row.expired && !query.includeExpired) continue;
-    rows2.push(row);
-  }
-  return rows2;
-}
-function inspectProof(value) {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return { ok: false, reason: "malformed" };
-  const record4 = value;
-  const keys = Object.keys(record4);
-  if (keys.some((key) => key !== "method" && key !== "evidenceRef")) return { ok: false, reason: "unknown_field" };
-  if (keys.length !== 2) return { ok: false, reason: "malformed" };
-  if (!isProofMethod(record4.method)) return { ok: false, reason: "malformed" };
-  const evidenceRef = plainText(record4.evidenceRef, 300);
-  if (!evidenceRef) return { ok: false, reason: "malformed" };
-  return { ok: true, proof: { method: record4.method, evidenceRef } };
-}
-function optionalText(record4, keys, key, max) {
-  if (!keys.includes(key)) return { ok: true };
-  const text2 = plainText(record4[key], max);
-  if (!text2) return { ok: false };
-  return { ok: true, text: text2 };
-}
-function hasForbiddenCharacter2(value) {
+var PULSE_IP_NEWS_KINDS = ["product", "launch", "shop", "announcement"];
+var PULSE_SOURCES = ["official", "community", "x_signal"];
+var PULSE_SECTION_MAX = 10;
+var PULSE_SUMMARY_MAX = 600;
+var X_SIGNAL_TITLE = "X signal";
+var TITLE_MAX = 120;
+var NOTE_MAX = 200;
+var X_NOTE_MAX = 120;
+var MAX_EVENT_DAYS = 90;
+var DAY_MS2 = 864e5;
+var DATE_PATTERN2 = /^\d{4}-\d{2}-\d{2}$/;
+var KEY_PATTERN2 = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$/;
+var WALLET_TOKEN = /(?<![1-9A-HJ-NP-Za-km-z])[1-9A-HJ-NP-Za-km-z]{32,44}(?![1-9A-HJ-NP-Za-km-z])/;
+var X_POST_PATH = /^\/[A-Za-z0-9_]{1,15}\/status\/\d{1,25}$/;
+var PULSE_KEYS = /* @__PURE__ */ new Set(["happenings", "ipNews", "listings", "weekOf"]);
+var LISTING_REF_KEYS = /* @__PURE__ */ new Set(["change", "note", "ref"]);
+var HAPPENING_KEYS = /* @__PURE__ */ new Set(["category", "date", "endDate", "note", "source", "title", "url"]);
+var IP_NEWS_KEYS = /* @__PURE__ */ new Set(["date", "kind", "note", "source", "title", "url"]);
+function hasForbiddenCharacter3(value) {
   for (let index = 0; index < value.length; index += 1) {
     const code = value.charCodeAt(index);
     if (code <= 31 || code === 127 || code === 133 || code === 65279) return true;
@@ -25424,94 +25833,14 @@ function hasForbiddenCharacter2(value) {
   }
   return false;
 }
-function plainText(value, max) {
+function plainText2(value, max) {
   if (typeof value !== "string") return null;
   if (value.length === 0 || value.length > max || value !== value.trim()) return null;
-  if (hasForbiddenCharacter2(value)) return null;
+  if (hasForbiddenCharacter3(value) || WALLET_TOKEN.test(value)) return null;
   return value;
 }
-function validUrl(value) {
-  return isPublicHttpsUrl(value);
-}
-var IMAGE_KEYS = /* @__PURE__ */ new Set(["alt", "link", "url"]);
-function inspectImage(value) {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return { ok: false, reason: "malformed" };
-  const record4 = value;
-  const keys = Object.keys(record4);
-  if (keys.some((key) => !IMAGE_KEYS.has(key))) return { ok: false, reason: "unknown_field" };
-  if (!keys.includes("url") || !keys.includes("alt")) return { ok: false, reason: "malformed" };
-  const alt = plainText(record4.alt, IMAGE_ALT_MAX);
-  if (!alt || !isImageReference(record4.url)) return { ok: false, reason: "malformed" };
-  if (keys.includes("link")) {
-    if (!validUrl(record4.link)) return { ok: false, reason: "malformed" };
-    return { ok: true, image: { url: record4.url, alt, link: record4.link } };
-  }
-  return { ok: true, image: { url: record4.url, alt } };
-}
-function copyImage(image) {
-  return { url: image.url, alt: image.alt, ...image.link ? { link: image.link } : {} };
-}
-function imageCanonical(image) {
-  return image.link ? { alt: image.alt, url: image.url, link: image.link } : { alt: image.alt, url: image.url };
-}
-function pinnedHubLogoUrl(value, pin) {
-  if (!pin || !/^[0-9a-f]{40}$/.test(pin.commit)) return null;
-  const repo = parseGithubRepo(pin.repo);
-  if (!repo) return null;
-  let parsed;
-  try {
-    parsed = new URL(value);
-  } catch {
-    return null;
-  }
-  if (parsed.protocol !== "https:" || parsed.hostname !== "raw.githubusercontent.com") return null;
-  if (parsed.username || parsed.password || parsed.search || parsed.hash || parsed.port) return null;
-  if (value !== parsed.href) return null;
-  const prefix = `/${repo.owner}/${repo.name}/${pin.commit}/`;
-  if (!parsed.pathname.startsWith(prefix)) return null;
-  const file = parsed.pathname.slice(prefix.length);
-  if (!isRelativeImagePath(file)) return null;
-  return value;
-}
-function resolveImageUrl(url3, pin) {
-  if (!pin || !isRelativeImagePath(url3) || !/^[0-9a-f]{40}$/.test(pin.commit)) return null;
-  const repo = parseGithubRepo(pin.repo);
-  if (!repo) return null;
-  const resolved = `https://raw.githubusercontent.com/${repo.owner}/${repo.name}/${pin.commit}/${url3}`;
-  return isHttpsImageUrl(resolved) ? resolved : null;
-}
-function viewImage(image, pin) {
-  const src = resolveImageUrl(image.url, pin);
-  return { ...copyImage(image), ...src ? { src } : {} };
-}
-function isImageReference(value) {
-  return typeof value === "string" && (isHttpsImageUrl(value) || isRelativeImagePath(value));
-}
-function isHttpsImageUrl(value) {
-  if (!isPublicHttpsUrl(value)) return false;
-  let parsed;
-  try {
-    parsed = new URL(value);
-  } catch {
-    return false;
-  }
-  if (parsed.search || parsed.hash) return false;
-  return imagePathOk(parsed.pathname);
-}
-function isRelativeImagePath(value) {
-  if (value.length === 0 || value.length > RELATIVE_IMAGE_MAX) return false;
-  if (value.includes("%") || value.includes("\\") || !RELATIVE_IMAGE_PATH.test(value)) return false;
-  const segments = value.split("/");
-  if (segments.some((segment) => segment === "." || segment === ".." || segment === ".git")) return false;
-  return imagePathOk(value);
-}
-function imagePathOk(path4) {
-  const lower = path4.toLowerCase();
-  if (lower.includes(".svg")) return false;
-  return IMAGE_EXTENSION.test(path4);
-}
-function utcMidnight(value) {
-  if (!DATE_PATTERN.test(value)) return null;
+function utcMidnight2(value) {
+  if (typeof value !== "string" || !DATE_PATTERN2.test(value)) return null;
   const year = Number(value.slice(0, 4));
   const month2 = Number(value.slice(5, 7));
   const day = Number(value.slice(8, 10));
@@ -25520,23 +25849,470 @@ function utcMidnight(value) {
   if (date4.getUTCFullYear() !== year || date4.getUTCMonth() !== month2 - 1 || date4.getUTCDate() !== day) return null;
   return time3;
 }
-function spanDays(asOf, expiresAt) {
-  const start = utcMidnight(asOf);
-  const end = utcMidnight(expiresAt);
-  if (start === null || end === null) return null;
-  return Math.round((end - start) / DAY_MS);
+function oneOf(allowed, value) {
+  return typeof value === "string" && allowed.includes(value);
 }
-function isStream(value) {
-  return typeof value === "string" && LISTING_STREAMS.includes(value);
+function isXPostUrl(value) {
+  if (typeof value !== "string" || value.length === 0 || value.length > 500) return false;
+  let parsed;
+  try {
+    parsed = new URL(value);
+  } catch {
+    return false;
+  }
+  if (parsed.hostname !== "x.com" || parsed.port !== "" && parsed.port !== "443") return false;
+  const canonical = parsed.href;
+  const withPort = canonical.replace("://x.com/", "://x.com:443/");
+  if (value !== canonical && value !== withPort) return false;
+  if (!isPublicHttpsUrl(canonical)) return false;
+  return !parsed.search && !parsed.hash && X_POST_PATH.test(parsed.pathname);
 }
-function isStatus(value) {
-  return typeof value === "string" && LISTING_STATUSES.includes(value);
+function linkAllowed(url3, source) {
+  if (source === "x_signal") return typeof url3 === "string" && isXPostUrl(url3);
+  return isPublicHttpsUrl(url3);
 }
-function isCategory(value) {
-  return typeof value === "string" && ECOSYSTEM_CATEGORIES.includes(value);
+function noteFor(record4, source) {
+  if (!("note" in record4)) return { ok: true };
+  const note2 = plainText2(record4.note, source === "x_signal" ? X_NOTE_MAX : NOTE_MAX);
+  return note2 ? { ok: true, note: note2 } : { ok: false };
 }
-function isProofMethod(value) {
-  return typeof value === "string" && OWNERSHIP_PROOF_METHODS.includes(value);
+function titleFor(record4, source) {
+  if (source === "x_signal") return record4.title === X_SIGNAL_TITLE ? X_SIGNAL_TITLE : null;
+  return plainText2(record4.title, TITLE_MAX);
+}
+function asRecord(value, allowed) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const record4 = value;
+  if (Object.keys(record4).some((key) => !allowed.has(key))) return null;
+  return record4;
+}
+function parseListingRef(value) {
+  const record4 = asRecord(value, LISTING_REF_KEYS);
+  if (!record4) return null;
+  if (typeof record4.ref !== "string" || !KEY_PATTERN2.test(record4.ref)) return null;
+  if (!oneOf(PULSE_LISTING_CHANGES, record4.change)) return null;
+  const note2 = noteFor(record4, "official");
+  if (!note2.ok) return null;
+  return { ref: record4.ref, change: record4.change, ...note2.note ? { note: note2.note } : {} };
+}
+function parseHappening(value) {
+  const record4 = asRecord(value, HAPPENING_KEYS);
+  if (!record4) return null;
+  if (!oneOf(PULSE_SOURCES, record4.source) || !oneOf(PULSE_HAPPENING_CATEGORIES, record4.category)) return null;
+  const title = titleFor(record4, record4.source);
+  const start = utcMidnight2(record4.date);
+  if (!title || start === null || !linkAllowed(record4.url, record4.source)) return null;
+  let endDate;
+  if ("endDate" in record4) {
+    const end = utcMidnight2(record4.endDate);
+    if (end === null || end < start || (end - start) / DAY_MS2 > MAX_EVENT_DAYS) return null;
+    endDate = record4.endDate;
+  }
+  const note2 = noteFor(record4, record4.source);
+  if (!note2.ok) return null;
+  return {
+    title,
+    date: record4.date,
+    ...endDate ? { endDate } : {},
+    category: record4.category,
+    url: record4.url,
+    source: record4.source,
+    ...note2.note ? { note: note2.note } : {}
+  };
+}
+function parseIpNews(value) {
+  const record4 = asRecord(value, IP_NEWS_KEYS);
+  if (!record4) return null;
+  if (!oneOf(PULSE_SOURCES, record4.source) || !oneOf(PULSE_IP_NEWS_KINDS, record4.kind)) return null;
+  const title = titleFor(record4, record4.source);
+  if (!title || utcMidnight2(record4.date) === null || !linkAllowed(record4.url, record4.source)) return null;
+  const note2 = noteFor(record4, record4.source);
+  if (!note2.ok) return null;
+  return {
+    title,
+    date: record4.date,
+    kind: record4.kind,
+    url: record4.url,
+    source: record4.source,
+    ...note2.note ? { note: note2.note } : {}
+  };
+}
+function parseList(value, parse2) {
+  if (!Array.isArray(value) || value.length > PULSE_SECTION_MAX) return null;
+  const rows2 = [];
+  for (const item of value) {
+    const row = parse2(item);
+    if (!row) return null;
+    rows2.push(row);
+  }
+  return rows2;
+}
+function parsePulse(value) {
+  const record4 = asRecord(value, PULSE_KEYS);
+  if (!record4) return null;
+  if ([...PULSE_KEYS].some((key) => !(key in record4))) return null;
+  if (utcMidnight2(record4.weekOf) === null) return null;
+  const listings = parseList(record4.listings, parseListingRef);
+  const happenings = parseList(record4.happenings, parseHappening);
+  const ipNews = parseList(record4.ipNews, parseIpNews);
+  if (!listings || !happenings || !ipNews) return null;
+  if (new Set(listings.map((row) => row.ref)).size !== listings.length) return null;
+  return { weekOf: record4.weekOf, listings, happenings, ipNews };
+}
+var PERCENT_SEQUENCE = /(?:%[0-9A-Fa-f]{2})+/g;
+var DOT_LOOKALIKE = /[\u00B7\u0387\u16EB\u2027\u2219\u22C5\u2E31\u2E33\u3002\u30FB]/g;
+function decodePercentSequence(value) {
+  return value.replace(PERCENT_SEQUENCE, (sequence) => {
+    try {
+      return decodeURIComponent(sequence);
+    } catch {
+      let out = "";
+      for (const part of sequence.match(/%[0-9A-Fa-f]{2}/g) ?? []) {
+        try {
+          out += decodeURIComponent(part);
+        } catch {
+          out += part;
+        }
+      }
+      return out;
+    }
+  });
+}
+function foldPulseText(value) {
+  let decoded = value;
+  for (let pass = 0; pass < 3; pass += 1) {
+    const next = decodePercentSequence(decoded);
+    if (next === decoded) break;
+    decoded = next;
+  }
+  return decoded.normalize("NFKC").replace(new RegExp("\\p{Cf}|\\p{Default_Ignorable_Code_Point}", "gu"), "").replace(/[\s\u2800]+/gu, " ").replace(DOT_LOOKALIKE, ".").toLowerCase();
+}
+var FOLDED_NOTE_MIN = 8;
+function hostIsX(host) {
+  const name = host.toLowerCase().replace(/\.+$/u, "");
+  return name === "x.com" || name === "twitter.com" || name.endsWith(".x.com") || name.endsWith(".twitter.com");
+}
+var SCHEME_PREFIX = /^[a-z][a-z0-9+.-]*:/i;
+var CANDIDATE_SPLIT = /[\s()[\]<>"'`,;|`]+/u;
+function isAsciiLetter(code) {
+  return code >= 65 && code <= 90 || code >= 97 && code <= 122;
+}
+function isSchemeChar(code) {
+  return isAsciiLetter(code) || code >= 48 && code <= 57 || code === 43 || code === 45 || code === 46;
+}
+function isHostChar(code) {
+  return isAsciiLetter(code) || code >= 48 && code <= 57 || code === 45 || code === 46;
+}
+function looksLikeUrl(value) {
+  return value.includes(".") || value.includes(":") || value.includes("/") || value.includes("\\");
+}
+function tokenHostIsX(token) {
+  if (SCHEME_PREFIX.test(token)) {
+    try {
+      const parsed = new URL(token);
+      if (hostIsX(parsed.hostname)) return true;
+      if (parsed.protocol.slice(0, -1).includes(".")) {
+        try {
+          return hostIsX(new URL(`https://${token}`).hostname);
+        } catch {
+          return false;
+        }
+      }
+    } catch {
+    }
+    return false;
+  }
+  try {
+    return hostIsX(new URL(`https://${token}`).hostname);
+  } catch {
+    return false;
+  }
+}
+function urlAlreadyParsed(part) {
+  try {
+    if (SCHEME_PREFIX.test(part)) {
+      new URL(part);
+      return true;
+    }
+    new URL(`https://${part}`);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function pushUrlSuffixes(part, candidates) {
+  for (let index = 0; index < part.length; index += 1) {
+    if (part.charCodeAt(index) !== 58) continue;
+    let start = index - 1;
+    while (start >= 0 && isSchemeChar(part.charCodeAt(start))) start -= 1;
+    const schemeStart = start + 1;
+    if (schemeStart > 0 && schemeStart < index && isAsciiLetter(part.charCodeAt(schemeStart))) {
+      candidates.push(part.slice(schemeStart));
+    }
+  }
+  if (!urlAlreadyParsed(part)) {
+    for (let index = 0; index < part.length - 1; index += 1) {
+      if (index > 0 && part.charCodeAt(index) === 47 && part.charCodeAt(index + 1) === 47) candidates.push(part.slice(index));
+    }
+  }
+  for (let index = 0; index < part.length; index += 1) {
+    const code = part.charCodeAt(index);
+    if (!isAsciiLetter(code) && (code < 48 || code > 57)) continue;
+    if (index > 0) {
+      const previous = part.charCodeAt(index - 1);
+      if (isHostChar(previous) || previous === 47 || previous === 92) continue;
+    }
+    let end = index;
+    let dot = false;
+    while (end < part.length && isHostChar(part.charCodeAt(end))) {
+      if (part.charCodeAt(end) === 46) dot = true;
+      end += 1;
+    }
+    if (dot && index > 0) candidates.push(part.slice(index));
+    if (end > index) index = end - 1;
+  }
+}
+function urlCandidates(body) {
+  const candidates = [];
+  for (const part of body.split(CANDIDATE_SPLIT)) {
+    if (part.length === 0) continue;
+    candidates.push(part);
+    pushUrlSuffixes(part, candidates);
+  }
+  return candidates;
+}
+function summaryHasXHost(body) {
+  for (const candidate of urlCandidates(body)) {
+    if (looksLikeUrl(candidate) && tokenHostIsX(candidate)) return true;
+  }
+  return false;
+}
+function summaryCarriesXText(body, pulse) {
+  const rows2 = [...pulse.happenings, ...pulse.ipNews].filter((row) => row.source === "x_signal");
+  if (rows2.length === 0) return false;
+  const folded = foldPulseText(body);
+  if (summaryHasXHost(body) || summaryHasXHost(folded)) return true;
+  return rows2.some((row) => {
+    const url3 = foldPulseText(row.url);
+    if (url3.length > 0 && folded.includes(url3)) return true;
+    const note2 = row.note === void 0 ? "" : foldPulseText(row.note);
+    return note2.length >= FOLDED_NOTE_MIN && folded.includes(note2);
+  });
+}
+function pulseBodyProblem(body, pulse) {
+  if (plainText2(body, PULSE_SUMMARY_MAX) === null) return true;
+  return summaryCarriesXText(body, pulse);
+}
+function copyPulse(pulse) {
+  return {
+    weekOf: pulse.weekOf,
+    listings: pulse.listings.map((row) => ({ ...row })),
+    happenings: pulse.happenings.map((row) => ({ ...row })),
+    ipNews: pulse.ipNews.map((row) => ({ ...row }))
+  };
+}
+function pulseCanonical(pulse) {
+  return {
+    happenings: pulse.happenings.map((row) => ({ ...row })),
+    ipNews: pulse.ipNews.map((row) => ({ ...row })),
+    listings: pulse.listings.map((row) => ({ ...row })),
+    weekOf: pulse.weekOf
+  };
+}
+
+// src/hub/pulse-view.ts
+var PULSE_SECTIONS = ["all", "listings", "happenings", "ip_news"];
+var PULSE_STALE_DAYS = 14;
+var HISTORY_MAX = 8;
+var DAY_MS3 = 864e5;
+function pulseSignedMeaning(displayName) {
+  const who = displayName ? displayName : "an allowlisted key";
+  return `Signed by ${who}. This signature means that signer published this weekly pulse. It does not move money, and this node never handles payment.`;
+}
+function goPath(key) {
+  return `/go/${encodeURIComponent(key)}`;
+}
+function listingViewFor(row) {
+  const key = listingReceiptKey(row);
+  if (!key) return null;
+  return {
+    key,
+    title: row.title,
+    owner: row.owner,
+    category: row.category,
+    stream: row.stream,
+    status: row.status,
+    url: row.url,
+    goPath: goPath(key),
+    claimed: row.claimed === true
+  };
+}
+function listingsByKey(rows2) {
+  const seen = /* @__PURE__ */ new Map();
+  const ambiguous = /* @__PURE__ */ new Set();
+  for (const row of rows2) {
+    const key = listingReceiptKey(row);
+    if (!key) continue;
+    if (seen.has(key)) ambiguous.add(key);
+    else seen.set(key, row);
+  }
+  for (const key of ambiguous) seen.delete(key);
+  return seen;
+}
+function utcDay(now) {
+  return now.toISOString().slice(0, 10);
+}
+function dayNumber(date4) {
+  return Math.floor(Date.parse(`${date4}T00:00:00.000Z`) / DAY_MS3);
+}
+function whenFor(item, today) {
+  const end = item.endDate ?? item.date;
+  if (end < today) return "past";
+  if (item.date > today) return "upcoming";
+  return "live";
+}
+function currentPulse(pulses, today) {
+  const eligible = pulses.map((update, index) => ({ update, index })).filter(({ update }) => update.pulse && update.pulse.weekOf <= today);
+  eligible.sort((a, b2) => {
+    const left = a.update.pulse?.weekOf ?? "";
+    const right = b2.update.pulse?.weekOf ?? "";
+    return left === right ? a.index - b2.index : left < right ? -1 : 1;
+  });
+  return eligible.map(({ update }) => update);
+}
+function buildPulseDocument(input) {
+  const section = input.section ?? "all";
+  const today = utcDay(input.now);
+  const ordered = currentPulse(input.pulses, today);
+  const latest = ordered[ordered.length - 1];
+  const history = ordered.slice(0, -1).reverse().slice(0, HISTORY_MAX).map((update) => ({ id: update.id, weekOf: update.pulse?.weekOf ?? "", hash: update.hash }));
+  if (!latest || !latest.pulse) {
+    return {
+      schema: PULSE_SCHEMA,
+      status: "none",
+      section,
+      pulse: null,
+      history: [],
+      note: "No verified pulse is published on this node yet. None was invented."
+    };
+  }
+  const record4 = latest.pulse;
+  const byKey = listingsByKey(input.listings);
+  const ageDays = Math.max(0, dayNumber(today) - dayNumber(record4.weekOf));
+  const displayName = input.labels?.get(latest.signer) ?? null;
+  let unresolved = 0;
+  const listingRows = [];
+  for (const ref of record4.listings) {
+    if (ref.change === "withdrawn") {
+      listingRows.push({ change: ref.change, ref: ref.ref, ...ref.note ? { note: ref.note } : {} });
+      continue;
+    }
+    const row = byKey.get(ref.ref);
+    const view = row ? listingViewFor(row) : null;
+    if (!view) {
+      unresolved += 1;
+      continue;
+    }
+    listingRows.push({ change: ref.change, ref: ref.ref, ...ref.note ? { note: ref.note } : {}, listing: view });
+  }
+  const pulse = {
+    id: latest.id,
+    weekOf: record4.weekOf,
+    createdAt: latest.created_at,
+    hash: latest.hash,
+    signer: latest.signer,
+    signerDisplayName: displayName,
+    signedBy: [...latest.signedBy],
+    approvedBy: [...latest.approvedBy],
+    selfApproved: latest.selfApproved,
+    signedMeaning: pulseSignedMeaning(displayName),
+    summary: latest.body,
+    stale: ageDays > PULSE_STALE_DAYS,
+    ageDays,
+    ...section === "all" || section === "listings" ? { listings: listingRows, unresolvedListings: unresolved } : {},
+    ...section === "all" || section === "happenings" ? { happenings: record4.happenings.map((row) => ({ ...row, when: whenFor(row, today) })) } : {},
+    ...section === "all" || section === "ip_news" ? { ipNews: record4.ipNews.map((row) => ({ ...row })) } : {}
+  };
+  return {
+    schema: PULSE_SCHEMA,
+    status: "ok",
+    section,
+    pulse,
+    history,
+    note: "Read from the signed hub store. The signer, threshold, revocation, and manifest-pin checks match hub_updates. A listing link comes from this node's verified listing row, and goPath records one click-through receipt. A happening or news row from X is a derived signal and a link to the post. Its title is the fixed label X signal, and the note is the only free text. The summary does not carry that X text."
+  };
+}
+var MARKDOWN_SPECIALS = /[\\`*_{}[\]()<>#+!|~&]/g;
+var HTML_TEXT = { "&": "&amp;", "<": "&lt;", ">": "&gt;" };
+function markdownText(value) {
+  const encoded = value.replace(/[&<>]/g, (character) => HTML_TEXT[character] ?? character);
+  return encoded.replace(MARKDOWN_SPECIALS, (character) => `\\${character}`);
+}
+function link(label, url3) {
+  return `[${markdownText(label)}](<${url3}>)`;
+}
+function sourceTag(source) {
+  if (source === "x_signal") return "signal from X, link only";
+  return source;
+}
+function renderPulseMarkdown(document) {
+  const lines = ["# Star Atlas ecosystem pulse", ""];
+  const pulse = document.pulse;
+  if (document.status !== "ok" || !pulse) {
+    lines.push("No verified pulse is published on this node yet. None was invented.", "");
+    lines.push(footer());
+    return `${lines.join("\n")}
+`;
+  }
+  const signer = pulse.signerDisplayName ? markdownText(pulse.signerDisplayName) : "an allowlisted key";
+  lines.push(`Week of ${pulse.weekOf}. Signed by ${signer}.${pulse.stale ? ` **Stale: ${pulse.ageDays} days old.**` : ""}`, "");
+  lines.push(markdownText(pulse.summary), "");
+  if (pulse.listings) {
+    lines.push("## Listings", "");
+    if (pulse.listings.length === 0) lines.push("No listing changes this week.");
+    for (const row of pulse.listings) {
+      const note2 = row.note ? ` ${markdownText(row.note)}` : "";
+      if (row.listing) {
+        lines.push(`- ${row.change}: ${link(row.listing.title, row.listing.goPath)} (${markdownText(row.listing.owner)}).${note2}`);
+      } else {
+        lines.push(`- ${row.change}: \`${row.ref}\`.${note2}`);
+      }
+    }
+    if (pulse.unresolvedListings) lines.push("", `${pulse.unresolvedListings} named listing(s) could not be verified on this node and are left out.`);
+    lines.push("");
+  }
+  if (pulse.happenings) {
+    lines.push("## Happenings", "");
+    if (pulse.happenings.length === 0) lines.push("No happenings this week.");
+    for (const row of pulse.happenings) {
+      const span = row.endDate ? `${row.date} to ${row.endDate}` : row.date;
+      const note2 = row.note ? ` ${markdownText(row.note)}` : "";
+      lines.push(`- ${span}, ${row.category.replace(/_/g, " ")} (${row.when}): ${link(row.title, row.url)} [${sourceTag(row.source)}].${note2}`);
+    }
+    lines.push("");
+  }
+  if (pulse.ipNews) {
+    lines.push("## IP and business news", "");
+    if (pulse.ipNews.length === 0) lines.push("No IP or business news this week.");
+    for (const row of pulse.ipNews) {
+      const note2 = row.note ? ` ${markdownText(row.note)}` : "";
+      lines.push(`- ${row.date}, ${row.kind}: ${link(row.title, row.url)} [${sourceTag(row.source)}].${note2}`);
+    }
+    lines.push("");
+  }
+  lines.push(`Record hash \`${pulse.hash}\`. Signed by \`${pulse.signer}\`. ${markdownText(pulse.signedMeaning)}`, "");
+  lines.push(footer());
+  return `${lines.join("\n")}
+`;
+}
+function footer() {
+  return [
+    "---",
+    "",
+    "Unofficial. Inspired by Star Atlas. Read-only: this page does not sign, move money, or take payment.",
+    "Rows from X are derived signals with a link to the post. No post text is copied here.",
+    "The same data is the `ecosystem_pulse` MCP tool."
+  ].join("\n");
 }
 
 // src/hub/update.ts
@@ -25605,7 +26381,7 @@ function verifyEd25519Detached(message, signature, publicKey) {
 
 // src/hub/story-optin.ts
 import { isIP as isIP2 } from "node:net";
-var DATE_PATTERN2 = /^\d{4}-\d{2}-\d{2}$/;
+var DATE_PATTERN3 = /^\d{4}-\d{2}-\d{2}$/;
 var ADDRESS_PATTERN = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 var HUB_ID_PATTERN = /^https:\/\/[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?(?::[0-9]{1,5})?(?:\/[a-z0-9._-]+)+$/;
 var OPTIN_KEYS = /* @__PURE__ */ new Set(["action", "date", "signature", "wallet"]);
@@ -25648,7 +26424,7 @@ var NOT_OPTED_IN_STATUS = "not opted in";
 var NOT_AVAILABLE_STATUS = "not available";
 var OPT_IN_EXPLANATION = "Sign this message with the wallet and publish a story-optin hub update: I allow sa-ecosystem-node to tell my public Star Atlas story. Wallet: <address>. Date: <YYYY-MM-DD>. Hub: <id>. Links: yes|no.";
 var STORY_UNAVAILABLE = "This node has no pinned https hub repository, so a player story cannot be checked.";
-function utcDay(now) {
+function utcDay2(now) {
   return new Date(now).toISOString().slice(0, 10);
 }
 function parseStoryOptIn(value) {
@@ -25731,7 +26507,7 @@ function validPlayerSignature(value) {
   }
 }
 function validDate(value) {
-  if (!DATE_PATTERN2.test(value)) return false;
+  if (!DATE_PATTERN3.test(value)) return false;
   const year = Number(value.slice(0, 4));
   const month2 = Number(value.slice(5, 7));
   const day = Number(value.slice(8, 10));
@@ -25897,8 +26673,8 @@ function inspectGuild(value) {
   if (descriptionProblem) return { ok: false, reason: descriptionProblem };
   const links = httpsLinks(record4.links);
   if (!links) return { ok: false, reason: "malformed" };
-  for (const link of links) {
-    const problem = walletProblem(link);
+  for (const link2 of links) {
+    const problem = walletProblem(link2);
     if (problem) return { ok: false, reason: problem };
   }
   let tags;
@@ -26038,7 +26814,7 @@ function containsAddress(value) {
   }
   return false;
 }
-function hasForbiddenCharacter3(value) {
+function hasForbiddenCharacter4(value) {
   for (let index = 0; index < value.length; index += 1) {
     const code = value.charCodeAt(index);
     if (code <= 31 || code === 127 || code === 133 || code === 65279) return true;
@@ -26052,7 +26828,7 @@ function hasForbiddenCharacter3(value) {
 function plainLine(value, max) {
   if (typeof value !== "string") return null;
   if (value.length === 0 || value.length > max || value !== value.trim()) return null;
-  if (hasForbiddenCharacter3(value)) return null;
+  if (hasForbiddenCharacter4(value)) return null;
   return value;
 }
 
@@ -26303,13 +27079,13 @@ function beforeCursor(method, params) {
   return typeof before === "string" && before.length > 0 ? before : null;
 }
 async function readHttpFailure(response) {
-  const text2 = await response.text();
+  const text3 = await response.text();
   let message = `HTTP ${response.status}`;
   try {
-    const payload = JSON.parse(text2);
+    const payload = JSON.parse(text3);
     if (payload.error?.message) message = payload.error.message;
   } catch {
-    if (text2.trim()) message = `HTTP ${response.status}`;
+    if (text3.trim()) message = `HTTP ${response.status}`;
   }
   return {
     message,
@@ -26858,14 +27634,14 @@ var LABEL_CHAR = /[A-Za-z0-9 ._'-]/;
 function readableLabel(bytes) {
   const end = bytes.indexOf(0);
   const slice = end === -1 ? bytes : bytes.subarray(0, end);
-  let text2;
+  let text3;
   try {
-    text2 = new TextDecoder("utf-8", { fatal: true }).decode(slice);
+    text3 = new TextDecoder("utf-8", { fatal: true }).decode(slice);
   } catch {
     return null;
   }
   let cleaned = "";
-  for (const char of text2) {
+  for (const char of text3) {
     if (LABEL_CHAR.test(char)) cleaned += char;
   }
   cleaned = cleaned.trim();
@@ -26905,8 +27681,8 @@ function isoTime(blockTime) {
   if (typeof blockTime !== "number" || !Number.isFinite(blockTime)) return null;
   return new Date(blockTime * 1e3).toISOString();
 }
-function decodeBase64(text2) {
-  const buffer = Buffer.from(text2, "base64");
+function decodeBase64(text3) {
+  const buffer = Buffer.from(text3, "base64");
   return Uint8Array.from(buffer);
 }
 function parseAccountInfo(result) {
@@ -27341,7 +28117,7 @@ function createPlayerStoryReader(deps2) {
       if (error2 instanceof UserInputError) throw error2;
       throw new UserInputError("The address is not a Solana address.");
     }
-    const today = utcDay(now());
+    const today = utcDay2(now());
     const bundle = await deps2.hub();
     if (!bundle.hubId || !isHubConsentId(bundle.hubId)) return storyUnavailable();
     const decision = resolveStoryOptIn(bundle.updates, wallet2, { hubId: bundle.hubId, today });
@@ -27605,13 +28381,15 @@ function matchSearch(query, docs) {
       ...doc.image ? { image: { url: doc.image.url, alt: doc.image.alt } } : {},
       ...doc.site ? { site: doc.site } : {},
       ...doc.discord ? { discord: doc.discord } : {},
-      ...doc.claimed ? { claimed: true } : {}
+      ...doc.claimed ? { claimed: true } : {},
+      ...doc.key ? { key: doc.key } : {}
     });
     if (hits.length >= RESULT_CAP) break;
   }
   return hits;
 }
 function listingSearchDoc(listing, body) {
+  const receiptKey = listingReceiptKey(listing);
   const description = oneLine(listing.offerText || body || listing.owner);
   const tags = [listing.category, CATEGORY_LABEL[listing.category] ?? "", listing.stream, STREAM_LABEL[listing.stream] ?? ""];
   const haystack = [
@@ -27629,6 +28407,7 @@ function listingSearchDoc(listing, body) {
     description,
     ...searchImage(listing.image, null),
     ...listing.claimed ? { claimed: true } : {},
+    ...receiptKey ? { key: receiptKey } : {},
     haystack: normalizeSearchQuery(haystack)
   };
 }
@@ -27805,7 +28584,7 @@ var LISTING_ID_PATTERN2 = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$/;
 var X_HANDLE_PATTERN = /^[A-Za-z0-9_]{1,15}$/;
 var DISCORD_HANDLE_PATTERN = /^[A-Za-z0-9._]{2,32}$/;
 var DISCORD_SNOWFLAKE = /^\d{17,20}$/;
-var NOTE_MAX = 280;
+var NOTE_MAX2 = 280;
 var CLAIM_RESOLVE_CAP = 64;
 var PROFILE_CHECK_CAP = 32;
 var CLAIM_KEYS = /* @__PURE__ */ new Set([
@@ -28037,7 +28816,7 @@ function parseDiscord(value) {
   const keys = Object.keys(record4);
   if (keys.some((key) => key !== "handle" && key !== "invite" && key !== "note")) return null;
   if (!keys.includes("note")) return null;
-  const note2 = plainLine2(record4.note, NOTE_MAX);
+  const note2 = plainLine2(record4.note, NOTE_MAX2);
   if (!note2) return null;
   let handle;
   if (keys.includes("handle")) {
@@ -28075,7 +28854,7 @@ function validAddress2(value) {
 }
 
 // src/hub/reputation-link.ts
-var DATE_PATTERN3 = /^\d{4}-\d{2}-\d{2}$/;
+var DATE_PATTERN4 = /^\d{4}-\d{2}-\d{2}$/;
 var ADDRESS_PATTERN5 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 var HUB_ID_PATTERN2 = /^https:\/\/[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?(?::[0-9]{1,5})?(?:\/[a-z0-9._-]+)+$/;
 var PROFILE_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{1,32}$/;
@@ -28106,40 +28885,40 @@ function parseReputationLink(value) {
     signature: record4.signature
   };
 }
-function copyReputationLink(link) {
+function copyReputationLink(link2) {
   return {
-    action: link.action,
-    wallet: link.wallet,
-    profile: link.profile,
-    date: link.date,
-    signature: link.signature
+    action: link2.action,
+    wallet: link2.wallet,
+    profile: link2.profile,
+    date: link2.date,
+    signature: link2.signature
   };
 }
-function reputationLinkCanonical(link) {
+function reputationLinkCanonical(link2) {
   return {
-    action: link.action,
-    date: link.date,
-    profile: link.profile,
-    signature: link.signature,
-    wallet: link.wallet
+    action: link2.action,
+    date: link2.date,
+    profile: link2.profile,
+    signature: link2.signature,
+    wallet: link2.wallet
   };
 }
-function matchReputationLink(link, hubId) {
+function matchReputationLink(link2, hubId) {
   if (!HUB_ID_PATTERN2.test(hubId)) return null;
-  if (link.action === "unlink") {
-    return verifyMessage2(reputationUnlinkMessage(link.wallet, link.profile, hubId, link.date), link) ? { action: "unlink", scope: null } : null;
+  if (link2.action === "unlink") {
+    return verifyMessage2(reputationUnlinkMessage(link2.wallet, link2.profile, hubId, link2.date), link2) ? { action: "unlink", scope: null } : null;
   }
-  if (link.action !== "link") return null;
+  if (link2.action !== "link") return null;
   for (const scope of REPUTATION_SCOPES) {
-    if (verifyMessage2(reputationLinkMessage(link.wallet, link.profile, hubId, scope, link.date), link)) {
+    if (verifyMessage2(reputationLinkMessage(link2.wallet, link2.profile, hubId, scope, link2.date), link2)) {
       return { action: "link", scope };
     }
   }
   return null;
 }
-function reputationLinkConsent(link, hubId) {
+function reputationLinkConsent(link2, hubId) {
   if (!isHubConsentId(hubId)) return "inert";
-  return matchReputationLink(link, hubId) ? "valid" : "inert";
+  return matchReputationLink(link2, hubId) ? "valid" : "inert";
 }
 function activeReputationLinks(updates, wallet2, options) {
   if (!isHubConsentId(options.hubId)) return [];
@@ -28149,25 +28928,25 @@ function activeReputationLinks(updates, wallet2, options) {
   for (const update of updates) {
     if (update.kind !== "reputation-link" || !update.reputationLink) continue;
     if (typeof update.hash !== "string" || update.hash.length === 0) continue;
-    const link = update.reputationLink;
-    if (link.wallet !== wallet2 || link.date > options.today) continue;
-    const matched = matchReputationLink(link, options.hubId);
+    const link2 = update.reputationLink;
+    if (link2.wallet !== wallet2 || link2.date > options.today) continue;
+    const matched = matchReputationLink(link2, options.hubId);
     if (!matched) continue;
-    const signature = signatureKey2(link.signature);
+    const signature = signatureKey2(link2.signature);
     if (seen.has(signature)) continue;
     seen.add(signature);
-    const state2 = profileState(profiles, link.profile);
+    const state2 = profileState(profiles, link2.profile);
     if (matched.action === "unlink" || matched.scope === null) {
-      if (state2.unlinkDate === null || link.date > state2.unlinkDate) state2.unlinkDate = link.date;
+      if (state2.unlinkDate === null || link2.date > state2.unlinkDate) state2.unlinkDate = link2.date;
       hideThrough(state2);
       continue;
     }
-    if (state2.unlinkDate !== null && link.date <= state2.unlinkDate) continue;
-    if (linkDays.has(link.date)) continue;
+    if (state2.unlinkDate !== null && link2.date <= state2.unlinkDate) continue;
+    if (linkDays.has(link2.date)) continue;
     const current = state2.scopes.get(matched.scope);
-    if (current && link.date <= current.date) continue;
-    linkDays.add(link.date);
-    state2.scopes.set(matched.scope, { date: link.date, hash: update.hash });
+    if (current && link2.date <= current.date) continue;
+    linkDays.add(link2.date);
+    state2.scopes.set(matched.scope, { date: link2.date, hash: update.hash });
   }
   const active = [];
   for (const [profile, state2] of profiles) {
@@ -28210,12 +28989,12 @@ function signatureKey2(signature) {
     return signature;
   }
 }
-function verifyMessage2(message, link) {
+function verifyMessage2(message, link2) {
   let signature;
   let publicKey;
   try {
-    signature = base58Decode(link.signature);
-    publicKey = base58Decode(link.wallet);
+    signature = base58Decode(link2.signature);
+    publicKey = base58Decode(link2.wallet);
   } catch {
     return false;
   }
@@ -28241,7 +29020,7 @@ function validPlayerSignature2(value) {
   }
 }
 function validDate2(value) {
-  if (!DATE_PATTERN3.test(value)) return false;
+  if (!DATE_PATTERN4.test(value)) return false;
   const year = Number(value.slice(0, 4));
   const month2 = Number(value.slice(5, 7));
   const day = Number(value.slice(8, 10));
@@ -28256,7 +29035,7 @@ var ED25519_SIGNATURE_LENGTH = 64;
 var HUB_UPDATE_SCHEMA = "sa-ecosystem-node.hub-update.v1";
 var HUB_UPDATE_DOMAIN = "sa-ecosystem-node:hub-update:v1\n";
 var HUB_APPROVAL_DOMAIN = "sa-ecosystem-node:hub-approval:v1\n";
-var HUB_UPDATE_KINDS = ["announcement", "proposal-note", "payment-note", "status", "signer-change", "listing", "guild", "story-optin", "claim", "attestation", "reputation-link"];
+var HUB_UPDATE_KINDS = ["announcement", "proposal-note", "payment-note", "status", "signer-change", "listing", "guild", "story-optin", "claim", "attestation", "reputation-link", "pulse"];
 var ID_PATTERN2 = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$/;
 var TIME_PATTERN4 = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 var HASH_PATTERN2 = /^[0-9a-f]{64}$/;
@@ -28315,6 +29094,9 @@ function canonicalHubPayload(payload) {
   if (payload.kind === "attestation" && payload.attestation) {
     document.attestation = attestationCanonical(payload.attestation);
   }
+  if (payload.kind === "pulse" && payload.pulse) {
+    document.pulse = pulseCanonical(payload.pulse);
+  }
   return canonicalJson(document);
 }
 function hubUpdateSigningMessage(payload) {
@@ -28369,7 +29151,7 @@ function parseHubPayload(value) {
   const extra = keys.filter((key) => !baseKeys.includes(key));
   if (extra.length > 1) return null;
   const extraKey = extra[0];
-  if (extraKey !== void 0 && extraKey !== "change" && extraKey !== "listing" && extraKey !== "guild" && extraKey !== "storyOptIn" && extraKey !== "reputationLink" && extraKey !== "claim" && extraKey !== "attestation") {
+  if (extraKey !== void 0 && extraKey !== "change" && extraKey !== "listing" && extraKey !== "guild" && extraKey !== "storyOptIn" && extraKey !== "reputationLink" && extraKey !== "claim" && extraKey !== "attestation" && extraKey !== "pulse") {
     return null;
   }
   if (record4.v !== 1) return null;
@@ -28395,6 +29177,7 @@ function parseHubPayload(value) {
   let reputationLink;
   let claim2;
   let attestation;
+  let pulse;
   if (record4.kind === "signer-change") {
     if (extraKey !== "change") return null;
     change = parseSignerChange(record4.change) ?? void 0;
@@ -28423,6 +29206,10 @@ function parseHubPayload(value) {
     if (extraKey !== "attestation") return null;
     attestation = parseAttestation(record4.attestation) ?? void 0;
     if (!attestation) return null;
+  } else if (record4.kind === "pulse") {
+    if (extraKey !== "pulse") return null;
+    pulse = parsePulse(record4.pulse) ?? void 0;
+    if (!pulse || pulseBodyProblem(record4.body, pulse)) return null;
   } else if (extraKey !== void 0) {
     return null;
   }
@@ -28441,7 +29228,8 @@ function parseHubPayload(value) {
     ...storyOptIn ? { storyOptIn: copyStoryOptIn(storyOptIn) } : {},
     ...reputationLink ? { reputationLink: copyReputationLink(reputationLink) } : {},
     ...claim2 ? { claim: copyClaim(claim2) } : {},
-    ...attestation ? { attestation: copyAttestation(attestation) } : {}
+    ...attestation ? { attestation: copyAttestation(attestation) } : {},
+    ...pulse ? { pulse: copyPulse(pulse) } : {}
   };
 }
 function parseApprovals(value) {
@@ -28765,6 +29553,7 @@ function toVerified(candidate) {
     ...candidate.payload.reputationLink ? { reputationLink: copyReputationLink(candidate.payload.reputationLink) } : {},
     ...candidate.payload.claim ? { claim: copyClaim(candidate.payload.claim) } : {},
     ...candidate.payload.attestation ? { attestation: copyAttestation(candidate.payload.attestation) } : {},
+    ...candidate.payload.pulse ? { pulse: copyPulse(candidate.payload.pulse) } : {},
     verified: true,
     hash: candidate.hash,
     signature: candidate.signature,
@@ -28972,6 +29761,13 @@ function nextActionsFor(toolName) {
         prompt("claim-a-listing", "Steps for a player or a business to claim a listing."),
         url2(pages.directory, "Human directory page.")
       ];
+    case "ecosystem_pulse":
+      return [
+        tool("list_listings", "Open the current listing rows a pulse points at."),
+        tool("directory_summary", "Counts of listings, guild markers, and claims."),
+        tool("claim_status", "See which listings have an active claim."),
+        url2(`${PUBLIC_SITE}/pulse.md`, "The same pulse as a markdown page.")
+      ];
     case "list_c4_markers":
       return [
         tool("list_listings", "Logos and the claimed flag live on listings, not on the marker feed."),
@@ -29042,10 +29838,10 @@ var wallet = string2().optional().describe("dao_treasury, ecosystem_fund, or one
 var mint = string2().optional().describe("ATLAS, USDC, or SOL.");
 var amount = string2().regex(/^\d+(\.\d+)?$/);
 function jsonResult(value) {
-  const text2 = JSON.stringify(value, null, 2);
+  const text3 = JSON.stringify(value, null, 2);
   return {
-    content: [{ type: "text", text: text2 }],
-    structuredContent: JSON.parse(text2)
+    content: [{ type: "text", text: text3 }],
+    structuredContent: JSON.parse(text3)
   };
 }
 function failure2(error2) {
@@ -29300,6 +30096,26 @@ function registerDaoTools(server, dao) {
             ...listed,
             summary: { count: rows2.length, claimed, unclaimed: rows2.length - claimed, byStream }
           })
+        );
+      } catch (error2) {
+        return failure2(error2);
+      }
+    }
+  );
+  server.registerTool(
+    "ecosystem_pulse",
+    {
+      title: "Ecosystem pulse",
+      description: "The latest weekly Star Atlas ecosystem pulse from the signed hub store: listings that were added, updated, or withdrawn this week, community happenings with dates and links, and IP and business news. The weekly scout writes it and an allowlisted agent key signs it. It is returned only when the author and approvals pass the same signer, threshold, revocation, and manifest-pin checks as hub_updates. A listing link comes from this node's own verified listing row. A row sourced from X is a derived signal plus a link to the post. Its title is the fixed label X signal, and the note is the only free text. The summary does not carry that X text. A pulse older than 14 days is marked stale. With no verified pulse the status is none. The same page is GET /pulse.md. Read-only.",
+      inputSchema: object({
+        section: _enum(PULSE_SECTIONS).optional().describe("all (default), listings, happenings, or ip_news.")
+      }),
+      annotations: readOnlyAnnotations
+    },
+    async (args) => {
+      try {
+        return jsonResult(
+          withNextActions("ecosystem_pulse", { readOnly: true, disclaimer: DISCLAIMER, ...await dao.ecosystemPulse(args) })
         );
       } catch (error2) {
         return failure2(error2);
@@ -30282,6 +31098,44 @@ async function readStoryContext(source, allowlist, threshold, signerSets, option
     sourceUrl: checked.sourceUrl
   };
 }
+async function readPulseContext(source, allowlist, threshold, signerSets, options, labels = /* @__PURE__ */ new Map(), now = /* @__PURE__ */ new Date()) {
+  const checked = await readHubUpdates(source, allowlist, threshold, void 0, signerSets, {
+    ...options,
+    rejectedKind: "pulse",
+    now
+  });
+  const listings = projectListings(
+    checked.updates.flatMap((update) => {
+      if (update.kind !== "listing" || !update.listing || !checked.picks.has(update.id)) return [];
+      const pick2 = checked.picks.get(update.id);
+      return [
+        {
+          id: update.id,
+          created_at: update.created_at,
+          hash: update.hash,
+          signer: update.signer,
+          signedBy: update.signedBy,
+          approvedBy: update.approvedBy,
+          selfApproved: update.selfApproved,
+          listing: update.listing,
+          ...update.signerAllowlist === "self" ? { claimant: true } : {},
+          ...pick2?.claimed ? { claimed: true } : {}
+        }
+      ];
+    }),
+    { includeExpired: false },
+    labels,
+    utcDateStamp(now),
+    imagePin(source)
+  ).filter((listing) => listing.status !== "withdrawn");
+  return {
+    hubId: normalizeHubRepo(source.repo ?? ""),
+    pulses: checked.updates.filter((update) => update.kind === "pulse" && update.pulse && update.signerAllowlist === "allowed"),
+    listings,
+    rejected: checked.rejected,
+    sourceUrl: checked.sourceUrl
+  };
+}
 async function searchHub(source, allowlist, threshold, query, signerSets, options, labels = /* @__PURE__ */ new Map(), now = /* @__PURE__ */ new Date(), names = async () => null) {
   if (typeof query !== "string" || query.length > SEARCH_QUERY_MAX) {
     throw new UserInputError("Search text must be at most 80 characters.");
@@ -30439,12 +31293,12 @@ function listCategories() {
 
 // src/json.ts
 function toJsonSafe(value) {
-  const text2 = JSON.stringify(
+  const text3 = JSON.stringify(
     value,
     (_key, inner) => typeof inner === "bigint" ? inner.toString() : inner
   );
-  if (text2 === void 0) return null;
-  return JSON.parse(text2);
+  if (text3 === void 0) return null;
+  return JSON.parse(text3);
 }
 
 // src/game/summarize.ts
@@ -31071,12 +31925,12 @@ function jsonResource(uri, value) {
     contents: [{ uri: uri.href, mimeType: "application/json", text: JSON.stringify(value, null, 2) }]
   };
 }
-function textPrompt(text2) {
+function textPrompt(text3) {
   return {
     messages: [
       {
         role: "user",
-        content: { type: "text", text: text2 }
+        content: { type: "text", text: text3 }
       }
     ]
   };
@@ -31200,10 +32054,10 @@ async function playerDisplayName(deps2, wallet2) {
   return null;
 }
 function jsonResult2(value) {
-  const text2 = JSON.stringify(value, null, 2);
+  const text3 = JSON.stringify(value, null, 2);
   return {
-    content: [{ type: "text", text: text2 }],
-    structuredContent: JSON.parse(text2)
+    content: [{ type: "text", text: text3 }],
+    structuredContent: JSON.parse(text3)
   };
 }
 function failure3(error2) {
@@ -31465,14 +32319,14 @@ function createNodeServer(deps2, config2) {
 }
 
 // src/handler.ts
-function createNodeHandler(deps2, config2, limiter = createRateLimiter({
+function createNodeHandler(deps2, config2, limiter2 = createRateLimiter({
   limit: config2.rateLimitMax,
   windowMs: config2.rateLimitWindowMs
 })) {
   const mcp = createMcpHandler(() => createNodeServer(deps2, config2), { responseMode: "json" });
   return {
     async fetch(request) {
-      const decision = limiter.check(clientKeyFromRequest(request, config2.trustProxy));
+      const decision = limiter2.check(clientKeyFromRequest(request, config2.trustProxy));
       if (!decision.allowed) {
         return new Response(
           JSON.stringify({
@@ -31481,7 +32335,11 @@ function createNodeHandler(deps2, config2, limiter = createRateLimiter({
           }),
           {
             status: 429,
-            headers: { "content-type": "application/json", "cache-control": "no-store" }
+            headers: {
+              "content-type": "application/json",
+              "cache-control": "no-store",
+              "retry-after": retryAfterSeconds(limiter2.windowMs ?? config2.rateLimitWindowMs)
+            }
           }
         );
       }
@@ -31603,7 +32461,7 @@ function httpsUrl(value) {
 function rejectUnknown(row, allowed, label) {
   for (const key of Object.keys(row)) if (!allowed.has(key)) throw new Error(`${label} has an unknown field ${key}.`);
 }
-function plainText2(value, max) {
+function plainText3(value, max) {
   return typeof value === "string" && value.trim() !== "" && value.length <= max && !PRICE_OR_REFERRAL.test(value);
 }
 function httpsList(value, label) {
@@ -31630,9 +32488,9 @@ function parseTools(tools) {
     if (typeof row.id !== "string" || !TOOL_ID.test(row.id) || seen.has(row.id)) throw new Error(`Tool ${index} has a missing, invalid, or repeated id.`);
     seen.add(row.id);
     for (const key of ["name", "what", "operatedBy"]) {
-      const text2 = row[key];
-      if (!plainText2(text2, key === "what" ? 280 : 80)) {
-        if (typeof text2 === "string" && PRICE_OR_REFERRAL.test(text2)) throw new Error(`Tool ${row.id} ${key} has a price, referral, or promise word.`);
+      const text3 = row[key];
+      if (!plainText3(text3, key === "what" ? 280 : 80)) {
+        if (typeof text3 === "string" && PRICE_OR_REFERRAL.test(text3)) throw new Error(`Tool ${row.id} ${key} has a price, referral, or promise word.`);
         throw new Error(`Tool ${row.id} has an invalid ${key}.`);
       }
     }
@@ -31645,7 +32503,7 @@ function parseTools(tools) {
     if (!license || typeof license !== "object" || typeof license.spdx !== "string" || !/^[A-Za-z0-9.+-]{2,40}$/.test(license.spdx)) {
       throw new Error(`Tool ${row.id} license.spdx is missing.`);
     }
-    if (license.note !== void 0 && !plainText2(license.note, 160)) throw new Error(`Tool ${row.id} license.note is invalid.`);
+    if (license.note !== void 0 && !plainText3(license.note, 160)) throw new Error(`Tool ${row.id} license.note is invalid.`);
     return {
       id: row.id,
       name: row.name,
@@ -31664,12 +32522,12 @@ function parseKit(value, entryId) {
   if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error(`Entry ${entryId} has a kit that is not an object.`);
   const row = value;
   rejectUnknown(row, /* @__PURE__ */ new Set(["name", "url", "license", "linkOnly", "note"]), `Entry ${entryId} kit`);
-  if (!plainText2(row.name, 80)) throw new Error(`Entry ${entryId} has a kit with an invalid name.`);
+  if (!plainText3(row.name, 80)) throw new Error(`Entry ${entryId} has a kit with an invalid name.`);
   if (!httpsUrl(row.url)) throw new Error(`Entry ${entryId} kit ${String(row.name)} url must be https.`);
   if (!licenseExpression(row.license)) throw new Error(`Entry ${entryId} kit ${row.name} license must be an SPDX expression or "none stated".`);
   if (typeof row.linkOnly !== "boolean") throw new Error(`Entry ${entryId} kit ${row.name} linkOnly must be true or false.`);
   if (row.license === NONE_STATED && row.linkOnly !== true) throw new Error(`Entry ${entryId} kit ${row.name} with license none stated must be link only.`);
-  if (row.note !== void 0 && !plainText2(row.note, 240)) throw new Error(`Entry ${entryId} kit ${row.name} note is invalid.`);
+  if (row.note !== void 0 && !plainText3(row.note, 240)) throw new Error(`Entry ${entryId} kit ${row.name} note is invalid.`);
   return {
     name: row.name,
     url: row.url,
@@ -31685,7 +32543,7 @@ function parseDeveloperEntry(value, seen) {
   if (typeof row.id !== "string" || !TOOL_ID.test(row.id) || seen.has(row.id)) throw new Error(`Developer entry ${String(row.id)} has a missing, invalid, or repeated id.`);
   seen.add(row.id);
   if (typeof row.handle !== "string" || !HANDLE.test(row.handle)) throw new Error(`Entry ${row.id} handle must be a public handle.`);
-  if (!plainText2(row.credit, 160) || !row.credit.startsWith("Credit: ") || !row.credit.includes(row.handle)) {
+  if (!plainText3(row.credit, 160) || !row.credit.startsWith("Credit: ") || !row.credit.includes(row.handle)) {
     throw new Error(`Entry ${row.id} credit must name the public handle.`);
   }
   if (typeof row.dualUse !== "boolean") throw new Error(`Entry ${row.id} dualUse must be true or false.`);
@@ -31725,7 +32583,7 @@ function parseCategories(value) {
     rejectUnknown(row, /* @__PURE__ */ new Set(["id", "name", "entries"]), `Category ${index}`);
     if (typeof row.id !== "string" || !TOOL_ID.test(row.id) || seenCategories.has(row.id)) throw new Error(`Category ${index} has a missing, invalid, or repeated id.`);
     seenCategories.add(row.id);
-    if (!plainText2(row.name, 80)) throw new Error(`Category ${row.id} has an invalid name.`);
+    if (!plainText3(row.name, 80)) throw new Error(`Category ${row.id} has an invalid name.`);
     if (!Array.isArray(row.entries) || row.entries.length < 1 || row.entries.length > 40) throw new Error(`Category ${row.id} entries must list 1 to 40 developers.`);
     return { id: row.id, name: row.name, entries: row.entries.map((entry) => parseDeveloperEntry(entry, seenEntries)) };
   });
@@ -31774,11 +32632,11 @@ function formatRaw(raw, decimals) {
   const scale = 10n ** BigInt(decimals);
   const whole = abs2 / scale;
   const frac = abs2 % scale;
-  let text2 = whole.toString();
+  let text3 = whole.toString();
   if (frac !== 0n) {
-    text2 += `.${frac.toString().padStart(decimals, "0").replace(/0+$/, "")}`;
+    text3 += `.${frac.toString().padStart(decimals, "0").replace(/0+$/, "")}`;
   }
-  return negative ? `-${text2}` : text2;
+  return negative ? `-${text3}` : text3;
 }
 function formatScaled(numerator, denominator, decimals) {
   if (denominator <= 0n) throw new Error("denominator must be positive.");
@@ -31795,10 +32653,10 @@ function formatScaled(numerator, denominator, decimals) {
   }
   const exact = rem === 0n;
   const trimmed = digits.replace(/0+$/, "");
-  let text2 = whole.toString();
-  if (trimmed.length > 0) text2 += `.${trimmed}`;
-  if (!exact) text2 += "\u2026";
-  return { text: negative ? `-${text2}` : text2, exact };
+  let text3 = whole.toString();
+  if (trimmed.length > 0) text3 += `.${trimmed}`;
+  if (!exact) text3 += "\u2026";
+  return { text: negative ? `-${text3}` : text3, exact };
 }
 function addDecimalStrings(values) {
   let scale = 0;
@@ -31821,7 +32679,7 @@ function compareDecimal(left, right) {
   if (sum === "0") return 0;
   return sum.startsWith("-") ? -1 : 1;
 }
-function utcDay2(unixSeconds) {
+function utcDay3(unixSeconds) {
   return new Date(unixSeconds * 1e3).toISOString().slice(0, 10);
 }
 function utcMonth(unixSeconds) {
@@ -32031,7 +32889,7 @@ function treasuryAtlasInflow(cache, month2, movements) {
   const endRaw = balanceAtEndOf(scan, through, bounds2.minDay, bounds2.maxDay);
   if (endRaw === null) return { status: "unknown", reason: "The balance at the end of the scanned window is missing." };
   const window = movements.filter((movement) => {
-    const day = utcDay2(movement.blockTime);
+    const day = utcDay3(movement.blockTime);
     return day >= startDay && day <= through;
   });
   let parsedNet = 0n;
@@ -32308,7 +33166,7 @@ function replaySeries(movements, granularity, from, to2) {
   const decimals = sorted[0]?.decimals ?? 0;
   const byDay = /* @__PURE__ */ new Map();
   for (const movement of sorted) {
-    byDay.set(utcDay2(movement.blockTime), BigInt(movement.postRaw));
+    byDay.set(utcDay3(movement.blockTime), BigInt(movement.postRaw));
   }
   const days = [...byDay.keys()].sort();
   const first = days[0];
@@ -32324,7 +33182,7 @@ function replaySeries(movements, granularity, from, to2) {
     if (emit && (!from || cursor >= from) && (!to2 || cursor <= to2)) {
       points.push({ day: cursor, amount: formatRaw(balance, decimals), amountRaw: balance.toString() });
     }
-    cursor = utcDay2(Math.floor(Date.parse(`${cursor}T00:00:00Z`) / 1e3) + 86400);
+    cursor = utcDay3(Math.floor(Date.parse(`${cursor}T00:00:00Z`) / 1e3) + 86400);
   }
   return points;
 }
@@ -32356,7 +33214,7 @@ function atlasSnapshotSeries(cache, granularity, from, to2) {
       const emit = granularity === "day" || cursor === bounds2.maxDay || cursor === monthEnd(cursor.slice(0, 7));
       if (emit) points.push({ day: cursor, amount: formatRaw(balance, decimals), amountRaw: balance.toString() });
     }
-    cursor = utcDay2(Math.floor(Date.parse(`${cursor}T00:00:00Z`) / 1e3) + 86400);
+    cursor = utcDay3(Math.floor(Date.parse(`${cursor}T00:00:00Z`) / 1e3) + 86400);
   }
   return { status: "known", complete: scan.reachedEnd, points };
 }
@@ -32843,9 +33701,9 @@ var CACHE_SCHEMA_VERSION = 1;
 
 // src/dao/cache.ts
 function loadCache(file) {
-  let text2;
+  let text3;
   try {
-    text2 = readFileSync3(file, "utf8");
+    text3 = readFileSync3(file, "utf8");
   } catch (error2) {
     const code = error2 && typeof error2 === "object" && "code" in error2 ? String(error2.code) : "";
     if (code === "ENOENT") {
@@ -32857,7 +33715,7 @@ function loadCache(file) {
   }
   let parsed;
   try {
-    parsed = JSON.parse(text2);
+    parsed = JSON.parse(text3);
   } catch {
     throw new SafeClientError("The treasury cache is not valid JSON. Run npm run refresh-treasury again.");
   }
@@ -32921,8 +33779,8 @@ function stringField(row, key) {
 function decimalField(value, label) {
   if (typeof value === "string" && /^-?\d+(\.\d+)?$/.test(value)) return value;
   if (typeof value === "number" && Number.isFinite(value)) {
-    const text2 = Object.is(value, -0) ? "0" : String(value);
-    if (/^-?\d+(\.\d+)?$/.test(text2)) return text2;
+    const text3 = Object.is(value, -0) ? "0" : String(value);
+    if (/^-?\d+(\.\d+)?$/.test(text3)) return text3;
     throw new SafeClientError(`${label} could not be read without rounding.`);
   }
   throw new SafeClientError(`${label} is not a decimal number.`);
@@ -33102,16 +33960,16 @@ var COLUMNS = {
   msDone: "Completed Milestones",
   msTotal: "Total Payment Milestones"
 };
-function parseCsv(text2) {
+function parseCsv(text3) {
   const rows2 = [];
   let row = [];
   let cell = "";
   let inQuotes = false;
-  for (let i = 0; i < text2.length; i += 1) {
-    const ch = text2[i];
+  for (let i = 0; i < text3.length; i += 1) {
+    const ch = text3[i];
     if (inQuotes) {
       if (ch === '"') {
-        if (text2[i + 1] === '"') {
+        if (text3[i + 1] === '"') {
           cell += '"';
           i += 1;
         } else inQuotes = false;
@@ -33259,8 +34117,8 @@ async function sheetHealth(fetchImpl, now) {
     if (!response.ok) {
       return { source: "council_sheet", ok: false, asOf: null, error: `Council sheet HTTP ${response.status}.` };
     }
-    const text2 = await response.text();
-    if (!text2.includes("PIP Name")) {
+    const text3 = await response.text();
+    if (!text3.includes("PIP Name")) {
       return { source: "council_sheet", ok: false, asOf: null, error: "Council sheet did not contain a PIP Name header." };
     }
     return { source: "council_sheet", ok: true, asOf: now, error: null };
@@ -33572,7 +34430,7 @@ function nextQuarterDate(asOf) {
   const time3 = Date.parse(asOf);
   if (Number.isNaN(time3)) throw new UserInputError("asOf is not a timestamp.");
   const date4 = new Date(time3);
-  const today = utcDay2(Math.floor(time3 / 1e3));
+  const today = utcDay3(Math.floor(time3 / 1e3));
   const startYear = date4.getUTCFullYear();
   const candidates = [];
   for (const year of [startYear, startYear + 1]) {
@@ -33812,6 +34670,7 @@ function remainingAfterUnpaid(unpaid, balances) {
 }
 
 // src/dao/readers.ts
+var PULSE_CONTEXT_TTL_MS = 3e4;
 var DEFAULT_PROPOSAL_LIMIT = 20;
 var MAX_PROPOSAL_LIMIT = 100;
 var CACHE_NOT_POPULATED = "The treasury cache is not yet populated. No figures were invented.";
@@ -33910,6 +34769,29 @@ function createDaoReaders(config2, fetchImpl = fetch, now = () => /* @__PURE__ *
       trustedVerifiers: new Set(config2.hubTrustedVerifiers),
       profile: (wallet2, profileAddress, nowMs) => profileChecker?.walletIsProfileKey(wallet2, profileAddress, nowMs) ?? Promise.resolve("unavailable")
     };
+  };
+  const pulseCache = createTtlCache(PULSE_CONTEXT_TTL_MS, 4);
+  const pulseContext = async () => {
+    const source = hubSource();
+    const key = `${source.repo}
+${source.commit}
+${source.manifestHash}
+${source.manifestPath}`;
+    const hit = pulseCache.get(key, now().getTime());
+    if (hit) return hit;
+    let value;
+    if (!source.repo && !source.commit && !source.manifestHash) {
+      value = { context: await readPulseContext(source, /* @__PURE__ */ new Set(), config2.hubApprovalThreshold, void 0, claimReadOptions(), /* @__PURE__ */ new Map(), now()), labels: /* @__PURE__ */ new Map() };
+    } else {
+      const directory = loadSignerDirectory(config2.hubSignerSets);
+      const allowlist = new Set(directory.sets.flatMap((set) => [...set.publicKeys]));
+      value = {
+        context: await readPulseContext(source, allowlist, config2.hubApprovalThreshold, directory.sets, claimReadOptions(), directory.labels, now()),
+        labels: directory.labels
+      };
+    }
+    pulseCache.set(key, value, now().getTime());
+    return value;
   };
   return {
     async listProposals(query) {
@@ -34228,6 +35110,26 @@ function createDaoReaders(config2, fetchImpl = fetch, now = () => /* @__PURE__ *
     },
     communityTools() {
       return listCommunityTools(now());
+    },
+    async ecosystemPulse(query) {
+      const { context, labels } = await pulseContext();
+      const document = buildPulseDocument({ ...context, labels, section: query.section, now: now() });
+      return live(
+        context.sourceUrl ? [{ url: context.sourceUrl, note: "Public git commit. The manifest hash was checked before any pulse was returned." }] : [],
+        { ...document },
+        now()
+      );
+    },
+    async pulseMarkdown() {
+      const { context, labels } = await pulseContext();
+      const document = buildPulseDocument({ ...context, labels, section: "all", now: now() });
+      const listingKeys = (document.pulse?.listings ?? []).flatMap((row) => row.listing ? [row.listing.key] : []);
+      return { markdown: renderPulseMarkdown(document), listingKeys };
+    },
+    async resolveListingKey(key) {
+      const { context } = await pulseContext();
+      const row = listingsByKey(context.listings).get(key);
+      return row ? { url: row.url } : null;
     },
     async dataHealth() {
       const readAt = now().toISOString();
@@ -48644,7 +49546,7 @@ function decimal(min, max) {
 }
 var U64 = decimal(0n, 18446744073709551615n);
 var I64 = decimal(-9223372036854775808n, 9223372036854775807n);
-var text = (value) => typeof value === "string" ? value : void 0;
+var text2 = (value) => typeof value === "string" ? value : void 0;
 var tier = (value) => value === "one" || value === "two" || value === "three" || value === "four" || value === "five" ? value : void 0;
 var finite = (value) => typeof value === "number" && Number.isFinite(value) ? value : void 0;
 function fixed(rawRule, divisor) {
@@ -48691,7 +49593,7 @@ var netRates = uniqueArray((value) => {
 }, (value) => value.cargoId);
 var claimStakeRules = {
   id: U16,
-  name: text,
+  name: text2,
   cargoId: U16,
   tier,
   slots: U32,
@@ -48708,7 +49610,7 @@ var craftingHabRules = {
 };
 var buildingRules = {
   id: U16,
-  name: text,
+  name: text2,
   slots: U32,
   crewSlots: I16,
   neededCrew: U16,
@@ -48728,7 +49630,7 @@ var buildingRules = {
 };
 var habBuildingRules = {
   id: U16,
-  name: text,
+  name: text2,
   slots: U32,
   crewSlots: I16,
   neededCrew: U16,
@@ -54221,10 +55123,18 @@ function createDefaultDeps(config2 = loadConfig()) {
 // src/public-mcp-entry.ts
 var settings = loadConfig();
 var deps = createDefaultDeps(settings);
-var fetchMcp = createPublicMcpFetch(createNodeHandler(deps, settings), {
+var limiter = createRateLimiter({ limit: settings.rateLimitMax, windowMs: settings.rateLimitWindowMs });
+var fetchMcp = createPublicMcpFetch(createNodeHandler(deps, settings, limiter), {
   maxRequestBytes: settings.maxRequestBytes,
   maxBytes: settings.maxResponseBytes,
   waitUntil: resolveRequestWaitUntil,
+  pulse: {
+    markdown: () => deps.pulseMarkdown(),
+    resolveListing: (key) => deps.resolveListingKey(key),
+    limiter,
+    windowMs: settings.rateLimitWindowMs,
+    trustProxy: settings.trustProxy
+  },
   feeds: {
     c4Markers: () => deps.c4Markers({}),
     communityTools: () => deps.communityTools(),

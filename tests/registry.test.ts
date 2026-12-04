@@ -70,8 +70,8 @@ describe("public discovery", () => {
     expect(discovery.transport).toBe("streamable-http");
     expect(discovery.readOnly).toBe(true);
     expect(discovery.toolCount).toBe(READ_ONLY_TOOLS.length);
-    expect(READ_ONLY_TOOLS).toHaveLength(26);
-    expect(discovery.note).toContain("26");
+    expect(READ_ONLY_TOOLS).toHaveLength(27);
+    expect(discovery.note).toContain("27");
     expect(discovery.note.toLowerCase()).toContain("no api key");
 
     const readme = readFileSync("README.md", "utf8");
@@ -81,10 +81,10 @@ describe("public discovery", () => {
       expect(tools).toContain(`\`${name}\``);
       expect(spec).toContain(`\`${name}\``);
     }
-    expect(readme).toContain("26 read-only tools");
+    expect(readme).toContain("27 read-only tools");
     expect(spec).not.toMatch(/returned 22 tools/);
     expect(readme).not.toMatch(/\b22 read-only tools\b/);
-    expect(server.description).toContain("26");
+    expect(server.description).toContain("27");
   });
 });
 

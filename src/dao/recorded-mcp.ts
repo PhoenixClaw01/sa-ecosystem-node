@@ -50,6 +50,9 @@ function shapeDeps(): NodeDeps {
     claimStatus: unused,
     c4Markers: unused,
     communityTools: unused,
+    ecosystemPulse: unused,
+    pulseMarkdown: unused,
+    resolveListingKey: unused,
     dataHealth: unused,
   };
 }

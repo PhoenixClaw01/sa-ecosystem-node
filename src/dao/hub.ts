@@ -403,6 +403,69 @@ export async function readStoryContext(
   };
 }
 
+export interface PulseHubContext {
+  /** Normalized https repository URL, or null when this node has no such pin. */
+  hubId: string | null;
+  /** Verified pulse updates in hub chain order, oldest first. */
+  pulses: VerifiedHubUpdate[];
+  /** Current non-expired listing rows, used to resolve the keys a pulse names. */
+  listings: ListingView[];
+  rejected: RejectedHubUpdate[];
+  sourceUrl: string | null;
+}
+
+/**
+ * One pinned read for the ecosystem pulse: verified `pulse` updates and the current
+ * listing rows they point at. Signer, threshold, revocation, and manifest-pin checks
+ * are the ones every other hub read uses.
+ */
+export async function readPulseContext(
+  source: HubStoreSource,
+  allowlist: ReadonlySet<string>,
+  threshold: number,
+  signerSets?: readonly SignerSet[],
+  options?: VerifyHubUpdatesOptions,
+  labels: ReadonlyMap<string, string> = new Map(),
+  now: Date = new Date(),
+): Promise<PulseHubContext> {
+  const checked = await readHubUpdates(source, allowlist, threshold, undefined, signerSets, {
+    ...options,
+    rejectedKind: "pulse",
+    now,
+  });
+  const listings = projectListings(
+    checked.updates.flatMap((update) => {
+      if (update.kind !== "listing" || !update.listing || !checked.picks.has(update.id)) return [];
+      const pick = checked.picks.get(update.id);
+      return [
+        {
+          id: update.id,
+          created_at: update.created_at,
+          hash: update.hash,
+          signer: update.signer,
+          signedBy: update.signedBy,
+          approvedBy: update.approvedBy,
+          selfApproved: update.selfApproved,
+          listing: update.listing,
+          ...(update.signerAllowlist === "self" ? { claimant: true } : {}),
+          ...(pick?.claimed ? { claimed: true } : {}),
+        },
+      ];
+    }),
+    { includeExpired: false },
+    labels,
+    utcDateStamp(now),
+    imagePin(source),
+  ).filter((listing) => listing.status !== "withdrawn");
+  return {
+    hubId: normalizeHubRepo(source.repo ?? ""),
+    pulses: checked.updates.filter((update) => update.kind === "pulse" && update.pulse && update.signerAllowlist === "allowed"),
+    listings,
+    rejected: checked.rejected,
+    sourceUrl: checked.sourceUrl,
+  };
+}
+
 export interface SearchReadResult {
   pinned: boolean;
   results: SearchHit[];

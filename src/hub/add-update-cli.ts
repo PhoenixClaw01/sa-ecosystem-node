@@ -19,6 +19,7 @@ import { guildBodyProblem, guildFailureMessage, inspectGuild } from "./guild.js"
 import { inspectListing, listingFailureMessage, listingIdentity } from "./listing.js";
 import { normalizeSearchQuery } from "./search.js";
 import { parseReputationLink, reputationLinkSignatureValid } from "./reputation-link.js";
+import { parsePulse } from "./pulse.js";
 import { normalizeHubRepo, parseStoryOptIn, storyOptInSignatureValid } from "./story-optin.js";
 import { nodeRepoRoot } from "./repo-path.js";
 import { approveHubDocument, readSolanaKeyFile, signHubPayload, solanaKeyAddress } from "./sign-cli.js";
@@ -43,7 +44,7 @@ import {
  */
 
 const USAGE = [
-  "Usage: npm run hub-add-update -- --store <dir> (--payload <file> | --id <id> --kind <kind> --body <text> [--listing <json>] [--guild <json>] [--story-optin <json>] [--reputation-link <json>]) [--author <address>] [--prev <hash>] [--created-at <time>] [--pip <id>] [--tx <sig>] [--keypair <path>] [--approve] [--manifest <path>] [--hub-repo <url>] [--dry-run]",
+  "Usage: npm run hub-add-update -- --store <dir> (--payload <file> | --id <id> --kind <kind> --body <text> [--listing <json>] [--guild <json>] [--story-optin <json>] [--reputation-link <json>] [--pulse <json>]) [--author <address>] [--prev <hash>] [--created-at <time>] [--pip <id>] [--tx <sig>] [--keypair <path>] [--approve] [--manifest <path>] [--hub-repo <url>] [--dry-run]",
 ].join("\n");
 
 interface Report {
@@ -653,6 +654,7 @@ export function runAddUpdateCli(argv: readonly string[], hooks?: AddUpdateHooks)
   let guildText = "";
   let storyOptInText = "";
   let reputationLinkText = "";
+  let pulseText = "";
   let hubRepoFlag = "";
   let approve = false;
   let dryRun = false;
@@ -684,6 +686,7 @@ export function runAddUpdateCli(argv: readonly string[], hooks?: AddUpdateHooks)
     else if (arg === "--guild") guildText = next;
     else if (arg === "--story-optin") storyOptInText = next;
     else if (arg === "--reputation-link") reputationLinkText = next;
+    else if (arg === "--pulse") pulseText = next;
     else if (arg === "--hub-repo") hubRepoFlag = next;
     else if (arg === "--tx") txs.push(next);
     else return fail(USAGE);
@@ -734,6 +737,8 @@ export function runAddUpdateCli(argv: readonly string[], hooks?: AddUpdateHooks)
         throw new Error("--reputation-link is only valid when --kind is reputation-link.");
       }
       if (kind === "reputation-link" && !reputationLinkText) throw new Error("Pass --reputation-link with the link JSON.");
+      if (pulseText && kind !== "pulse") throw new Error("--pulse is only valid when --kind is pulse.");
+      if (kind === "pulse" && !pulseText) throw new Error("Pass --pulse with the pulse JSON.");
       if (kind === "guild" && guildBodyProblem(body)) {
         throw new Error("A guild listing cannot include a wallet address or a price.");
       }
@@ -779,6 +784,15 @@ export function runAddUpdateCli(argv: readonly string[], hooks?: AddUpdateHooks)
         if (!parsed) throw new Error("The reputation link does not match the schema.");
         assertReputationConsent(parsed, hubRepo);
       }
+      let pulse: unknown;
+      if (pulseText) {
+        try {
+          pulse = JSON.parse(pulseText) as unknown;
+        } catch {
+          throw new Error("The pulse JSON could not be read.");
+        }
+        if (!parsePulse(pulse)) throw new Error("The pulse does not match the schema.");
+      }
       const payload = parseHubPayload({
         v: 1,
         id,
@@ -792,6 +806,7 @@ export function runAddUpdateCli(argv: readonly string[], hooks?: AddUpdateHooks)
         ...(guildText ? { guild } : {}),
         ...(storyOptInText ? { storyOptIn } : {}),
         ...(reputationLinkText ? { reputationLink } : {}),
+        ...(pulseText ? { pulse } : {}),
       });
       if (!payload) throw new Error("The payload does not match the hub update schema.");
       if (!key) throw new Error("The payload has no author signature. Pass --keypair for the author.");

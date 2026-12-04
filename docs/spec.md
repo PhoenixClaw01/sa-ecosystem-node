@@ -25,7 +25,7 @@ flowchart LR
     C[Public Solana and galaxy JSON<br/>treasury, proposals, votes, revenue]
     H[(Public git hub<br/>signed update files)]
   end
-  G --> N[sa-ecosystem-node<br/>26 read-only tools]
+  G --> N[sa-ecosystem-node<br/>27 read-only tools]
   C --> N
   H --> N
   N --> P["/ front page and /plain/"]
@@ -51,7 +51,7 @@ Solid lines are what this source tree does. Dashed lines are planned and are not
 
 `/plain/` shows listings, groups, hub updates, search results, and a player lookup as a card grid: one column on phones, two columns from 48rem, three from 68.75rem, and four on very wide screens from 93.75rem (`dashboard/plain/plain.css`). Cards in the grid start collapsed (`<details>` with no `open` attribute). Listings, groups, hub updates, and search each have Expand all, Collapse all, category filter chips, and a sort of A-Z, Newest, or Category (`dashboard/plain/plain.js`). The sort starts at A-Z. Groups are the guild rows from `hub_updates`. The page calls same-origin `/api/mcp` for `list_listings`, `hub_updates`, `search_hub`, `player_legacy`, and `player_story`. Under Listings there is one signed note, "What does signed mean?": "Signed means approved hub signers checked and published this record with their signing keys. It is not an endorsement, it is not proof of ownership, and it does not move money. The business is responsible for its own offer." The one payment line is: "This page does not take payment. Offers link to each business's own page." Each card can show the word Signed. `signedMeaning` is a field on `list_listings` results. The page does not print that field on each card. No API key.
 
-In this source tree, `tools/list` returns 26 read-only tools, including `list_c4_markers`, `list_community_tools`, `trust_levels`, and `directory_summary`. Every one has `readOnlyHint: true`. The published host still returns the 1.0.3 list until a deploy.
+In this source tree, `tools/list` returns 27 read-only tools, including `list_c4_markers`, `list_community_tools`, `trust_levels`, and `directory_summary`. Every one has `readOnlyHint: true`. The published host still returns the 1.0.3 list until a deploy.
 
 ## Tools
 
@@ -79,6 +79,7 @@ The names are the tools registered in `createNodeServer` (`src/server.ts`) and `
 | `pip_tracker` | Payments and milestones from the public Council Tracker sheet. Blank cells stay null |
 | `hub_updates` | Signed hub updates from the pinned git commit. Claim records and attestation records are left out |
 | `list_listings` | Signed business listings from that commit. The node does not take payment |
+| `ecosystem_pulse` | The latest signed weekly pulse: listing changes, community happenings, and IP and business news. Also `GET /pulse.md`. See [pulse.md](pulse.md) |
 | `list_c4_markers` | Signed listings and guilds as map markers for a renderer (H2H). No coordinates yet |
 | `list_community_tools` | A curated list of community tools, plus Community developers and Game publisher packages categories, anyone can add to with a PR (H2H). Every row is a pointer only |
 | `claim_status` | Whether a listing or guild name has a claim, and what state that claim is in |
@@ -110,8 +111,9 @@ Omitted optional fields use the defaults in the table. Unknown extra fields are 
 | `ecofund_limit` | optional `asOf`, `unpaidPips`, `councilOverride` |
 | `treasury_balances` | none |
 | `pip_tracker` | none |
-| `hub_updates` | optional `kind`: `announcement`, `proposal-note`, `payment-note`, `status`, `signer-change`, `listing`, `guild`, `story-optin`, `claim`, `attestation`, or `reputation-link`. A `claim` or `attestation` filter still returns no rows, because those kinds are removed before the response |
+| `hub_updates` | optional `kind`: `announcement`, `proposal-note`, `payment-note`, `status`, `signer-change`, `listing`, `guild`, `story-optin`, `claim`, `attestation`, `reputation-link`, or `pulse`. A `claim` or `attestation` filter still returns no rows, because those kinds are removed before the response |
 | `list_listings` | optional `stream` (`referral`, `hybrid`, `irl`, `player`), `category`, `status`, `includeExpired` |
+| `ecosystem_pulse` | optional `section`: `all` (default), `listings`, `happenings`, or `ip_news` |
 | `list_c4_markers` | optional `kind` (`listing`, `guild`, `all`), `anchored` (boolean), `stream` (a listing stream) |
 | `list_community_tools` | none |
 | `claim_status` | optional `identity`: a listing id, a guild name, `id:<listingId>`, or `guild:<normalized name>`. Omit it to list every claim |
@@ -166,7 +168,7 @@ Schema `sa-ecosystem-node.hub-update.v1`. One file is `{ "payload", "signature",
 
 Payload fields: `v` (1), `id`, `created_at` (UTC with milliseconds), `author` (base58 address), `kind`, `body`, `refs` (`pip` and `txs`), `prev`. `prev` is null on the first update. After that it is the sha256 hex of the previous payload's canonical JSON.
 
-`kind` is `announcement`, `proposal-note`, `payment-note`, `status`, `signer-change`, `listing`, `guild`, `story-optin`, `claim`, `attestation`, or `reputation-link`.
+`kind` is `announcement`, `proposal-note`, `payment-note`, `status`, `signer-change`, `listing`, `guild`, `story-optin`, `claim`, `attestation`, `reputation-link`, or `pulse`. A `pulse` also has a `pulse` object, described in [pulse.md](pulse.md).
 
 Canonical JSON sorts keys and has no whitespace. The author signs the UTF-8 bytes of `sa-ecosystem-node:hub-update:v1\n` plus that JSON. Each approver signs the UTF-8 bytes of `sa-ecosystem-node:hub-approval:v1\n` plus the sha256 hex of that JSON. Signatures are detached ed25519, stored as base58. An approval is the bytes a Solana wallet signs with `signMessage`. It is not a transaction and it moves no funds. `/plain/approve/` and `docs/approve.md` collect that signature as a `sa-ecosystem-node.approval.v1` envelope, through the Solana Wallet Standard or a local key file, and do not publish it. `verifyApprovalEnvelope` unwraps the envelope into the same `{ publicKey, signature }` entry the record already stores. The record format is unchanged.
 
@@ -243,7 +245,7 @@ Kind `claim` binds one public key (for a player, their own wallet) to one listin
 
 ## Limits on the public MCP
 
-Each request has a 20 second timeout (`REQUEST_TIMEOUT_MS` in `src/public-mcp.ts`). The Vercel function `maxDuration` is 25 seconds (`dashboard/vercel.json`). The request body and the response are each capped at 512 KiB. A larger request is HTTP 413 before a tool runs. A larger response is replaced, not truncated. The server allows 120 requests per minute per client key on each instance. On Vercel, `TRUST_PROXY=1`, so the key is the first `X-Forwarded-For` hop. The limiter is in memory. It is not shared across instances, and a restart clears it.
+Each request has a 20 second timeout (`REQUEST_TIMEOUT_MS` in `src/public-mcp.ts`). The Vercel function `maxDuration` is 25 seconds (`dashboard/vercel.json`). The request body and the response are each capped at 512 KiB. A larger request is HTTP 413 before a tool runs. A larger response is replaced, not truncated. The server allows 120 requests per minute per client key on each instance. `/api/mcp`, `/pulse.md`, and `/go` share that one limiter, and a limited response sets `Retry-After` from `RATE_LIMIT_WINDOW_MS`. On Vercel, `TRUST_PROXY=1`, so the key is the first `X-Forwarded-For` hop. The limiter is in memory. It is not shared across instances, and a restart clears it.
 
 ## Run it yourself
 

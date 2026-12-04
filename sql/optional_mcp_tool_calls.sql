@@ -20,6 +20,7 @@ create table if not exists mcp_tool_calls (
     'list_categories',
     'hub_updates',
     'list_listings',
+    'ecosystem_pulse',
     'search_hub',
     'claim_status',
     'list_c4_markers',
@@ -56,6 +57,7 @@ create table if not exists mcp_tool_calls (
     'claim',
     'attestation',
     'reputation-link',
+    'pulse',
     'all'
   )),
   direction text check (direction is null or direction in ('in', 'out', 'all')),

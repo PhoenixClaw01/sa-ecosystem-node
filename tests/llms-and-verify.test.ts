@@ -24,14 +24,14 @@ describe("llms.txt", () => {
     expect(plugin).toContain("io.github.PhoenixClaw01/sa-ecosystem-node@1.0.3");
     expect(plugin).toContain(`Source tree \`${SERVER_VERSION}\``);
     expect(plugin).not.toMatch(/sa-ecosystem-node@1\.0\.[12]\b/);
-    expect(plugin).toContain("26 read-only tools");
+    expect(plugin).toContain("27 read-only tools");
     expect(root).toContain("https://sa-ecosystem-node-dashboard.vercel.app/api/mcp");
     expect(root).toContain("https://sa-ecosystem-node-dashboard.vercel.app/llms.txt");
     expect(root).toContain("https://github.com/PhoenixClaw01/sa-ecosystem-node/issues?q=label%3Ah2h");
     expect(root).toContain("protocol/h2h/SPEC.md");
     expect(root).toContain("protocol/TRUST-ARCHITECTURE.md");
     expect(root).toContain("npm run verify");
-    expect(root).toContain("26 read-only");
+    expect(root).toContain("27 read-only");
     expect(root).toContain("sa-node://gaps");
     expect(root).toContain("next_actions");
     expect(root).toContain("/support/");
@@ -101,6 +101,6 @@ describe("zero-secret verify", () => {
     expect(readme).toContain(`This source tree is \`${SERVER_VERSION}\``);
     expect(readme).not.toContain(`lists that name at version \`${SERVER_VERSION}\` (latest)`);
     expect(ci).toContain("npm run verify");
-    expect(READ_ONLY_TOOLS).toHaveLength(26);
+    expect(READ_ONLY_TOOLS).toHaveLength(27);
   });
 });

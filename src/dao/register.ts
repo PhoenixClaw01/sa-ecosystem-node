@@ -3,6 +3,7 @@ import * as z from "zod/v4";
 
 import type { DaoReaders } from "./readers.js";
 import { LISTING_STATUSES, LISTING_STREAMS } from "../hub/listing.js";
+import { PULSE_SECTIONS } from "../hub/pulse-view.js";
 import { HUB_UPDATE_KINDS } from "../hub/update.js";
 import { ECOSYSTEM_CATEGORIES } from "../stubs/hub-update.js";
 import { DISCLAIMER } from "../disclaimer.js";
@@ -316,6 +317,31 @@ export function registerDaoTools(server: McpServer, dao: DaoReaders): void {
             ...listed,
             summary: { count: rows.length, claimed, unclaimed: rows.length - claimed, byStream },
           }),
+        );
+      } catch (error) {
+        return failure(error);
+      }
+    },
+  );
+
+  server.registerTool(
+    "ecosystem_pulse",
+    {
+      title: "Ecosystem pulse",
+      description:
+        "The latest weekly Star Atlas ecosystem pulse from the signed hub store: listings that were added, updated, or withdrawn this week, community happenings with dates and links, and IP and business news. The weekly scout writes it and an allowlisted agent key signs it. It is returned only when the author and approvals pass the same signer, threshold, revocation, and manifest-pin checks as hub_updates. A listing link comes from this node's own verified listing row. A row sourced from X is a derived signal plus a link to the post. Its title is the fixed label X signal, and the note is the only free text. The summary does not carry that X text. A pulse older than 14 days is marked stale. With no verified pulse the status is none. The same page is GET /pulse.md. Read-only.",
+      inputSchema: z.object({
+        section: z
+          .enum(PULSE_SECTIONS)
+          .optional()
+          .describe("all (default), listings, happenings, or ip_news."),
+      }),
+      annotations: readOnlyAnnotations,
+    },
+    async (args) => {
+      try {
+        return jsonResult(
+          withNextActions("ecosystem_pulse", { readOnly: true, disclaimer: DISCLAIMER, ...(await dao.ecosystemPulse(args)) }),
         );
       } catch (error) {
         return failure(error);

@@ -3,7 +3,8 @@ import { SafeClientError } from "../errors.js";
 /**
  * Plain GET routes for the H2H feeds, for renderers and harnesses that do not speak MCP
  * (protocol/h2h/SPEC.md sections 5.1, 6.1, 6.2). GET and HEAD only. No input changes state.
- * On Vercel, dashboard/vercel.json rewrites each path to /api/mcp?h2h=<feed>; both forms are accepted.
+ * On Vercel, dashboard/vercel.json rewrites each path to /api/mcp?h2h=<feed>.
+ * The query form is accepted only on /api/mcp. A pulse path is not a feed.
  */
 export interface H2hFeeds {
   c4Markers(): Promise<unknown>;
@@ -34,6 +35,8 @@ export function h2hFeedFor(request: Request): keyof H2hFeeds | null {
   }
   const byPath = H2H_FEED_PATHS[url.pathname];
   if (byPath) return byPath;
+  // The rewritten query is only the public MCP path. /pulse.md?h2h= and /go/?h2h= are not feeds.
+  if (url.pathname !== "/api/mcp") return null;
   const query = url.searchParams.get("h2h");
   if (query !== null && Object.hasOwn(QUERY_FEEDS, query)) return QUERY_FEEDS[query] ?? null;
   return null;

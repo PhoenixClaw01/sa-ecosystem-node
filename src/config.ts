@@ -79,7 +79,7 @@ export interface Config {
 
 /**
  * Kind names a signer set may list. Every current hub update kind is allowed,
- * including `reputation-link`. `c4-anchor` and `community-tool` are proposed
+ * including `reputation-link` and `pulse`. `c4-anchor` and `community-tool` are proposed
  * kinds a set may name before those records exist. `claim` counts only for a
  * player claim (`action` is `claim` and `subject` is `player`), not a revoke
  * or resolve.
@@ -98,6 +98,7 @@ export const SIGNER_SET_KINDS = [
   "c4-anchor",
   "community-tool",
   "reputation-link",
+  "pulse",
 ] as const;
 
 export interface SignerSetConfig {

@@ -1,6 +1,7 @@
 import { publicErrorMessage } from "./errors.js";
 import type { NodeHandler } from "./handler.js";
 import { h2hFeedResponse, type H2hFeeds } from "./h2h/routes.js";
+import { pulseRouteResponse, type PulseRoutes } from "./pulse-routes.js";
 import { createToolTelemetry, type ToolTelemetry, type WaitUntil } from "./telemetry.js";
 
 /** Public ecosystem node. The dashboard project serves this path. */
@@ -51,6 +52,8 @@ export function createPublicMcpFetch(
     maxBytes?: number;
     maxRequestBytes?: number;
     feeds?: H2hFeeds;
+    /** GET /pulse.md and GET /go/<listing key>. Omit it and those paths are not served. */
+    pulse?: PulseRoutes;
     /** Pass null to force telemetry off. Omit it to read operator env (stdout by default, off in tests). */
     telemetry?: ToolTelemetry | null;
     /** Read during a sink send. The public entry supplies the Vercel request context. */
@@ -69,9 +72,19 @@ export function createPublicMcpFetch(
     let observed: Awaited<ReturnType<ToolTelemetry["observe"]>> = null;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const pending = (async () => {
+      if (routingQueryConflict(request)) return routingConflict();
+      // Path forms /pulse.md and /go/ are chosen before a feed. Query forms are not.
+      if (options?.pulse && prefersPulseRoute(request)) {
+        const routed = await pulseRouteResponse(request, options.pulse, telemetry);
+        if (routed) return routed;
+      }
       if (options?.feeds) {
         const feed = await h2hFeedResponse(request, options.feeds);
         if (feed) return feed;
+      }
+      if (options?.pulse && !prefersPulseRoute(request)) {
+        const routed = await pulseRouteResponse(request, options.pulse, telemetry);
+        if (routed) return routed;
       }
       const prepared = await limitedRequest(request, maxRequestBytes);
       if (prepared instanceof Response) return prepared;
@@ -107,6 +120,48 @@ export function createPublicMcpFetch(
       if (timer) clearTimeout(timer);
     }
   };
+}
+
+const ROUTING_QUERY_KEYS = ["h2h", "pulse", "go"] as const;
+
+/**
+ * True when `/api/mcp` carries more than one of `h2h`, `pulse`, and `go`,
+ * or one of those keys is repeated with two different values. Neither route is served.
+ */
+function routingQueryConflict(request: Request): boolean {
+  let url: URL;
+  try {
+    url = new URL(request.url);
+  } catch {
+    return false;
+  }
+  if (url.pathname !== "/api/mcp") return false;
+  let names = 0;
+  for (const key of ROUTING_QUERY_KEYS) {
+    const values = url.searchParams.getAll(key);
+    if (values.length === 0) continue;
+    if (new Set(values).size > 1) return true;
+    names += 1;
+  }
+  return names > 1;
+}
+
+function routingConflict(): Response {
+  return new Response("Bad request.\n", {
+    status: 400,
+    headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" },
+  });
+}
+
+/** Path forms win over a feed. `?pulse=` and `?go=` are handled later, and only on `/api/mcp`. */
+function prefersPulseRoute(request: Request): boolean {
+  let url: URL;
+  try {
+    url = new URL(request.url);
+  } catch {
+    return false;
+  }
+  return url.pathname === "/pulse.md" || url.pathname.startsWith("/go/");
 }
 
 function resolveTelemetry(options?: {
