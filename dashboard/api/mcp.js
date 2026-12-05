@@ -55343,10 +55343,26 @@ function createSageClient(options) {
 // src/game/fleet-lookup.ts
 var MAX_FALLBACK_FLEETS = 500;
 var FALLBACK_BATCH_SIZE = 25;
+function hasUnrecognizedState(summary) {
+  const state2 = summary.state;
+  return Boolean(
+    state2 && typeof state2 === "object" && "kind" in state2 && state2.kind === "unrecognized"
+  );
+}
+function takeReadableFleet(summary, fleets) {
+  if (hasUnrecognizedState(summary)) return 1;
+  fleets.push(summary);
+  return 0;
+}
 async function readFleetsTolerantly(reads) {
   try {
-    const fleets2 = await reads.readAll();
-    return { fleets: fleets2.map((fleet) => reads.summarize(fleet)), unreadableFleetCount: 0 };
+    const read = await reads.readAll();
+    const fleets2 = [];
+    let unreadableFleetCount2 = 0;
+    for (const fleet of read) {
+      unreadableFleetCount2 += takeReadableFleet(reads.summarize(fleet), fleets2);
+    }
+    return { fleets: fleets2, unreadableFleetCount: unreadableFleetCount2 };
   } catch (error2) {
     if (!reads.isUnreadable(error2)) throw error2;
   }
@@ -55362,7 +55378,9 @@ async function readFleetsTolerantly(reads) {
     const batch = addresses.slice(start, start + FALLBACK_BATCH_SIZE);
     try {
       const read = await reads.readMany(batch);
-      fleets.push(...read.map((fleet) => reads.summarize(fleet)));
+      for (const fleet of read) {
+        unreadableFleetCount += takeReadableFleet(reads.summarize(fleet), fleets);
+      }
       continue;
     } catch (error2) {
       if (!reads.isUnreadable(error2)) throw error2;
@@ -55370,7 +55388,7 @@ async function readFleetsTolerantly(reads) {
     const settled = await Promise.allSettled(batch.map((address2) => reads.readOne(address2)));
     for (const outcome of settled) {
       if (outcome.status === "fulfilled") {
-        fleets.push(reads.summarize(outcome.value));
+        unreadableFleetCount += takeReadableFleet(reads.summarize(outcome.value), fleets);
       } else if (reads.isUnreadable(outcome.reason)) {
         unreadableFleetCount += 1;
       } else {

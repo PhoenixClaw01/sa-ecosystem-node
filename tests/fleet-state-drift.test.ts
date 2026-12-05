@@ -2,13 +2,15 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 
+import { address } from "@solana/kit";
+import { getFleetStateCodec } from "@staratlas/dev-sage";
 import { describe, expect, it } from "vitest";
 
 /**
  * Fleet state variants the pinned @staratlas/dev-sage bindings can decode.
- * Variant indexes are 0..8. A later Sage layout (for example variant 9) is
- * unreadable until this list, the pin, and get_fleet's tolerant path are
- * updated together.
+ * Variant indexes are 0..8. For any later variant (a byte above 8), the Atlas
+ * Kit decoder returns { kind: 'unrecognized', variant } instead of failing the
+ * rest of the Fleet read.
  */
 const KNOWN_FLEET_STATE_VARIANTS = [
   { index: 0, idlName: "idle", kind: "Idle" },
@@ -76,5 +78,41 @@ describe("fleet state discriminator drift", () => {
     expect(discriminatorFromSource(live, "FLEET_DISCRIMINATOR")).toEqual(
       discriminatorFromSource(generatedAccount, "FLEET_DISCRIMINATOR"),
     );
+  });
+
+  it("round-trips a MiningSession through getFleetStateCodec as variant 8", () => {
+    const session = {
+      asteroid: address("11111111111111111111111111111111"),
+      regionXpModifier: 1.5,
+      minedStorageUnits: 100n,
+      exitFuelCeiling: 200n,
+      cargoCapacity: 300n,
+      progressionGainPpb: 42,
+      foodCredit: 12345n,
+      ammoCredit: 67890n,
+      resources: [
+        { cargoId: 7, productionCarry: 11n, legacyXpCarry: 13n },
+        { cargoId: 9, productionCarry: 17n, legacyXpCarry: 19n },
+      ],
+    };
+    const encoded = getFleetStateCodec().encode({
+      __kind: "MiningSession",
+      fields: [session],
+    });
+    expect(encoded[0]).toBe(8);
+
+    const decoded = getFleetStateCodec().decode(encoded);
+    expect(decoded.__kind).toBe("MiningSession");
+    if (decoded.__kind !== "MiningSession") {
+      throw new Error(`expected MiningSession, got ${decoded.__kind}`);
+    }
+    const value = decoded.fields[0];
+    expect(value.foodCredit).toBe(session.foodCredit);
+    expect(value.ammoCredit).toBe(session.ammoCredit);
+    expect(value.regionXpModifier.toNumber()).toBe(session.regionXpModifier);
+    expect(value.resources).toEqual(session.resources);
+    // Atlas Kit's translateState projection is not exported, so this test
+    // does not call it. That mapping is prepaidFoodRaw from foodCredit,
+    // prepaidAmmoRaw from ammoCredit, and kind 'mining'.
   });
 });
