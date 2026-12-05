@@ -13,6 +13,6 @@
   "humanGate": { "required": true, "gate": "public-speech" },
   "body": {
     "card": "https://sa-ecosystem-node-dashboard.vercel.app/.well-known/h2h-card.json",
-    "cardSha256": "7d76a0c1d03eb56137c93d95469dc3f892edbc4f616ee65ca5badae172dc3cbb"
+    "cardSha256": "f94586734bd8fcd6cab26f6e45fb648516ed46fee0703894dbdb149dec64668a"
   }
 }

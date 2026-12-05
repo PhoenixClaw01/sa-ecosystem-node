@@ -1,6 +1,6 @@
 import type { FleetSummary } from "./summarize.js";
 
-/** Result of a fleet read. `unreadableFleetCount` counts owned fleet accounts the pinned bindings could not decode. */
+/** Result of a fleet read. `unreadableFleetCount` counts owned fleet accounts the pinned bindings could not decode, including those whose state is `{ kind: 'unrecognized' }`. Those fleets are omitted from `fleets`. */
 export interface FleetLookup {
   fleets: FleetSummary[];
   unreadableFleetCount: number;
@@ -25,14 +25,34 @@ export interface TolerantFleetReads<T> {
   summarize(fleet: T): FleetSummary;
 }
 
+/** True when Atlas Kit decoded the fleet but the state variant is newer than the pin. */
+function hasUnrecognizedState(summary: FleetSummary): boolean {
+  const state = summary.state;
+  return Boolean(
+    state && typeof state === "object" && "kind" in state && (state as { kind: unknown }).kind === "unrecognized",
+  );
+}
+
+/** Append a readable fleet, or return 1 when its state is unrecognized and should be counted as unreadable. */
+function takeReadableFleet(summary: FleetSummary, fleets: FleetSummary[]): number {
+  if (hasUnrecognizedState(summary)) return 1;
+  fleets.push(summary);
+  return 0;
+}
+
 /**
  * Reads a profile's fleets and skips accounts the bindings cannot decode,
  * instead of failing the whole lookup. Other errors still propagate.
  */
 export async function readFleetsTolerantly<T>(reads: TolerantFleetReads<T>): Promise<FleetLookup> {
   try {
-    const fleets = await reads.readAll();
-    return { fleets: fleets.map((fleet) => reads.summarize(fleet)), unreadableFleetCount: 0 };
+    const read = await reads.readAll();
+    const fleets: FleetSummary[] = [];
+    let unreadableFleetCount = 0;
+    for (const fleet of read) {
+      unreadableFleetCount += takeReadableFleet(reads.summarize(fleet), fleets);
+    }
+    return { fleets, unreadableFleetCount };
   } catch (error) {
     if (!reads.isUnreadable(error)) throw error;
   }
@@ -50,7 +70,9 @@ export async function readFleetsTolerantly<T>(reads: TolerantFleetReads<T>): Pro
     const batch = addresses.slice(start, start + FALLBACK_BATCH_SIZE);
     try {
       const read = await reads.readMany(batch);
-      fleets.push(...read.map((fleet) => reads.summarize(fleet)));
+      for (const fleet of read) {
+        unreadableFleetCount += takeReadableFleet(reads.summarize(fleet), fleets);
+      }
       continue;
     } catch (error) {
       if (!reads.isUnreadable(error)) throw error;
@@ -58,7 +80,7 @@ export async function readFleetsTolerantly<T>(reads: TolerantFleetReads<T>): Pro
     const settled = await Promise.allSettled(batch.map((address) => reads.readOne(address)));
     for (const outcome of settled) {
       if (outcome.status === "fulfilled") {
-        fleets.push(reads.summarize(outcome.value));
+        unreadableFleetCount += takeReadableFleet(reads.summarize(outcome.value), fleets);
       } else if (reads.isUnreadable(outcome.reason)) {
         unreadableFleetCount += 1;
       } else {

@@ -2631,7 +2631,7 @@ var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
 var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
-var __commonJSMin = (cb2, mod2) => () => (mod2 || cb2((mod2 = { exports: {} }).exports, mod2), mod2.exports);
+var __commonJSMin = (cb, mod2) => () => (mod2 || cb((mod2 = { exports: {} }).exports, mod2), mod2.exports);
 var __exportAll = (all, symbols) => {
   let target = {};
   for (var name in all) {
@@ -2645,19 +2645,19 @@ var __exportAll = (all, symbols) => {
   }
   return target;
 };
-var __copyProps = (to2, from, except, desc) => {
+var __copyProps = (to3, from, except, desc) => {
   if (from && typeof from === "object" || typeof from === "function") {
     for (var keys = __getOwnPropNames(from), i = 0, n = keys.length, key; i < n; i++) {
       key = keys[i];
-      if (!__hasOwnProp.call(to2, key) && key !== except) {
-        __defProp2(to2, key, {
+      if (!__hasOwnProp.call(to3, key) && key !== except) {
+        __defProp2(to3, key, {
           get: ((k) => from[k]).bind(null, key),
           enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable
         });
       }
     }
   }
-  return to2;
+  return to3;
 };
 var __toESM = (mod2, isNodeMode, target) => (target = mod2 != null ? __create(__getProtoOf(mod2)) : {}, __copyProps(isNodeMode || !mod2 || !mod2.__esModule ? __defProp2(target, "default", {
   value: mod2,
@@ -2772,7 +2772,7 @@ function toZod() {
 }
 function assertIs(_arg) {
 }
-function assertNever(_x) {
+function assertNever(_x2) {
   throw new Error("Unexpected value in exhaustive check");
 }
 function assert(_2) {
@@ -2961,17 +2961,17 @@ var allowsEval = /* @__PURE__ */ cached(() => {
     return false;
   }
   try {
-    const F10 = Function;
-    new F10("");
+    const F6 = Function;
+    new F6("");
     return true;
   } catch (_2) {
     return false;
   }
 });
-function isPlainObject(o3) {
-  if (isObject(o3) === false)
+function isPlainObject(o4) {
+  if (isObject(o4) === false)
     return false;
-  const ctor = o3.constructor;
+  const ctor = o4.constructor;
   if (ctor === void 0)
     return true;
   if (typeof ctor !== "function")
@@ -2984,16 +2984,16 @@ function isPlainObject(o3) {
   }
   return true;
 }
-function shallowClone(o3) {
-  if (isPlainObject(o3))
-    return { ...o3 };
-  if (Array.isArray(o3))
-    return [...o3];
-  if (o3 instanceof Map)
-    return new Map(o3);
-  if (o3 instanceof Set)
-    return new Set(o3);
-  return o3;
+function shallowClone(o4) {
+  if (isPlainObject(o4))
+    return { ...o4 };
+  if (Array.isArray(o4))
+    return [...o4];
+  if (o4 instanceof Map)
+    return new Map(o4);
+  if (o4 instanceof Set)
+    return new Set(o4);
+  return o4;
 }
 function numKeys(data) {
   let keyCount = 0;
@@ -3201,8 +3201,8 @@ function safeExtend(schema, shape2) {
   }
   return clone(schema, mergeDefs(schema._zod.def, { shape: extended(schema, shape2) }));
 }
-function merge(a, b2) {
-  if (!b2?._zod?.def) {
+function merge(a, b3) {
+  if (!b3?._zod?.def) {
     throw new Error("Invalid input to merge: expected an object schema. To merge a plain shape, use `.extend()`.");
   }
   if (a._zod.def.checks?.length) {
@@ -3210,13 +3210,13 @@ function merge(a, b2) {
   }
   const newShape = {};
   mirrorShape(newShape, a, Reflect.ownKeys(sourceShape(a)));
-  mirrorShape(newShape, b2, Reflect.ownKeys(sourceShape(b2)));
+  mirrorShape(newShape, b3, Reflect.ownKeys(sourceShape(b3)));
   const def = mergeDefs(a._zod.def, {
     shape: newShape,
     get catchall() {
-      return b2._zod.def.catchall;
+      return b3._zod.def.catchall;
     },
-    checks: b2._zod.def.checks ?? []
+    checks: b3._zod.def.checks ?? []
   });
   return clone(a, def);
 }
@@ -3417,7 +3417,7 @@ function hexToUint8Array(hex) {
   return bytes;
 }
 function uint8ArrayToHex(bytes) {
-  return Array.from(bytes).map((b2) => b2.toString(16).padStart(2, "0")).join("");
+  return Array.from(bytes).map((b3) => b3.toString(16).padStart(2, "0")).join("");
 }
 var Class = class {
   constructor(..._args) {
@@ -3785,9 +3785,9 @@ var _parse = (_Err) => {
       throw new $ZodAsyncError();
     }
     if (result.issues.length) {
-      const e5 = new (_params?.Err ?? _Err)(result.issues.map((iss) => finalizeIssue(iss, ctx, config())));
-      captureStackTrace(e5, _params?.callee ?? fn2);
-      throw e5;
+      const e6 = new (_params?.Err ?? _Err)(result.issues.map((iss) => finalizeIssue(iss, ctx, config())));
+      captureStackTrace(e6, _params?.callee ?? fn2);
+      throw e6;
     }
     return result.value;
   };
@@ -3800,9 +3800,9 @@ var _parseAsync = (_Err) => {
     if (result instanceof Promise)
       result = await result;
     if (result.issues.length) {
-      const e5 = new (params?.Err ?? _Err)(result.issues.map((iss) => finalizeIssue(iss, ctx, config())));
-      captureStackTrace(e5, params?.callee ?? fn2);
-      throw e5;
+      const e6 = new (params?.Err ?? _Err)(result.issues.map((iss) => finalizeIssue(iss, ctx, config())));
+      captureStackTrace(e6, params?.callee ?? fn2);
+      throw e6;
     }
     return result.value;
   };
@@ -3828,8 +3828,8 @@ function failure(Err, issues, ctx) {
       }
       return error2;
     },
-    set error(e5) {
-      error2 = e5;
+    set error(e6) {
+      error2 = e6;
       issues = void 0;
       ctx = void 0;
     }
@@ -4333,9 +4333,9 @@ var Doc = class {
     }
   }
   compile() {
-    const F10 = Function;
+    const F6 = Function;
     const content = this?.content ?? [``];
-    const factory = new F10(...Object.keys(this.closed), `return function (${this.args.join(", ")}) {
+    const factory = new F6(...Object.keys(this.closed), `return function (${this.args.join(", ")}) {
 ${content.join("\n")}
 };`);
     return factory(...Object.values(this.closed));
@@ -4487,7 +4487,7 @@ var $ZodString = /* @__PURE__ */ $constructor("$ZodString", (inst, def) => {
     if (def.coerce)
       try {
         payload.value = String(payload.value);
-      } catch (_9) {
+      } catch (_6) {
       }
     if (typeof payload.value === "string")
       return payload;
@@ -5364,17 +5364,17 @@ function handleUnionResults(results, final, inst, ctx) {
 }
 var $ZodUnion = /* @__PURE__ */ $constructor("$ZodUnion", (inst, def) => {
   $ZodType.init(inst, def);
-  defineLazyInternal(inst, "optin", (zod) => zod.def.options.some((o3) => o3._zod.optin === "defaulted") ? "defaulted" : zod.def.options.some((o3) => o3._zod.optin !== void 0) ? "optional" : void 0);
-  defineLazyInternal(inst, "optout", (zod) => zod.def.options.some((o3) => o3._zod.optout === "optional") ? "optional" : void 0);
+  defineLazyInternal(inst, "optin", (zod) => zod.def.options.some((o4) => o4._zod.optin === "defaulted") ? "defaulted" : zod.def.options.some((o4) => o4._zod.optin !== void 0) ? "optional" : void 0);
+  defineLazyInternal(inst, "optout", (zod) => zod.def.options.some((o4) => o4._zod.optout === "optional") ? "optional" : void 0);
   defineLazyInternal(inst, "values", (zod) => {
-    if (zod.def.options.every((o3) => o3._zod.values)) {
+    if (zod.def.options.every((o4) => o4._zod.values)) {
       return new Set(zod.def.options.flatMap((option) => Array.from(option._zod.values)));
     }
     return void 0;
   });
   defineLazyInternal(inst, "pattern", (zod) => {
-    if (zod.def.options.every((o3) => o3._zod.pattern)) {
-      const patterns = zod.def.options.map((o3) => o3._zod.pattern);
+    if (zod.def.options.every((o4) => o4._zod.pattern)) {
+      const patterns = zod.def.options.map((o4) => o4._zod.pattern);
       return new RegExp(`^(${patterns.map((p3) => cleanRegex(p3.source)).join("|")})$`);
     }
     return void 0;
@@ -5505,23 +5505,23 @@ var $ZodIntersection = /* @__PURE__ */ $constructor("$ZodIntersection", (inst, d
     return handleIntersectionResults(payload, left, right);
   };
 });
-function mergeValues(a, b2) {
-  if (a === b2) {
+function mergeValues(a, b3) {
+  if (a === b3) {
     return { valid: true, data: a };
   }
-  if (a instanceof Date && b2 instanceof Date && +a === +b2) {
+  if (a instanceof Date && b3 instanceof Date && +a === +b3) {
     return { valid: true, data: a };
   }
-  if (isPlainObject(a) && isPlainObject(b2)) {
-    const bKeys = Object.keys(b2);
+  if (isPlainObject(a) && isPlainObject(b3)) {
+    const bKeys = Object.keys(b3);
     const sharedKeys = Object.keys(a).filter((key) => bKeys.indexOf(key) !== -1);
-    const newObj = { ...a, ...b2 };
+    const newObj = { ...a, ...b3 };
     if (Object.prototype.hasOwnProperty.call(newObj, "__proto__"))
       delete newObj.__proto__;
     for (const key of sharedKeys) {
       if (key === "__proto__")
         continue;
-      const sharedValue = mergeValues(a[key], b2[key]);
+      const sharedValue = mergeValues(a[key], b3[key]);
       if (!sharedValue.valid) {
         return {
           valid: false,
@@ -5532,14 +5532,14 @@ function mergeValues(a, b2) {
     }
     return { valid: true, data: newObj };
   }
-  if (Array.isArray(a) && Array.isArray(b2)) {
-    if (a.length !== b2.length) {
+  if (Array.isArray(a) && Array.isArray(b3)) {
+    if (a.length !== b3.length) {
       return { valid: false, mergeErrorPath: [] };
     }
     const newArray = [];
     for (let index = 0; index < a.length; index++) {
       const itemA = a[index];
-      const itemB = b2[index];
+      const itemB = b3[index];
       const sharedValue = mergeValues(itemA, itemB);
       if (!sharedValue.valid) {
         return {
@@ -5766,7 +5766,7 @@ var $ZodEnum = /* @__PURE__ */ $constructor("$ZodEnum", (inst, def) => {
   inst._zod.values = valuesSet;
   defineLazyInternal(inst, "pattern", (zod) => {
     const patternValues = getEnumValues(zod.def.entries).filter((k) => propertyKeyTypes.has(typeof k));
-    return new RegExp(patternValues.length ? `^(${patternValues.map((o3) => escapeRegex(o3.toString())).join("|")})$` : "^[^\\s\\S]$");
+    return new RegExp(patternValues.length ? `^(${patternValues.map((o4) => escapeRegex(o4.toString())).join("|")})$` : "^[^\\s\\S]$");
   });
   inst._zod.parse = (payload, _ctx) => {
     const input = payload.value;
@@ -5788,7 +5788,7 @@ var $ZodLiteral = /* @__PURE__ */ $constructor("$ZodLiteral", (inst, def) => {
   inst._zod.values = values;
   defineLazyInternal(inst, "pattern", (zod) => {
     const vals = zod.def.values;
-    return new RegExp(vals.length ? `^(${vals.map((o3) => typeof o3 === "string" ? escapeRegex(o3) : o3 ? escapeRegex(o3.toString()) : String(o3)).join("|")})$` : "^[^\\s\\S]$");
+    return new RegExp(vals.length ? `^(${vals.map((o4) => typeof o4 === "string" ? escapeRegex(o4) : o4 ? escapeRegex(o4.toString()) : String(o4)).join("|")})$` : "^[^\\s\\S]$");
   });
   inst._zod.parse = (payload, _ctx) => {
     const input = payload.value;
@@ -6460,7 +6460,7 @@ var error = () => {
         return `Invalid key in ${issue2.origin}`;
       case "invalid_union":
         if (issue2.options && Array.isArray(issue2.options) && issue2.options.length > 0) {
-          const opts = issue2.options.map((o3) => `'${o3}'`).join(" | ");
+          const opts = issue2.options.map((o4) => `'${o4}'`).join(" | ");
           return `Invalid discriminator value. Expected ${opts}`;
         }
         if (issue2.inclusive === false) {
@@ -7377,7 +7377,7 @@ function foldIntersection(json) {
       return;
     const rest = allOf.filter((m3) => m3 !== union2);
     const branches = union2[keyword].map((branch) => foldObjects([...rest, branch]));
-    if (branches.some((b2) => !b2))
+    if (branches.some((b3) => !b3))
       return;
     folded = { [keyword]: branches };
   }
@@ -8003,14 +8003,14 @@ var intersectionProcessor = (schema, ctx, json, params) => {
     ...params,
     path: [...params.path, "allOf", 0]
   });
-  const b2 = processSchema(def.right, ctx, {
+  const b3 = processSchema(def.right, ctx, {
     ...params,
     path: [...params.path, "allOf", 1]
   });
   const isSimpleIntersection = (val) => "allOf" in val && Object.keys(val).length === 1;
   const allOf = [
     ...isSimpleIntersection(a) ? a.allOf : [a],
-    ...isSimpleIntersection(b2) ? b2.allOf : [b2]
+    ...isSimpleIntersection(b3) ? b3.allOf : [b3]
   ];
   json.allOf = allOf;
   ctx.intersections.push(allOf);
@@ -15488,16 +15488,16 @@ var require_code$1 = /* @__PURE__ */ __commonJSMin(((exports) => {
       i++;
     }
   }
-  function mergeExprItems(a, b2) {
-    if (b2 === '""') return a;
-    if (a === '""') return b2;
+  function mergeExprItems(a, b3) {
+    if (b3 === '""') return a;
+    if (a === '""') return b3;
     if (typeof a == "string") {
-      if (b2 instanceof Name || a[a.length - 1] !== '"') return;
-      if (typeof b2 != "string") return `${a.slice(0, -1)}${b2}"`;
-      if (b2[0] === '"') return a.slice(0, -1) + b2.slice(1);
+      if (b3 instanceof Name || a[a.length - 1] !== '"') return;
+      if (typeof b3 != "string") return `${a.slice(0, -1)}${b3}"`;
+      if (b3[0] === '"') return a.slice(0, -1) + b3.slice(1);
       return;
     }
-    if (typeof b2 == "string" && b2[0] === '"' && !(a instanceof Name)) return `"${a}${b2.slice(1)}`;
+    if (typeof b3 == "string" && b3[0] === '"' && !(a instanceof Name)) return `"${a}${b3.slice(1)}`;
   }
   function strConcat(c1, c2) {
     return c2.emptyStr() ? c1 : c1.emptyStr() ? c2 : str`${c1}${c2}`;
@@ -15769,10 +15769,10 @@ var require_codegen = /* @__PURE__ */ __commonJSMin(((exports) => {
       this.name = name;
       this.rhs = rhs;
     }
-    render({ es5, _n: _n2 }) {
+    render({ es5, _n: _n3 }) {
       const varKind = es5 ? scope_1.varKinds.var : this.varKind;
       const rhs = this.rhs === void 0 ? "" : ` = ${this.rhs}`;
-      return `${varKind} ${this.name}${rhs};` + _n2;
+      return `${varKind} ${this.name}${rhs};` + _n3;
     }
     optimizeNames(names, constants3) {
       if (!names[this.name.str]) return;
@@ -15790,8 +15790,8 @@ var require_codegen = /* @__PURE__ */ __commonJSMin(((exports) => {
       this.rhs = rhs;
       this.sideEffects = sideEffects;
     }
-    render({ _n: _n2 }) {
-      return `${this.lhs} = ${this.rhs};` + _n2;
+    render({ _n: _n3 }) {
+      return `${this.lhs} = ${this.rhs};` + _n3;
     }
     optimizeNames(names, constants3) {
       if (this.lhs instanceof code_1.Name && !names[this.lhs.str] && !this.sideEffects) return;
@@ -15807,8 +15807,8 @@ var require_codegen = /* @__PURE__ */ __commonJSMin(((exports) => {
       super(lhs, rhs, sideEffects);
       this.op = op;
     }
-    render({ _n: _n2 }) {
-      return `${this.lhs} ${this.op}= ${this.rhs};` + _n2;
+    render({ _n: _n3 }) {
+      return `${this.lhs} ${this.op}= ${this.rhs};` + _n3;
     }
   };
   var Label = class extends Node {
@@ -15817,8 +15817,8 @@ var require_codegen = /* @__PURE__ */ __commonJSMin(((exports) => {
       this.label = label;
       this.names = {};
     }
-    render({ _n: _n2 }) {
-      return `${this.label}:` + _n2;
+    render({ _n: _n3 }) {
+      return `${this.label}:` + _n3;
     }
   };
   var Break = class extends Node {
@@ -15827,8 +15827,8 @@ var require_codegen = /* @__PURE__ */ __commonJSMin(((exports) => {
       this.label = label;
       this.names = {};
     }
-    render({ _n: _n2 }) {
-      return `break${this.label ? ` ${this.label}` : ""};` + _n2;
+    render({ _n: _n3 }) {
+      return `break${this.label ? ` ${this.label}` : ""};` + _n3;
     }
   };
   var Throw = class extends Node {
@@ -15836,8 +15836,8 @@ var require_codegen = /* @__PURE__ */ __commonJSMin(((exports) => {
       super();
       this.error = error2;
     }
-    render({ _n: _n2 }) {
-      return `throw ${this.error};` + _n2;
+    render({ _n: _n3 }) {
+      return `throw ${this.error};` + _n3;
     }
     get names() {
       return this.error.names;
@@ -15848,8 +15848,8 @@ var require_codegen = /* @__PURE__ */ __commonJSMin(((exports) => {
       super();
       this.code = code;
     }
-    render({ _n: _n2 }) {
-      return `${this.code};` + _n2;
+    render({ _n: _n3 }) {
+      return `${this.code};` + _n3;
     }
     optimizeNodes() {
       return `${this.code}` ? this : void 0;
@@ -15920,15 +15920,15 @@ var require_codegen = /* @__PURE__ */ __commonJSMin(((exports) => {
       super.optimizeNodes();
       const cond = this.condition;
       if (cond === true) return this.nodes;
-      let e5 = this.else;
-      if (e5) {
-        const ns3 = e5.optimizeNodes();
-        e5 = this.else = Array.isArray(ns3) ? new Else(ns3) : ns3;
+      let e6 = this.else;
+      if (e6) {
+        const ns3 = e6.optimizeNodes();
+        e6 = this.else = Array.isArray(ns3) ? new Else(ns3) : ns3;
       }
-      if (e5) {
-        if (cond === false) return e5 instanceof If2 ? e5 : e5.nodes;
+      if (e6) {
+        if (cond === false) return e6 instanceof If2 ? e6 : e6.nodes;
         if (this.nodes.length) return this;
-        return new If2(not(cond), e5 instanceof If2 ? [e5] : e5.nodes);
+        return new If2(not(cond), e6 instanceof If2 ? [e6] : e6.nodes);
       }
       if (cond === false || !this.nodes.length) return void 0;
       return this;
@@ -15969,17 +15969,17 @@ var require_codegen = /* @__PURE__ */ __commonJSMin(((exports) => {
     }
   };
   var ForRange = class extends For {
-    constructor(varKind, name, from, to2) {
+    constructor(varKind, name, from, to3) {
       super();
       this.varKind = varKind;
       this.name = name;
       this.from = from;
-      this.to = to2;
+      this.to = to3;
     }
     render(opts) {
       const varKind = opts.es5 ? scope_1.varKinds.var : this.varKind;
-      const { name, from, to: to2 } = this;
-      return `for(${varKind} ${name}=${from}; ${name}<${to2}; ${name}++)` + super.render(opts);
+      const { name, from, to: to3 } = this;
+      return `for(${varKind} ${name}=${from}; ${name}<${to3}; ${name}++)` + super.render(opts);
     }
     get names() {
       return addExprNames(addExprNames(super.names, this.from), this.to);
@@ -16166,9 +16166,9 @@ var require_codegen = /* @__PURE__ */ __commonJSMin(((exports) => {
     for(iteration, forBody) {
       return this._for(new ForLoop(iteration), forBody);
     }
-    forRange(nameOrPrefix, from, to2, forBody, varKind = this.opts.es5 ? scope_1.varKinds.var : scope_1.varKinds.let) {
+    forRange(nameOrPrefix, from, to3, forBody, varKind = this.opts.es5 ? scope_1.varKinds.var : scope_1.varKinds.let) {
       const name = this._scope.toName(nameOrPrefix);
-      return this._for(new ForRange(varKind, name, from, to2), () => forBody(name));
+      return this._for(new ForRange(varKind, name, from, to3), () => forBody(name));
     }
     forOf(nameOrPrefix, iterable, forBody, varKind = scope_1.varKinds.const) {
       const name = this._scope.toName(nameOrPrefix);
@@ -16256,13 +16256,13 @@ var require_codegen = /* @__PURE__ */ __commonJSMin(((exports) => {
       this._currNode.nodes.push(node2);
       this._nodes.push(node2);
     }
-    _endBlockNode(N12, N22) {
+    _endBlockNode(N1, N2) {
       const n = this._currNode;
-      if (n instanceof N12 || N22 && n instanceof N22) {
+      if (n instanceof N1 || N2 && n instanceof N2) {
         this._nodes.pop();
         return this;
       }
-      throw new Error(`CodeGen: not in block "${N22 ? `${N12.kind}/${N22.kind}` : N12.kind}"`);
+      throw new Error(`CodeGen: not in block "${N2 ? `${N1.kind}/${N2.kind}` : N1.kind}"`);
     }
     _elseNode(node2) {
       const n = this._currNode;
@@ -16305,8 +16305,8 @@ var require_codegen = /* @__PURE__ */ __commonJSMin(((exports) => {
       delete names[n.str];
       return c;
     }
-    function canOptimize(e5) {
-      return e5 instanceof code_1._Code && e5._items.some((c) => c instanceof code_1.Name && names[c.str] === 1 && constants3[c.str] !== void 0);
+    function canOptimize(e6) {
+      return e6 instanceof code_1._Code && e6._items.some((c) => c instanceof code_1.Name && names[c.str] === 1 && constants3[c.str] !== void 0);
     }
   }
   function subtractNames(names, from) {
@@ -16344,19 +16344,19 @@ var require_util = /* @__PURE__ */ __commonJSMin(((exports) => {
     return hash;
   }
   exports.toHash = toHash;
-  function alwaysValidSchema(it3, schema) {
+  function alwaysValidSchema(it2, schema) {
     if (typeof schema == "boolean") return schema;
     if (Object.keys(schema).length === 0) return true;
-    checkUnknownRules(it3, schema);
-    return !schemaHasRules(schema, it3.self.RULES.all);
+    checkUnknownRules(it2, schema);
+    return !schemaHasRules(schema, it2.self.RULES.all);
   }
   exports.alwaysValidSchema = alwaysValidSchema;
-  function checkUnknownRules(it3, schema = it3.schema) {
-    const { opts, self } = it3;
+  function checkUnknownRules(it2, schema = it2.schema) {
+    const { opts, self } = it2;
     if (!opts.strictSchema) return;
     if (typeof schema === "boolean") return;
     const rules2 = self.RULES.keywords;
-    for (const key in schema) if (!rules2[key]) checkStrictMode(it3, `unknown keyword: "${key}"`);
+    for (const key in schema) if (!rules2[key]) checkStrictMode(it2, `unknown keyword: "${key}"`);
   }
   exports.checkUnknownRules = checkUnknownRules;
   function schemaHasRules(schema, rules2) {
@@ -16396,51 +16396,51 @@ var require_util = /* @__PURE__ */ __commonJSMin(((exports) => {
     return str.replace(/~1/g, "/").replace(/~0/g, "~");
   }
   exports.unescapeJsonPointer = unescapeJsonPointer;
-  function eachItem(xs2, f2) {
-    if (Array.isArray(xs2)) for (const x3 of xs2) f2(x3);
-    else f2(xs2);
+  function eachItem(xs3, f2) {
+    if (Array.isArray(xs3)) for (const x3 of xs3) f2(x3);
+    else f2(xs3);
   }
   exports.eachItem = eachItem;
   function makeMergeEvaluated({ mergeNames, mergeToName, mergeValues: mergeValues2, resultToName }) {
-    return (gen, from, to2, toName) => {
-      const res = to2 === void 0 ? from : to2 instanceof codegen_1.Name ? (from instanceof codegen_1.Name ? mergeNames(gen, from, to2) : mergeToName(gen, from, to2), to2) : from instanceof codegen_1.Name ? (mergeToName(gen, to2, from), from) : mergeValues2(from, to2);
+    return (gen, from, to3, toName) => {
+      const res = to3 === void 0 ? from : to3 instanceof codegen_1.Name ? (from instanceof codegen_1.Name ? mergeNames(gen, from, to3) : mergeToName(gen, from, to3), to3) : from instanceof codegen_1.Name ? (mergeToName(gen, to3, from), from) : mergeValues2(from, to3);
       return toName === codegen_1.Name && !(res instanceof codegen_1.Name) ? resultToName(gen, res) : res;
     };
   }
   exports.mergeEvaluated = {
     props: makeMergeEvaluated({
-      mergeNames: (gen, from, to2) => gen.if((0, codegen_1._)`${to2} !== true && ${from} !== undefined`, () => {
-        gen.if((0, codegen_1._)`${from} === true`, () => gen.assign(to2, true), () => gen.assign(to2, (0, codegen_1._)`${to2} || {}`).code((0, codegen_1._)`Object.assign(${to2}, ${from})`));
+      mergeNames: (gen, from, to3) => gen.if((0, codegen_1._)`${to3} !== true && ${from} !== undefined`, () => {
+        gen.if((0, codegen_1._)`${from} === true`, () => gen.assign(to3, true), () => gen.assign(to3, (0, codegen_1._)`${to3} || {}`).code((0, codegen_1._)`Object.assign(${to3}, ${from})`));
       }),
-      mergeToName: (gen, from, to2) => gen.if((0, codegen_1._)`${to2} !== true`, () => {
-        if (from === true) gen.assign(to2, true);
+      mergeToName: (gen, from, to3) => gen.if((0, codegen_1._)`${to3} !== true`, () => {
+        if (from === true) gen.assign(to3, true);
         else {
-          gen.assign(to2, (0, codegen_1._)`${to2} || {}`);
-          setEvaluated(gen, to2, from);
+          gen.assign(to3, (0, codegen_1._)`${to3} || {}`);
+          setEvaluated(gen, to3, from);
         }
       }),
-      mergeValues: (from, to2) => from === true ? true : {
+      mergeValues: (from, to3) => from === true ? true : {
         ...from,
-        ...to2
+        ...to3
       },
       resultToName: evaluatedPropsToName
     }),
     items: makeMergeEvaluated({
-      mergeNames: (gen, from, to2) => gen.if((0, codegen_1._)`${to2} !== true && ${from} !== undefined`, () => gen.assign(to2, (0, codegen_1._)`${from} === true ? true : ${to2} > ${from} ? ${to2} : ${from}`)),
-      mergeToName: (gen, from, to2) => gen.if((0, codegen_1._)`${to2} !== true`, () => gen.assign(to2, from === true ? true : (0, codegen_1._)`${to2} > ${from} ? ${to2} : ${from}`)),
-      mergeValues: (from, to2) => from === true ? true : Math.max(from, to2),
+      mergeNames: (gen, from, to3) => gen.if((0, codegen_1._)`${to3} !== true && ${from} !== undefined`, () => gen.assign(to3, (0, codegen_1._)`${from} === true ? true : ${to3} > ${from} ? ${to3} : ${from}`)),
+      mergeToName: (gen, from, to3) => gen.if((0, codegen_1._)`${to3} !== true`, () => gen.assign(to3, from === true ? true : (0, codegen_1._)`${to3} > ${from} ? ${to3} : ${from}`)),
+      mergeValues: (from, to3) => from === true ? true : Math.max(from, to3),
       resultToName: (gen, items) => gen.var("items", items)
     })
   };
-  function evaluatedPropsToName(gen, ps2) {
-    if (ps2 === true) return gen.var("props", true);
+  function evaluatedPropsToName(gen, ps3) {
+    if (ps3 === true) return gen.var("props", true);
     const props = gen.var("props", (0, codegen_1._)`{}`);
-    if (ps2 !== void 0) setEvaluated(gen, props, ps2);
+    if (ps3 !== void 0) setEvaluated(gen, props, ps3);
     return props;
   }
   exports.evaluatedPropsToName = evaluatedPropsToName;
-  function setEvaluated(gen, props, ps2) {
-    Object.keys(ps2).forEach((p3) => gen.assign((0, codegen_1._)`${props}${(0, codegen_1.getProperty)(p3)}`, true));
+  function setEvaluated(gen, props, ps3) {
+    Object.keys(ps3).forEach((p3) => gen.assign((0, codegen_1._)`${props}${(0, codegen_1.getProperty)(p3)}`, true));
   }
   exports.setEvaluated = setEvaluated;
   const snippets = {};
@@ -16464,11 +16464,11 @@ var require_util = /* @__PURE__ */ __commonJSMin(((exports) => {
     return jsPropertySyntax ? (0, codegen_1.getProperty)(dataProp).toString() : "/" + escapeJsonPointer(dataProp);
   }
   exports.getErrorPath = getErrorPath;
-  function checkStrictMode(it3, msg, mode = it3.opts.strictSchema) {
+  function checkStrictMode(it2, msg, mode = it2.opts.strictSchema) {
     if (!mode) return;
     msg = `strict mode: ${msg}`;
     if (mode === true) throw new Error(msg);
-    it3.self.logger.warn(msg);
+    it2.self.logger.warn(msg);
   }
   exports.checkStrictMode = checkStrictMode;
 }));
@@ -16504,18 +16504,18 @@ var require_errors = /* @__PURE__ */ __commonJSMin(((exports) => {
   exports.keywordError = { message: ({ keyword }) => (0, codegen_1.str)`must pass "${keyword}" keyword validation` };
   exports.keyword$DataError = { message: ({ keyword, schemaType }) => schemaType ? (0, codegen_1.str)`"${keyword}" keyword must be ${schemaType} ($data)` : (0, codegen_1.str)`"${keyword}" keyword is invalid ($data)` };
   function reportError(cxt, error2 = exports.keywordError, errorPaths, overrideAllErrors) {
-    const { it: it3 } = cxt;
-    const { gen, compositeRule, allErrors } = it3;
+    const { it: it2 } = cxt;
+    const { gen, compositeRule, allErrors } = it2;
     const errObj = errorObjectCode(cxt, error2, errorPaths);
     if (overrideAllErrors !== null && overrideAllErrors !== void 0 ? overrideAllErrors : compositeRule || allErrors) addError(gen, errObj);
-    else returnErrors(it3, (0, codegen_1._)`[${errObj}]`);
+    else returnErrors(it2, (0, codegen_1._)`[${errObj}]`);
   }
   exports.reportError = reportError;
   function reportExtraError(cxt, error2 = exports.keywordError, errorPaths) {
-    const { it: it3 } = cxt;
-    const { gen, compositeRule, allErrors } = it3;
+    const { it: it2 } = cxt;
+    const { gen, compositeRule, allErrors } = it2;
     addError(gen, errorObjectCode(cxt, error2, errorPaths));
-    if (!(compositeRule || allErrors)) returnErrors(it3, names_1.default.vErrors);
+    if (!(compositeRule || allErrors)) returnErrors(it2, names_1.default.vErrors);
   }
   exports.reportExtraError = reportExtraError;
   function resetErrorsCount(gen, errsCount) {
@@ -16523,14 +16523,14 @@ var require_errors = /* @__PURE__ */ __commonJSMin(((exports) => {
     gen.if((0, codegen_1._)`${names_1.default.vErrors} !== null`, () => gen.if(errsCount, () => gen.assign((0, codegen_1._)`${names_1.default.vErrors}.length`, errsCount), () => gen.assign(names_1.default.vErrors, null)));
   }
   exports.resetErrorsCount = resetErrorsCount;
-  function extendErrors({ gen, keyword, schemaValue, data, errsCount, it: it3 }) {
+  function extendErrors({ gen, keyword, schemaValue, data, errsCount, it: it2 }) {
     if (errsCount === void 0) throw new Error("ajv implementation error");
     const err = gen.name("err");
     gen.forRange("i", errsCount, names_1.default.errors, (i) => {
       gen.const(err, (0, codegen_1._)`${names_1.default.vErrors}[${i}]`);
-      gen.if((0, codegen_1._)`${err}.instancePath === undefined`, () => gen.assign((0, codegen_1._)`${err}.instancePath`, (0, codegen_1.strConcat)(names_1.default.instancePath, it3.errorPath)));
-      gen.assign((0, codegen_1._)`${err}.schemaPath`, (0, codegen_1.str)`${it3.errSchemaPath}/${keyword}`);
-      if (it3.opts.verbose) {
+      gen.if((0, codegen_1._)`${err}.instancePath === undefined`, () => gen.assign((0, codegen_1._)`${err}.instancePath`, (0, codegen_1.strConcat)(names_1.default.instancePath, it2.errorPath)));
+      gen.assign((0, codegen_1._)`${err}.schemaPath`, (0, codegen_1.str)`${it2.errSchemaPath}/${keyword}`);
+      if (it2.opts.verbose) {
         gen.assign((0, codegen_1._)`${err}.schema`, schemaValue);
         gen.assign((0, codegen_1._)`${err}.data`, data);
       }
@@ -16542,9 +16542,9 @@ var require_errors = /* @__PURE__ */ __commonJSMin(((exports) => {
     gen.if((0, codegen_1._)`${names_1.default.vErrors} === null`, () => gen.assign(names_1.default.vErrors, (0, codegen_1._)`[${err}]`), (0, codegen_1._)`${names_1.default.vErrors}.push(${err})`);
     gen.code((0, codegen_1._)`${names_1.default.errors}++`);
   }
-  function returnErrors(it3, errs) {
-    const { gen, validateName, schemaEnv } = it3;
-    if (schemaEnv.$async) gen.throw((0, codegen_1._)`new ${it3.ValidationError}(${errs})`);
+  function returnErrors(it2, errs) {
+    const { gen, validateName, schemaEnv } = it2;
+    if (schemaEnv.$async) gen.throw((0, codegen_1._)`new ${it2.ValidationError}(${errs})`);
     else {
       gen.assign((0, codegen_1._)`${validateName}.errors`, errs);
       gen.return(false);
@@ -16565,8 +16565,8 @@ var require_errors = /* @__PURE__ */ __commonJSMin(((exports) => {
     return errorObject(cxt, error2, errorPaths);
   }
   function errorObject(cxt, error2, errorPaths = {}) {
-    const { gen, it: it3 } = cxt;
-    const keyValues = [errorInstancePath(it3, errorPaths), errorSchemaPath(cxt, errorPaths)];
+    const { gen, it: it2 } = cxt;
+    const keyValues = [errorInstancePath(it2, errorPaths), errorSchemaPath(cxt, errorPaths)];
     extraErrorProps(cxt, error2, keyValues);
     return gen.object(...keyValues);
   }
@@ -16580,8 +16580,8 @@ var require_errors = /* @__PURE__ */ __commonJSMin(((exports) => {
     return [E.schemaPath, schPath];
   }
   function extraErrorProps(cxt, { params, message }, keyValues) {
-    const { keyword, data, schemaValue, it: it3 } = cxt;
-    const { opts, propertyName, topSchemaRef, schemaPath } = it3;
+    const { keyword, data, schemaValue, it: it2 } = cxt;
+    const { opts, propertyName, topSchemaRef, schemaPath } = it2;
     keyValues.push([E.keyword, keyword], [E.params, typeof params == "function" ? params(cxt) : params || (0, codegen_1._)`{}`]);
     if (opts.messages) keyValues.push([E.message, typeof message == "function" ? message(cxt) : message]);
     if (opts.verbose) keyValues.push([E.schema, schemaValue], [E.parentSchema, (0, codegen_1._)`${topSchemaRef}${schemaPath}`], [names_1.default.data, data]);
@@ -16595,9 +16595,9 @@ var require_boolSchema = /* @__PURE__ */ __commonJSMin(((exports) => {
   const codegen_1 = require_codegen();
   const names_1 = require_names();
   const boolError = { message: "boolean schema is false" };
-  function topBoolOrEmptySchema(it3) {
-    const { gen, schema, validateName } = it3;
-    if (schema === false) falseSchemaError(it3, false);
+  function topBoolOrEmptySchema(it2) {
+    const { gen, schema, validateName } = it2;
+    if (schema === false) falseSchemaError(it2, false);
     else if (typeof schema == "object" && schema.$async === true) gen.return(names_1.default.data);
     else {
       gen.assign((0, codegen_1._)`${validateName}.errors`, null);
@@ -16605,16 +16605,16 @@ var require_boolSchema = /* @__PURE__ */ __commonJSMin(((exports) => {
     }
   }
   exports.topBoolOrEmptySchema = topBoolOrEmptySchema;
-  function boolOrEmptySchema(it3, valid) {
-    const { gen, schema } = it3;
+  function boolOrEmptySchema(it2, valid) {
+    const { gen, schema } = it2;
     if (schema === false) {
       gen.var(valid, false);
-      falseSchemaError(it3);
+      falseSchemaError(it2);
     } else gen.var(valid, true);
   }
   exports.boolOrEmptySchema = boolOrEmptySchema;
-  function falseSchemaError(it3, overrideAllErrors) {
-    const { gen, data } = it3;
+  function falseSchemaError(it2, overrideAllErrors) {
+    const { gen, data } = it2;
     const cxt = {
       gen,
       keyword: "false schema",
@@ -16623,7 +16623,7 @@ var require_boolSchema = /* @__PURE__ */ __commonJSMin(((exports) => {
       schemaCode: false,
       schemaValue: false,
       params: {},
-      it: it3
+      it: it2
     };
     (0, errors_1.reportError)(cxt, boolError, void 0, overrideAllErrors);
   }
@@ -16732,15 +16732,15 @@ var require_dataType = /* @__PURE__ */ __commonJSMin(((exports) => {
     throw new Error("type must be JSONType or JSONType[]: " + types.join(","));
   }
   exports.getJSONTypes = getJSONTypes;
-  function coerceAndCheckDataType(it3, types) {
-    const { gen, data, opts } = it3;
+  function coerceAndCheckDataType(it2, types) {
+    const { gen, data, opts } = it2;
     const coerceTo = coerceToTypes(types, opts.coerceTypes);
-    const checkTypes = types.length > 0 && !(coerceTo.length === 0 && types.length === 1 && (0, applicability_1.schemaHasRulesForType)(it3, types[0]));
+    const checkTypes = types.length > 0 && !(coerceTo.length === 0 && types.length === 1 && (0, applicability_1.schemaHasRulesForType)(it2, types[0]));
     if (checkTypes) {
       const wrongType = checkDataTypes(types, data, opts.strictNumbers, DataType.Wrong);
       gen.if(wrongType, () => {
-        if (coerceTo.length) coerceData(it3, types, coerceTo);
-        else reportTypeError(it3);
+        if (coerceTo.length) coerceData(it2, types, coerceTo);
+        else reportTypeError(it2);
       });
     }
     return checkTypes;
@@ -16756,19 +16756,19 @@ var require_dataType = /* @__PURE__ */ __commonJSMin(((exports) => {
   function coerceToTypes(types, coerceTypes) {
     return coerceTypes ? types.filter((t) => COERCIBLE.has(t) || coerceTypes === "array" && t === "array") : [];
   }
-  function coerceData(it3, types, coerceTo) {
-    const { gen, data, opts } = it3;
+  function coerceData(it2, types, coerceTo) {
+    const { gen, data, opts } = it2;
     const dataType = gen.let("dataType", (0, codegen_1._)`typeof ${data}`);
     const coerced = gen.let("coerced", (0, codegen_1._)`undefined`);
     if (opts.coerceTypes === "array") gen.if((0, codegen_1._)`${dataType} == 'object' && Array.isArray(${data}) && ${data}.length == 1`, () => gen.assign(data, (0, codegen_1._)`${data}[0]`).assign(dataType, (0, codegen_1._)`typeof ${data}`).if(checkDataTypes(types, data, opts.strictNumbers), () => gen.assign(coerced, data)));
     gen.if((0, codegen_1._)`${coerced} !== undefined`);
     for (const t of coerceTo) if (COERCIBLE.has(t) || t === "array" && opts.coerceTypes === "array") coerceSpecificType(t);
     gen.else();
-    reportTypeError(it3);
+    reportTypeError(it2);
     gen.endIf();
     gen.if((0, codegen_1._)`${coerced} !== undefined`, () => {
       gen.assign(data, coerced);
-      assignParentData(it3, coerced);
+      assignParentData(it2, coerced);
     });
     function coerceSpecificType(t) {
       switch (t) {
@@ -16846,14 +16846,14 @@ var require_dataType = /* @__PURE__ */ __commonJSMin(((exports) => {
     message: ({ schema }) => `must be ${schema}`,
     params: ({ schema, schemaValue }) => typeof schema == "string" ? (0, codegen_1._)`{type: ${schema}}` : (0, codegen_1._)`{type: ${schemaValue}}`
   };
-  function reportTypeError(it3) {
-    const cxt = getTypeErrorContext(it3);
+  function reportTypeError(it2) {
+    const cxt = getTypeErrorContext(it2);
     (0, errors_1.reportError)(cxt, typeError);
   }
   exports.reportTypeError = reportTypeError;
-  function getTypeErrorContext(it3) {
-    const { gen, data, schema } = it3;
-    const schemaCode = (0, util_1.schemaRefOrVal)(it3, schema, "type");
+  function getTypeErrorContext(it2) {
+    const { gen, data, schema } = it2;
+    const schemaCode = (0, util_1.schemaRefOrVal)(it2, schema, "type");
     return {
       gen,
       keyword: "type",
@@ -16863,7 +16863,7 @@ var require_dataType = /* @__PURE__ */ __commonJSMin(((exports) => {
       schemaValue: schemaCode,
       parentSchema: schema,
       params: {},
-      it: it3
+      it: it2
     };
   }
 }));
@@ -16872,18 +16872,18 @@ var require_defaults = /* @__PURE__ */ __commonJSMin(((exports) => {
   exports.assignDefaults = void 0;
   const codegen_1 = require_codegen();
   const util_1 = require_util();
-  function assignDefaults(it3, ty) {
-    const { properties, items } = it3.schema;
-    if (ty === "object" && properties) for (const key in properties) assignDefault(it3, key, properties[key].default);
-    else if (ty === "array" && Array.isArray(items)) items.forEach((sch, i) => assignDefault(it3, i, sch.default));
+  function assignDefaults(it2, ty) {
+    const { properties, items } = it2.schema;
+    if (ty === "object" && properties) for (const key in properties) assignDefault(it2, key, properties[key].default);
+    else if (ty === "array" && Array.isArray(items)) items.forEach((sch, i) => assignDefault(it2, i, sch.default));
   }
   exports.assignDefaults = assignDefaults;
-  function assignDefault(it3, prop, defaultValue) {
-    const { gen, compositeRule, data, opts } = it3;
+  function assignDefault(it2, prop, defaultValue) {
+    const { gen, compositeRule, data, opts } = it2;
     if (defaultValue === void 0) return;
     const childData = (0, codegen_1._)`${data}${(0, codegen_1.getProperty)(prop)}`;
     if (compositeRule) {
-      (0, util_1.checkStrictMode)(it3, `default is ignored for: ${childData}`);
+      (0, util_1.checkStrictMode)(it2, `default is ignored for: ${childData}`);
       return;
     }
     let condition = (0, codegen_1._)`${childData} === undefined`;
@@ -16899,8 +16899,8 @@ var require_code = /* @__PURE__ */ __commonJSMin(((exports) => {
   const names_1 = require_names();
   const util_2 = require_util();
   function checkReportMissingProp(cxt, prop) {
-    const { gen, data, it: it3 } = cxt;
-    gen.if(noPropertyInData(gen, data, prop, it3.opts.ownProperties), () => {
+    const { gen, data, it: it2 } = cxt;
+    gen.if(noPropertyInData(gen, data, prop, it2.opts.ownProperties), () => {
       cxt.setParams({ missingProperty: (0, codegen_1._)`${prop}` }, true);
       cxt.error();
     });
@@ -16940,19 +16940,19 @@ var require_code = /* @__PURE__ */ __commonJSMin(((exports) => {
     return schemaMap ? Object.keys(schemaMap).filter((p3) => p3 !== "__proto__") : [];
   }
   exports.allSchemaProperties = allSchemaProperties;
-  function schemaProperties(it3, schemaMap) {
-    return allSchemaProperties(schemaMap).filter((p3) => !(0, util_1.alwaysValidSchema)(it3, schemaMap[p3]));
+  function schemaProperties(it2, schemaMap) {
+    return allSchemaProperties(schemaMap).filter((p3) => !(0, util_1.alwaysValidSchema)(it2, schemaMap[p3]));
   }
   exports.schemaProperties = schemaProperties;
-  function callValidateCode({ schemaCode, data, it: { gen, topSchemaRef, schemaPath, errorPath }, it: it3 }, func, context, passSchema) {
+  function callValidateCode({ schemaCode, data, it: { gen, topSchemaRef, schemaPath, errorPath }, it: it2 }, func, context, passSchema) {
     const dataAndSchema = passSchema ? (0, codegen_1._)`${schemaCode}, ${data}, ${topSchemaRef}${schemaPath}` : data;
     const valCxt = [
       [names_1.default.instancePath, (0, codegen_1.strConcat)(names_1.default.instancePath, errorPath)],
-      [names_1.default.parentData, it3.parentData],
-      [names_1.default.parentDataProperty, it3.parentDataProperty],
+      [names_1.default.parentData, it2.parentData],
+      [names_1.default.parentDataProperty, it2.parentDataProperty],
       [names_1.default.rootData, names_1.default.rootData]
     ];
-    if (it3.opts.dynamicRef) valCxt.push([names_1.default.dynamicAnchors, names_1.default.dynamicAnchors]);
+    if (it2.opts.dynamicRef) valCxt.push([names_1.default.dynamicAnchors, names_1.default.dynamicAnchors]);
     const args = (0, codegen_1._)`${dataAndSchema}, ${gen.object(...valCxt)}`;
     return context !== codegen_1.nil ? (0, codegen_1._)`${func}.call(${context}, ${args})` : (0, codegen_1._)`${func}(${args})`;
   }
@@ -16970,9 +16970,9 @@ var require_code = /* @__PURE__ */ __commonJSMin(((exports) => {
   }
   exports.usePattern = usePattern;
   function validateArray(cxt) {
-    const { gen, data, keyword, it: it3 } = cxt;
+    const { gen, data, keyword, it: it2 } = cxt;
     const valid = gen.name("valid");
-    if (it3.allErrors) {
+    if (it2.allErrors) {
       const validArr = gen.let("valid", true);
       validateItems(() => gen.assign(validArr, false));
       return validArr;
@@ -16994,9 +16994,9 @@ var require_code = /* @__PURE__ */ __commonJSMin(((exports) => {
   }
   exports.validateArray = validateArray;
   function validateUnion(cxt) {
-    const { gen, schema, keyword, it: it3 } = cxt;
+    const { gen, schema, keyword, it: it2 } = cxt;
     if (!Array.isArray(schema)) throw new Error("ajv implementation error");
-    if (schema.some((sch) => (0, util_1.alwaysValidSchema)(it3, sch)) && !it3.opts.unevaluated) return;
+    if (schema.some((sch) => (0, util_1.alwaysValidSchema)(it2, sch)) && !it2.opts.unevaluated) return;
     const valid = gen.let("valid", false);
     const schValid = gen.name("_valid");
     gen.block(() => schema.forEach((_sch, i) => {
@@ -17020,15 +17020,15 @@ var require_keyword = /* @__PURE__ */ __commonJSMin(((exports) => {
   const code_1 = require_code();
   const errors_1 = require_errors();
   function macroKeywordCode(cxt, def) {
-    const { gen, keyword, schema, parentSchema, it: it3 } = cxt;
-    const macroSchema = def.macro.call(it3.self, schema, parentSchema, it3);
+    const { gen, keyword, schema, parentSchema, it: it2 } = cxt;
+    const macroSchema = def.macro.call(it2.self, schema, parentSchema, it2);
     const schemaRef = useKeyword(gen, keyword, macroSchema);
-    if (it3.opts.validateSchema !== false) it3.self.validateSchema(macroSchema, true);
+    if (it2.opts.validateSchema !== false) it2.self.validateSchema(macroSchema, true);
     const valid = gen.name("valid");
     cxt.subschema({
       schema: macroSchema,
       schemaPath: codegen_1.nil,
-      errSchemaPath: `${it3.errSchemaPath}/${keyword}`,
+      errSchemaPath: `${it2.errSchemaPath}/${keyword}`,
       topSchemaRef: schemaRef,
       compositeRule: true
     }, valid);
@@ -17037,9 +17037,9 @@ var require_keyword = /* @__PURE__ */ __commonJSMin(((exports) => {
   exports.macroKeywordCode = macroKeywordCode;
   function funcKeywordCode(cxt, def) {
     var _a4;
-    const { gen, keyword, schema, parentSchema, $data, it: it3 } = cxt;
-    checkAsyncKeyword(it3, def);
-    const validateRef = useKeyword(gen, keyword, !$data && def.compile ? def.compile.call(it3.self, schema, parentSchema, it3) : def.validate);
+    const { gen, keyword, schema, parentSchema, $data, it: it2 } = cxt;
+    checkAsyncKeyword(it2, def);
+    const validateRef = useKeyword(gen, keyword, !$data && def.compile ? def.compile.call(it2.self, schema, parentSchema, it2) : def.validate);
     const valid = gen.let("valid");
     cxt.block$data(valid, validateKeyword);
     cxt.ok((_a4 = def.valid) !== null && _a4 !== void 0 ? _a4 : valid);
@@ -17056,7 +17056,7 @@ var require_keyword = /* @__PURE__ */ __commonJSMin(((exports) => {
     }
     function validateAsync3() {
       const ruleErrs = gen.let("ruleErrs", null);
-      gen.try(() => assignValid((0, codegen_1._)`await `), (e5) => gen.assign(valid, false).if((0, codegen_1._)`${e5} instanceof ${it3.ValidationError}`, () => gen.assign(ruleErrs, (0, codegen_1._)`${e5}.errors`), () => gen.throw(e5)));
+      gen.try(() => assignValid((0, codegen_1._)`await `), (e6) => gen.assign(valid, false).if((0, codegen_1._)`${e6} instanceof ${it2.ValidationError}`, () => gen.assign(ruleErrs, (0, codegen_1._)`${e6}.errors`), () => gen.throw(e6)));
       return ruleErrs;
     }
     function validateSync() {
@@ -17066,7 +17066,7 @@ var require_keyword = /* @__PURE__ */ __commonJSMin(((exports) => {
       return validateErrs;
     }
     function assignValid(_await = def.async ? (0, codegen_1._)`await ` : codegen_1.nil) {
-      const passCxt = it3.opts.passContext ? names_1.default.this : names_1.default.self;
+      const passCxt = it2.opts.passContext ? names_1.default.this : names_1.default.self;
       const passSchema = !("compile" in def && !$data || def.schema === false);
       gen.assign(valid, (0, codegen_1._)`${_await}${(0, code_1.callValidateCode)(cxt, validateRef, passCxt, passSchema)}`, def.modifying);
     }
@@ -17077,8 +17077,8 @@ var require_keyword = /* @__PURE__ */ __commonJSMin(((exports) => {
   }
   exports.funcKeywordCode = funcKeywordCode;
   function modifyData(cxt) {
-    const { gen, data, it: it3 } = cxt;
-    gen.if(it3.parentData, () => gen.assign(data, (0, codegen_1._)`${it3.parentData}[${it3.parentDataProperty}]`));
+    const { gen, data, it: it2 } = cxt;
+    gen.if(it2.parentData, () => gen.assign(data, (0, codegen_1._)`${it2.parentData}[${it2.parentDataProperty}]`));
   }
   function addErrs(cxt, errs) {
     const { gen } = cxt;
@@ -17098,7 +17098,7 @@ var require_keyword = /* @__PURE__ */ __commonJSMin(((exports) => {
     });
   }
   function validSchemaType(schema, schemaType, allowUndefined = false) {
-    return !schemaType.length || schemaType.some((st2) => st2 === "array" ? Array.isArray(schema) : st2 === "object" ? schema && typeof schema == "object" && !Array.isArray(schema) : typeof schema == st2 || allowUndefined && typeof schema == "undefined");
+    return !schemaType.length || schemaType.some((st3) => st3 === "array" ? Array.isArray(schema) : st3 === "object" ? schema && typeof schema == "object" && !Array.isArray(schema) : typeof schema == st3 || allowUndefined && typeof schema == "undefined");
   }
   exports.validSchemaType = validSchemaType;
   function validateKeywordUsage({ schema, opts, self, errSchemaPath }, def, keyword) {
@@ -17120,18 +17120,18 @@ var require_subschema = /* @__PURE__ */ __commonJSMin(((exports) => {
   exports.extendSubschemaMode = exports.extendSubschemaData = exports.getSubschema = void 0;
   const codegen_1 = require_codegen();
   const util_1 = require_util();
-  function getSubschema(it3, { keyword, schemaProp, schema, schemaPath, errSchemaPath, topSchemaRef }) {
+  function getSubschema(it2, { keyword, schemaProp, schema, schemaPath, errSchemaPath, topSchemaRef }) {
     if (keyword !== void 0 && schema !== void 0) throw new Error('both "keyword" and "schema" passed, only one allowed');
     if (keyword !== void 0) {
-      const sch = it3.schema[keyword];
+      const sch = it2.schema[keyword];
       return schemaProp === void 0 ? {
         schema: sch,
-        schemaPath: (0, codegen_1._)`${it3.schemaPath}${(0, codegen_1.getProperty)(keyword)}`,
-        errSchemaPath: `${it3.errSchemaPath}/${keyword}`
+        schemaPath: (0, codegen_1._)`${it2.schemaPath}${(0, codegen_1.getProperty)(keyword)}`,
+        errSchemaPath: `${it2.errSchemaPath}/${keyword}`
       } : {
         schema: sch[schemaProp],
-        schemaPath: (0, codegen_1._)`${it3.schemaPath}${(0, codegen_1.getProperty)(keyword)}${(0, codegen_1.getProperty)(schemaProp)}`,
-        errSchemaPath: `${it3.errSchemaPath}/${keyword}/${(0, util_1.escapeFragment)(schemaProp)}`
+        schemaPath: (0, codegen_1._)`${it2.schemaPath}${(0, codegen_1.getProperty)(keyword)}${(0, codegen_1.getProperty)(schemaProp)}`,
+        errSchemaPath: `${it2.errSchemaPath}/${keyword}/${(0, util_1.escapeFragment)(schemaProp)}`
       };
     }
     if (schema !== void 0) {
@@ -17146,12 +17146,12 @@ var require_subschema = /* @__PURE__ */ __commonJSMin(((exports) => {
     throw new Error('either "keyword" or "schema" must be passed');
   }
   exports.getSubschema = getSubschema;
-  function extendSubschemaData(subschema, it3, { dataProp, dataPropType: dpType, data, dataTypes, propertyName }) {
+  function extendSubschemaData(subschema, it2, { dataProp, dataPropType: dpType, data, dataTypes, propertyName }) {
     if (data !== void 0 && dataProp !== void 0) throw new Error('both "data" and "dataProp" passed, only one allowed');
-    const { gen } = it3;
+    const { gen } = it2;
     if (dataProp !== void 0) {
-      const { errorPath, dataPathArr, opts } = it3;
-      dataContextProps(gen.let("data", (0, codegen_1._)`${it3.data}${(0, codegen_1.getProperty)(dataProp)}`, true));
+      const { errorPath, dataPathArr, opts } = it2;
+      dataContextProps(gen.let("data", (0, codegen_1._)`${it2.data}${(0, codegen_1.getProperty)(dataProp)}`, true));
       subschema.errorPath = (0, codegen_1.str)`${errorPath}${(0, util_1.getErrorPath)(dataProp, dpType, opts.jsPropertySyntax)}`;
       subschema.parentDataProperty = (0, codegen_1._)`${dataProp}`;
       subschema.dataPathArr = [...dataPathArr, subschema.parentDataProperty];
@@ -17163,11 +17163,11 @@ var require_subschema = /* @__PURE__ */ __commonJSMin(((exports) => {
     if (dataTypes) subschema.dataTypes = dataTypes;
     function dataContextProps(_nextData) {
       subschema.data = _nextData;
-      subschema.dataLevel = it3.dataLevel + 1;
+      subschema.dataLevel = it2.dataLevel + 1;
       subschema.dataTypes = [];
-      it3.definedProperties = /* @__PURE__ */ new Set();
-      subschema.parentData = it3.data;
-      subschema.dataNames = [...it3.dataNames, _nextData];
+      it2.definedProperties = /* @__PURE__ */ new Set();
+      subschema.parentData = it2.data;
+      subschema.dataNames = [...it2.dataNames, _nextData];
     }
   }
   exports.extendSubschemaData = extendSubschemaData;
@@ -17181,43 +17181,43 @@ var require_subschema = /* @__PURE__ */ __commonJSMin(((exports) => {
   exports.extendSubschemaMode = extendSubschemaMode;
 }));
 var require_fast_deep_equal = /* @__PURE__ */ __commonJSMin(((exports, module) => {
-  module.exports = function equal(a, b2) {
-    if (a === b2) return true;
-    if (a && b2 && typeof a == "object" && typeof b2 == "object") {
-      if (a.constructor !== b2.constructor) return false;
+  module.exports = function equal(a, b3) {
+    if (a === b3) return true;
+    if (a && b3 && typeof a == "object" && typeof b3 == "object") {
+      if (a.constructor !== b3.constructor) return false;
       var length, i, keys;
       if (Array.isArray(a)) {
         length = a.length;
-        if (length != b2.length) return false;
-        for (i = length; i-- !== 0; ) if (!equal(a[i], b2[i])) return false;
+        if (length != b3.length) return false;
+        for (i = length; i-- !== 0; ) if (!equal(a[i], b3[i])) return false;
         return true;
       }
-      if (a.constructor === RegExp) return a.source === b2.source && a.flags === b2.flags;
-      if (a.valueOf !== Object.prototype.valueOf) return a.valueOf() === b2.valueOf();
-      if (a.toString !== Object.prototype.toString) return a.toString() === b2.toString();
+      if (a.constructor === RegExp) return a.source === b3.source && a.flags === b3.flags;
+      if (a.valueOf !== Object.prototype.valueOf) return a.valueOf() === b3.valueOf();
+      if (a.toString !== Object.prototype.toString) return a.toString() === b3.toString();
       keys = Object.keys(a);
       length = keys.length;
-      if (length !== Object.keys(b2).length) return false;
-      for (i = length; i-- !== 0; ) if (!Object.prototype.hasOwnProperty.call(b2, keys[i])) return false;
+      if (length !== Object.keys(b3).length) return false;
+      for (i = length; i-- !== 0; ) if (!Object.prototype.hasOwnProperty.call(b3, keys[i])) return false;
       for (i = length; i-- !== 0; ) {
         var key = keys[i];
-        if (!equal(a[key], b2[key])) return false;
+        if (!equal(a[key], b3[key])) return false;
       }
       return true;
     }
-    return a !== a && b2 !== b2;
+    return a !== a && b3 !== b3;
   };
 }));
 var require_json_schema_traverse = /* @__PURE__ */ __commonJSMin(((exports, module) => {
-  var traverse = module.exports = function(schema, opts, cb2) {
+  var traverse = module.exports = function(schema, opts, cb) {
     if (typeof opts == "function") {
-      cb2 = opts;
+      cb = opts;
       opts = {};
     }
-    cb2 = opts.cb || cb2;
-    var pre = typeof cb2 == "function" ? cb2 : cb2.pre || function() {
+    cb = opts.cb || cb;
+    var pre = typeof cb == "function" ? cb : cb.pre || function() {
     };
-    var post = cb2.post || function() {
+    var post = cb.post || function() {
     };
     _traverse(opts, pre, post, schema, "", schema);
   };
@@ -17423,15 +17423,15 @@ var require_validate = /* @__PURE__ */ __commonJSMin(((exports) => {
   const resolve_1 = require_resolve();
   const util_1 = require_util();
   const errors_1 = require_errors();
-  function validateFunctionCode(it3) {
-    if (isSchemaObj(it3)) {
-      checkKeywords(it3);
-      if (schemaCxtHasRules(it3)) {
-        topSchemaObjCode(it3);
+  function validateFunctionCode(it2) {
+    if (isSchemaObj(it2)) {
+      checkKeywords(it2);
+      if (schemaCxtHasRules(it2)) {
+        topSchemaObjCode(it2);
         return;
       }
     }
-    validateFunction(it3, () => (0, boolSchema_1.topBoolOrEmptySchema)(it3));
+    validateFunction(it2, () => (0, boolSchema_1.topBoolOrEmptySchema)(it2));
   }
   exports.validateFunctionCode = validateFunctionCode;
   function validateFunction({ gen, validateName, schema, schemaEnv, opts }, body) {
@@ -17460,78 +17460,78 @@ var require_validate = /* @__PURE__ */ __commonJSMin(((exports) => {
       if (opts.dynamicRef) gen.var(names_1.default.dynamicAnchors, (0, codegen_1._)`{}`);
     });
   }
-  function topSchemaObjCode(it3) {
-    const { schema, opts, gen } = it3;
-    validateFunction(it3, () => {
-      if (opts.$comment && schema.$comment) commentKeyword(it3);
-      checkNoDefault(it3);
+  function topSchemaObjCode(it2) {
+    const { schema, opts, gen } = it2;
+    validateFunction(it2, () => {
+      if (opts.$comment && schema.$comment) commentKeyword(it2);
+      checkNoDefault(it2);
       gen.let(names_1.default.vErrors, null);
       gen.let(names_1.default.errors, 0);
-      if (opts.unevaluated) resetEvaluated(it3);
-      typeAndKeywords(it3);
-      returnResults(it3);
+      if (opts.unevaluated) resetEvaluated(it2);
+      typeAndKeywords(it2);
+      returnResults(it2);
     });
   }
-  function resetEvaluated(it3) {
-    const { gen, validateName } = it3;
-    it3.evaluated = gen.const("evaluated", (0, codegen_1._)`${validateName}.evaluated`);
-    gen.if((0, codegen_1._)`${it3.evaluated}.dynamicProps`, () => gen.assign((0, codegen_1._)`${it3.evaluated}.props`, (0, codegen_1._)`undefined`));
-    gen.if((0, codegen_1._)`${it3.evaluated}.dynamicItems`, () => gen.assign((0, codegen_1._)`${it3.evaluated}.items`, (0, codegen_1._)`undefined`));
+  function resetEvaluated(it2) {
+    const { gen, validateName } = it2;
+    it2.evaluated = gen.const("evaluated", (0, codegen_1._)`${validateName}.evaluated`);
+    gen.if((0, codegen_1._)`${it2.evaluated}.dynamicProps`, () => gen.assign((0, codegen_1._)`${it2.evaluated}.props`, (0, codegen_1._)`undefined`));
+    gen.if((0, codegen_1._)`${it2.evaluated}.dynamicItems`, () => gen.assign((0, codegen_1._)`${it2.evaluated}.items`, (0, codegen_1._)`undefined`));
   }
   function funcSourceUrl(schema, opts) {
     const schId = typeof schema == "object" && schema[opts.schemaId];
     return schId && (opts.code.source || opts.code.process) ? (0, codegen_1._)`/*# sourceURL=${schId} */` : codegen_1.nil;
   }
-  function subschemaCode(it3, valid) {
-    if (isSchemaObj(it3)) {
-      checkKeywords(it3);
-      if (schemaCxtHasRules(it3)) {
-        subSchemaObjCode(it3, valid);
+  function subschemaCode(it2, valid) {
+    if (isSchemaObj(it2)) {
+      checkKeywords(it2);
+      if (schemaCxtHasRules(it2)) {
+        subSchemaObjCode(it2, valid);
         return;
       }
     }
-    (0, boolSchema_1.boolOrEmptySchema)(it3, valid);
+    (0, boolSchema_1.boolOrEmptySchema)(it2, valid);
   }
   function schemaCxtHasRules({ schema, self }) {
     if (typeof schema == "boolean") return !schema;
     for (const key in schema) if (self.RULES.all[key]) return true;
     return false;
   }
-  function isSchemaObj(it3) {
-    return typeof it3.schema != "boolean";
+  function isSchemaObj(it2) {
+    return typeof it2.schema != "boolean";
   }
-  function subSchemaObjCode(it3, valid) {
-    const { schema, gen, opts } = it3;
-    if (opts.$comment && schema.$comment) commentKeyword(it3);
-    updateContext(it3);
-    checkAsyncSchema(it3);
+  function subSchemaObjCode(it2, valid) {
+    const { schema, gen, opts } = it2;
+    if (opts.$comment && schema.$comment) commentKeyword(it2);
+    updateContext(it2);
+    checkAsyncSchema(it2);
     const errsCount = gen.const("_errs", names_1.default.errors);
-    typeAndKeywords(it3, errsCount);
+    typeAndKeywords(it2, errsCount);
     gen.var(valid, (0, codegen_1._)`${errsCount} === ${names_1.default.errors}`);
   }
-  function checkKeywords(it3) {
-    (0, util_1.checkUnknownRules)(it3);
-    checkRefsAndKeywords(it3);
+  function checkKeywords(it2) {
+    (0, util_1.checkUnknownRules)(it2);
+    checkRefsAndKeywords(it2);
   }
-  function typeAndKeywords(it3, errsCount) {
-    if (it3.opts.jtd) return schemaKeywords(it3, [], false, errsCount);
-    const types = (0, dataType_1.getSchemaTypes)(it3.schema);
-    schemaKeywords(it3, types, !(0, dataType_1.coerceAndCheckDataType)(it3, types), errsCount);
+  function typeAndKeywords(it2, errsCount) {
+    if (it2.opts.jtd) return schemaKeywords(it2, [], false, errsCount);
+    const types = (0, dataType_1.getSchemaTypes)(it2.schema);
+    schemaKeywords(it2, types, !(0, dataType_1.coerceAndCheckDataType)(it2, types), errsCount);
   }
-  function checkRefsAndKeywords(it3) {
-    const { schema, errSchemaPath, opts, self } = it3;
+  function checkRefsAndKeywords(it2) {
+    const { schema, errSchemaPath, opts, self } = it2;
     if (schema.$ref && opts.ignoreKeywordsWithRef && (0, util_1.schemaHasRulesButRef)(schema, self.RULES)) self.logger.warn(`$ref: keywords ignored in schema at path "${errSchemaPath}"`);
   }
-  function checkNoDefault(it3) {
-    const { schema, opts } = it3;
-    if (schema.default !== void 0 && opts.useDefaults && opts.strictSchema) (0, util_1.checkStrictMode)(it3, "default is ignored in the schema root");
+  function checkNoDefault(it2) {
+    const { schema, opts } = it2;
+    if (schema.default !== void 0 && opts.useDefaults && opts.strictSchema) (0, util_1.checkStrictMode)(it2, "default is ignored in the schema root");
   }
-  function updateContext(it3) {
-    const schId = it3.schema[it3.opts.schemaId];
-    if (schId) it3.baseId = (0, resolve_1.resolveUrl)(it3.opts.uriResolver, it3.baseId, schId);
+  function updateContext(it2) {
+    const schId = it2.schema[it2.opts.schemaId];
+    if (schId) it2.baseId = (0, resolve_1.resolveUrl)(it2.opts.uriResolver, it2.baseId, schId);
   }
-  function checkAsyncSchema(it3) {
-    if (it3.schema.$async && !it3.schemaEnv.$async) throw new Error("async schema in sync schema");
+  function checkAsyncSchema(it2) {
+    if (it2.schema.$async && !it2.schemaEnv.$async) throw new Error("async schema in sync schema");
   }
   function commentKeyword({ gen, schemaEnv, schema, errSchemaPath, opts }) {
     const msg = schema.$comment;
@@ -17542,12 +17542,12 @@ var require_validate = /* @__PURE__ */ __commonJSMin(((exports) => {
       gen.code((0, codegen_1._)`${names_1.default.self}.opts.$comment(${msg}, ${schemaPath}, ${rootName}.schema)`);
     }
   }
-  function returnResults(it3) {
-    const { gen, schemaEnv, validateName, ValidationError, opts } = it3;
+  function returnResults(it2) {
+    const { gen, schemaEnv, validateName, ValidationError, opts } = it2;
     if (schemaEnv.$async) gen.if((0, codegen_1._)`${names_1.default.errors} === 0`, () => gen.return(names_1.default.data), () => gen.throw((0, codegen_1._)`new ${ValidationError}(${names_1.default.vErrors})`));
     else {
       gen.assign((0, codegen_1._)`${validateName}.errors`, names_1.default.vErrors);
-      if (opts.unevaluated) assignEvaluated(it3);
+      if (opts.unevaluated) assignEvaluated(it2);
       gen.return((0, codegen_1._)`${names_1.default.errors} === 0`);
     }
   }
@@ -17555,14 +17555,14 @@ var require_validate = /* @__PURE__ */ __commonJSMin(((exports) => {
     if (props instanceof codegen_1.Name) gen.assign((0, codegen_1._)`${evaluated2}.props`, props);
     if (items instanceof codegen_1.Name) gen.assign((0, codegen_1._)`${evaluated2}.items`, items);
   }
-  function schemaKeywords(it3, types, typeErrors, errsCount) {
-    const { gen, schema, data, allErrors, opts, self } = it3;
+  function schemaKeywords(it2, types, typeErrors, errsCount) {
+    const { gen, schema, data, allErrors, opts, self } = it2;
     const { RULES } = self;
     if (schema.$ref && (opts.ignoreKeywordsWithRef || !(0, util_1.schemaHasRulesButRef)(schema, RULES))) {
-      gen.block(() => keywordCode(it3, "$ref", RULES.all.$ref.definition));
+      gen.block(() => keywordCode(it2, "$ref", RULES.all.$ref.definition));
       return;
     }
-    if (!opts.jtd) checkStrictTypes(it3, types);
+    if (!opts.jtd) checkStrictTypes(it2, types);
     gen.block(() => {
       for (const group of RULES.rules) groupKeywords(group);
       groupKeywords(RULES.post);
@@ -17571,50 +17571,50 @@ var require_validate = /* @__PURE__ */ __commonJSMin(((exports) => {
       if (!(0, applicability_1.shouldUseGroup)(schema, group)) return;
       if (group.type) {
         gen.if((0, dataType_2.checkDataType)(group.type, data, opts.strictNumbers));
-        iterateKeywords(it3, group);
+        iterateKeywords(it2, group);
         if (types.length === 1 && types[0] === group.type && typeErrors) {
           gen.else();
-          (0, dataType_2.reportTypeError)(it3);
+          (0, dataType_2.reportTypeError)(it2);
         }
         gen.endIf();
-      } else iterateKeywords(it3, group);
+      } else iterateKeywords(it2, group);
       if (!allErrors) gen.if((0, codegen_1._)`${names_1.default.errors} === ${errsCount || 0}`);
     }
   }
-  function iterateKeywords(it3, group) {
-    const { gen, schema, opts: { useDefaults } } = it3;
-    if (useDefaults) (0, defaults_1.assignDefaults)(it3, group.type);
+  function iterateKeywords(it2, group) {
+    const { gen, schema, opts: { useDefaults } } = it2;
+    if (useDefaults) (0, defaults_1.assignDefaults)(it2, group.type);
     gen.block(() => {
-      for (const rule of group.rules) if ((0, applicability_1.shouldUseRule)(schema, rule)) keywordCode(it3, rule.keyword, rule.definition, group.type);
+      for (const rule of group.rules) if ((0, applicability_1.shouldUseRule)(schema, rule)) keywordCode(it2, rule.keyword, rule.definition, group.type);
     });
   }
-  function checkStrictTypes(it3, types) {
-    if (it3.schemaEnv.meta || !it3.opts.strictTypes) return;
-    checkContextTypes(it3, types);
-    if (!it3.opts.allowUnionTypes) checkMultipleTypes(it3, types);
-    checkKeywordTypes(it3, it3.dataTypes);
+  function checkStrictTypes(it2, types) {
+    if (it2.schemaEnv.meta || !it2.opts.strictTypes) return;
+    checkContextTypes(it2, types);
+    if (!it2.opts.allowUnionTypes) checkMultipleTypes(it2, types);
+    checkKeywordTypes(it2, it2.dataTypes);
   }
-  function checkContextTypes(it3, types) {
+  function checkContextTypes(it2, types) {
     if (!types.length) return;
-    if (!it3.dataTypes.length) {
-      it3.dataTypes = types;
+    if (!it2.dataTypes.length) {
+      it2.dataTypes = types;
       return;
     }
     types.forEach((t) => {
-      if (!includesType(it3.dataTypes, t)) strictTypesError(it3, `type "${t}" not allowed by context "${it3.dataTypes.join(",")}"`);
+      if (!includesType(it2.dataTypes, t)) strictTypesError(it2, `type "${t}" not allowed by context "${it2.dataTypes.join(",")}"`);
     });
-    narrowSchemaTypes(it3, types);
+    narrowSchemaTypes(it2, types);
   }
-  function checkMultipleTypes(it3, ts3) {
-    if (ts3.length > 1 && !(ts3.length === 2 && ts3.includes("null"))) strictTypesError(it3, "use allowUnionTypes to allow union type keyword");
+  function checkMultipleTypes(it2, ts3) {
+    if (ts3.length > 1 && !(ts3.length === 2 && ts3.includes("null"))) strictTypesError(it2, "use allowUnionTypes to allow union type keyword");
   }
-  function checkKeywordTypes(it3, ts3) {
-    const rules2 = it3.self.RULES.all;
+  function checkKeywordTypes(it2, ts3) {
+    const rules2 = it2.self.RULES.all;
     for (const keyword in rules2) {
       const rule = rules2[keyword];
-      if (typeof rule == "object" && (0, applicability_1.shouldUseRule)(it3.schema, rule)) {
+      if (typeof rule == "object" && (0, applicability_1.shouldUseRule)(it2.schema, rule)) {
         const { type } = rule.definition;
-        if (type.length && !type.some((t) => hasApplicableType(ts3, t))) strictTypesError(it3, `missing type "${type.join(",")}" for keyword "${keyword}"`);
+        if (type.length && !type.some((t) => hasApplicableType(ts3, t))) strictTypesError(it2, `missing type "${type.join(",")}" for keyword "${keyword}"`);
       }
     }
   }
@@ -17624,38 +17624,38 @@ var require_validate = /* @__PURE__ */ __commonJSMin(((exports) => {
   function includesType(ts3, t) {
     return ts3.includes(t) || t === "integer" && ts3.includes("number");
   }
-  function narrowSchemaTypes(it3, withTypes) {
+  function narrowSchemaTypes(it2, withTypes) {
     const ts3 = [];
-    for (const t of it3.dataTypes) if (includesType(withTypes, t)) ts3.push(t);
+    for (const t of it2.dataTypes) if (includesType(withTypes, t)) ts3.push(t);
     else if (withTypes.includes("integer") && t === "number") ts3.push("integer");
-    it3.dataTypes = ts3;
+    it2.dataTypes = ts3;
   }
-  function strictTypesError(it3, msg) {
-    const schemaPath = it3.schemaEnv.baseId + it3.errSchemaPath;
+  function strictTypesError(it2, msg) {
+    const schemaPath = it2.schemaEnv.baseId + it2.errSchemaPath;
     msg += ` at "${schemaPath}" (strictTypes)`;
-    (0, util_1.checkStrictMode)(it3, msg, it3.opts.strictTypes);
+    (0, util_1.checkStrictMode)(it2, msg, it2.opts.strictTypes);
   }
   var KeywordCxt = class {
-    constructor(it3, def, keyword) {
-      (0, keyword_1.validateKeywordUsage)(it3, def, keyword);
-      this.gen = it3.gen;
-      this.allErrors = it3.allErrors;
+    constructor(it2, def, keyword) {
+      (0, keyword_1.validateKeywordUsage)(it2, def, keyword);
+      this.gen = it2.gen;
+      this.allErrors = it2.allErrors;
       this.keyword = keyword;
-      this.data = it3.data;
-      this.schema = it3.schema[keyword];
-      this.$data = def.$data && it3.opts.$data && this.schema && this.schema.$data;
-      this.schemaValue = (0, util_1.schemaRefOrVal)(it3, this.schema, keyword, this.$data);
+      this.data = it2.data;
+      this.schema = it2.schema[keyword];
+      this.$data = def.$data && it2.opts.$data && this.schema && this.schema.$data;
+      this.schemaValue = (0, util_1.schemaRefOrVal)(it2, this.schema, keyword, this.$data);
       this.schemaType = def.schemaType;
-      this.parentSchema = it3.schema;
+      this.parentSchema = it2.schema;
       this.params = {};
-      this.it = it3;
+      this.it = it2;
       this.def = def;
-      if (this.$data) this.schemaCode = it3.gen.const("vSchema", getData(this.$data, it3));
+      if (this.$data) this.schemaCode = it2.gen.const("vSchema", getData(this.$data, it2));
       else {
         this.schemaCode = this.schemaValue;
         if (!(0, keyword_1.validSchemaType)(this.schema, def.schemaType, def.allowUndefined)) throw new Error(`${keyword} value must be ${JSON.stringify(def.schemaType)}`);
       }
-      if ("code" in def ? def.trackErrors : def.errors !== false) this.errsCount = it3.gen.const("_errs", names_1.default.errors);
+      if ("code" in def ? def.trackErrors : def.errors !== false) this.errsCount = it2.gen.const("_errs", names_1.default.errors);
     }
     result(condition, successAction, failAction) {
       this.failResult((0, codegen_1.not)(condition), successAction, failAction);
@@ -17735,13 +17735,13 @@ var require_validate = /* @__PURE__ */ __commonJSMin(((exports) => {
       gen.else();
     }
     invalid$data() {
-      const { gen, schemaCode, schemaType, def, it: it3 } = this;
+      const { gen, schemaCode, schemaType, def, it: it2 } = this;
       return (0, codegen_1.or)(wrong$DataType(), invalid$DataSchema());
       function wrong$DataType() {
         if (schemaType.length) {
           if (!(schemaCode instanceof codegen_1.Name)) throw new Error("ajv implementation error");
-          const st2 = Array.isArray(schemaType) ? schemaType : [schemaType];
-          return (0, codegen_1._)`${(0, dataType_2.checkDataTypes)(st2, schemaCode, it3.opts.strictNumbers, dataType_2.DataType.Wrong)}`;
+          const st3 = Array.isArray(schemaType) ? schemaType : [schemaType];
+          return (0, codegen_1._)`${(0, dataType_2.checkDataTypes)(st3, schemaCode, it2.opts.strictNumbers, dataType_2.DataType.Wrong)}`;
         }
         return codegen_1.nil;
       }
@@ -17767,22 +17767,22 @@ var require_validate = /* @__PURE__ */ __commonJSMin(((exports) => {
       return nextContext;
     }
     mergeEvaluated(schemaCxt, toName) {
-      const { it: it3, gen } = this;
-      if (!it3.opts.unevaluated) return;
-      if (it3.props !== true && schemaCxt.props !== void 0) it3.props = util_1.mergeEvaluated.props(gen, schemaCxt.props, it3.props, toName);
-      if (it3.items !== true && schemaCxt.items !== void 0) it3.items = util_1.mergeEvaluated.items(gen, schemaCxt.items, it3.items, toName);
+      const { it: it2, gen } = this;
+      if (!it2.opts.unevaluated) return;
+      if (it2.props !== true && schemaCxt.props !== void 0) it2.props = util_1.mergeEvaluated.props(gen, schemaCxt.props, it2.props, toName);
+      if (it2.items !== true && schemaCxt.items !== void 0) it2.items = util_1.mergeEvaluated.items(gen, schemaCxt.items, it2.items, toName);
     }
     mergeValidEvaluated(schemaCxt, valid) {
-      const { it: it3, gen } = this;
-      if (it3.opts.unevaluated && (it3.props !== true || it3.items !== true)) {
+      const { it: it2, gen } = this;
+      if (it2.opts.unevaluated && (it2.props !== true || it2.items !== true)) {
         gen.if(valid, () => this.mergeEvaluated(schemaCxt, codegen_1.Name));
         return true;
       }
     }
   };
   exports.KeywordCxt = KeywordCxt;
-  function keywordCode(it3, keyword, def, ruleType) {
-    const cxt = new KeywordCxt(it3, def, keyword);
+  function keywordCode(it2, keyword, def, ruleType) {
+    const cxt = new KeywordCxt(it2, def, keyword);
     if ("code" in def) def.code(cxt, ruleType);
     else if (cxt.$data && def.validate) (0, keyword_1.funcKeywordCode)(cxt, def);
     else if ("macro" in def) (0, keyword_1.macroKeywordCode)(cxt, def);
@@ -17951,11 +17951,11 @@ var require_compile = /* @__PURE__ */ __commonJSMin(((exports) => {
       }
       sch.validate = validate2;
       return sch;
-    } catch (e5) {
+    } catch (e6) {
       delete sch.validate;
       delete sch.validateName;
       if (sourceCode) this.logger.error("Error compiling schema, function code:", sourceCode);
-      throw e5;
+      throw e6;
     } finally {
       this._compilations.delete(sch);
     }
@@ -18825,8 +18825,8 @@ var require_fast_uri = /* @__PURE__ */ __commonJSMin(((exports, module) => {
   function canonicalizeHost(parsed, options, schemeHandler, isIP3) {
     if (!options.unicodeSupport && (!schemeHandler || !schemeHandler.unicodeSupport) && parsed.host && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && isIP3 === false && nonSimpleDomain(parsed.host)) try {
       parsed.host = new URL("http://" + parsed.host).hostname;
-    } catch (e5) {
-      parsed.error = parsed.error || "Host's domain name can not be converted to ASCII: " + e5;
+    } catch (e6) {
+      parsed.error = parsed.error || "Host's domain name can not be converted to ASCII: " + e6;
       return true;
     }
     return false;
@@ -19087,38 +19087,38 @@ var require_core$3 = /* @__PURE__ */ __commonJSMin(((exports) => {
     unicode: '"minLength"/"maxLength" account for unicode characters by default.'
   };
   const MAX_EXPRESSION = 200;
-  function requiredOptions(o3) {
-    var _a4, _b, _c2, _d, _e2, _f, _g, _h, _j, _k2, _l2, _m2, _o2, _p, _q, _r3, _s2, _t, _u, _v, _w, _x, _y, _z2, _0;
-    const s2 = o3.strict;
-    const _optz = (_a4 = o3.code) === null || _a4 === void 0 ? void 0 : _a4.optimize;
+  function requiredOptions(o4) {
+    var _a4, _b, _c2, _d, _e2, _f, _g, _h, _j2, _k2, _l2, _m, _o2, _p, _q, _r3, _s2, _t2, _u, _v, _w2, _x2, _y, _z2, _0;
+    const s2 = o4.strict;
+    const _optz = (_a4 = o4.code) === null || _a4 === void 0 ? void 0 : _a4.optimize;
     const optimize = _optz === true || _optz === void 0 ? 1 : _optz || 0;
-    const regExp = (_c2 = (_b = o3.code) === null || _b === void 0 ? void 0 : _b.regExp) !== null && _c2 !== void 0 ? _c2 : defaultRegExp;
-    const uriResolver = (_d = o3.uriResolver) !== null && _d !== void 0 ? _d : uri_1.default;
+    const regExp = (_c2 = (_b = o4.code) === null || _b === void 0 ? void 0 : _b.regExp) !== null && _c2 !== void 0 ? _c2 : defaultRegExp;
+    const uriResolver = (_d = o4.uriResolver) !== null && _d !== void 0 ? _d : uri_1.default;
     return {
-      strictSchema: (_f = (_e2 = o3.strictSchema) !== null && _e2 !== void 0 ? _e2 : s2) !== null && _f !== void 0 ? _f : true,
-      strictNumbers: (_h = (_g = o3.strictNumbers) !== null && _g !== void 0 ? _g : s2) !== null && _h !== void 0 ? _h : true,
-      strictTypes: (_k2 = (_j = o3.strictTypes) !== null && _j !== void 0 ? _j : s2) !== null && _k2 !== void 0 ? _k2 : "log",
-      strictTuples: (_m2 = (_l2 = o3.strictTuples) !== null && _l2 !== void 0 ? _l2 : s2) !== null && _m2 !== void 0 ? _m2 : "log",
-      strictRequired: (_p = (_o2 = o3.strictRequired) !== null && _o2 !== void 0 ? _o2 : s2) !== null && _p !== void 0 ? _p : false,
-      code: o3.code ? {
-        ...o3.code,
+      strictSchema: (_f = (_e2 = o4.strictSchema) !== null && _e2 !== void 0 ? _e2 : s2) !== null && _f !== void 0 ? _f : true,
+      strictNumbers: (_h = (_g = o4.strictNumbers) !== null && _g !== void 0 ? _g : s2) !== null && _h !== void 0 ? _h : true,
+      strictTypes: (_k2 = (_j2 = o4.strictTypes) !== null && _j2 !== void 0 ? _j2 : s2) !== null && _k2 !== void 0 ? _k2 : "log",
+      strictTuples: (_m = (_l2 = o4.strictTuples) !== null && _l2 !== void 0 ? _l2 : s2) !== null && _m !== void 0 ? _m : "log",
+      strictRequired: (_p = (_o2 = o4.strictRequired) !== null && _o2 !== void 0 ? _o2 : s2) !== null && _p !== void 0 ? _p : false,
+      code: o4.code ? {
+        ...o4.code,
         optimize,
         regExp
       } : {
         optimize,
         regExp
       },
-      loopRequired: (_q = o3.loopRequired) !== null && _q !== void 0 ? _q : MAX_EXPRESSION,
-      loopEnum: (_r3 = o3.loopEnum) !== null && _r3 !== void 0 ? _r3 : MAX_EXPRESSION,
-      meta: (_s2 = o3.meta) !== null && _s2 !== void 0 ? _s2 : true,
-      messages: (_t = o3.messages) !== null && _t !== void 0 ? _t : true,
-      inlineRefs: (_u = o3.inlineRefs) !== null && _u !== void 0 ? _u : true,
-      schemaId: (_v = o3.schemaId) !== null && _v !== void 0 ? _v : "$id",
-      addUsedSchema: (_w = o3.addUsedSchema) !== null && _w !== void 0 ? _w : true,
-      validateSchema: (_x = o3.validateSchema) !== null && _x !== void 0 ? _x : true,
-      validateFormats: (_y = o3.validateFormats) !== null && _y !== void 0 ? _y : true,
-      unicodeRegExp: (_z2 = o3.unicodeRegExp) !== null && _z2 !== void 0 ? _z2 : true,
-      int32range: (_0 = o3.int32range) !== null && _0 !== void 0 ? _0 : true,
+      loopRequired: (_q = o4.loopRequired) !== null && _q !== void 0 ? _q : MAX_EXPRESSION,
+      loopEnum: (_r3 = o4.loopEnum) !== null && _r3 !== void 0 ? _r3 : MAX_EXPRESSION,
+      meta: (_s2 = o4.meta) !== null && _s2 !== void 0 ? _s2 : true,
+      messages: (_t2 = o4.messages) !== null && _t2 !== void 0 ? _t2 : true,
+      inlineRefs: (_u = o4.inlineRefs) !== null && _u !== void 0 ? _u : true,
+      schemaId: (_v = o4.schemaId) !== null && _v !== void 0 ? _v : "$id",
+      addUsedSchema: (_w2 = o4.addUsedSchema) !== null && _w2 !== void 0 ? _w2 : true,
+      validateSchema: (_x2 = o4.validateSchema) !== null && _x2 !== void 0 ? _x2 : true,
+      validateFormats: (_y = o4.validateFormats) !== null && _y !== void 0 ? _y : true,
+      unicodeRegExp: (_z2 = o4.unicodeRegExp) !== null && _z2 !== void 0 ? _z2 : true,
+      int32range: (_0 = o4.int32range) !== null && _0 !== void 0 ? _0 : true,
       uriResolver
     };
   }
@@ -19202,10 +19202,10 @@ var require_core$3 = /* @__PURE__ */ __commonJSMin(((exports) => {
       async function _compileAsync(sch) {
         try {
           return this._compileSchemaEnv(sch);
-        } catch (e5) {
-          if (!(e5 instanceof ref_error_1.default)) throw e5;
-          checkLoaded.call(this, e5);
-          await loadMissingSchema.call(this, e5.missingSchema);
+        } catch (e6) {
+          if (!(e6 instanceof ref_error_1.default)) throw e6;
+          checkLoaded.call(this, e6);
+          await loadMissingSchema.call(this, e6.missingSchema);
           return _compileAsync.call(this, sch);
         }
       }
@@ -19367,7 +19367,7 @@ var require_core$3 = /* @__PURE__ */ __commonJSMin(((exports) => {
     }
     errorsText(errors = this.errors, { separator = ", ", dataVar = "data" } = {}) {
       if (!errors || errors.length === 0) return "No errors";
-      return errors.map((e5) => `${dataVar}${e5.instancePath} ${e5.message}`).reduce((text3, msg) => text3 + separator + msg);
+      return errors.map((e6) => `${dataVar}${e6.instancePath} ${e6.message}`).reduce((text3, msg) => text3 + separator + msg);
     }
     $dataMetaSchema(metaSchema, keywordsJsonPointers) {
       const rules2 = this.RULES.all;
@@ -19578,12 +19578,12 @@ var require_ref = /* @__PURE__ */ __commonJSMin(((exports) => {
     keyword: "$ref",
     schemaType: "string",
     code(cxt) {
-      const { gen, schema: $ref, it: it3 } = cxt;
-      const { baseId, schemaEnv: env, validateName, opts, self } = it3;
+      const { gen, schema: $ref, it: it2 } = cxt;
+      const { baseId, schemaEnv: env, validateName, opts, self } = it2;
       const { root } = env;
       if (($ref === "#" || $ref === "#/") && baseId === root.baseId) return callRootRef();
       const schOrEnv = compile_1.resolveRef.call(self, root, baseId, $ref);
-      if (schOrEnv === void 0) throw new ref_error_1.default(it3.opts.uriResolver, baseId, $ref);
+      if (schOrEnv === void 0) throw new ref_error_1.default(it2.opts.uriResolver, baseId, $ref);
       if (schOrEnv instanceof compile_1.SchemaEnv) return callValidate(schOrEnv);
       return inlineRefSchema(schOrEnv);
       function callRootRef() {
@@ -19618,8 +19618,8 @@ var require_ref = /* @__PURE__ */ __commonJSMin(((exports) => {
   }
   exports.getValidate = getValidate;
   function callRef(cxt, v2, sch, $async) {
-    const { gen, it: it3 } = cxt;
-    const { allErrors, schemaEnv: env, opts } = it3;
+    const { gen, it: it2 } = cxt;
+    const { allErrors, schemaEnv: env, opts } = it2;
     const passCxt = opts.passContext ? names_1.default.this : codegen_1.nil;
     if ($async) callAsyncRef();
     else callSyncRef();
@@ -19630,9 +19630,9 @@ var require_ref = /* @__PURE__ */ __commonJSMin(((exports) => {
         gen.code((0, codegen_1._)`await ${(0, code_1.callValidateCode)(cxt, v2, passCxt)}`);
         addEvaluatedFrom(v2);
         if (!allErrors) gen.assign(valid, true);
-      }, (e5) => {
-        gen.if((0, codegen_1._)`!(${e5} instanceof ${it3.ValidationError})`, () => gen.throw(e5));
-        addErrorsFrom(e5);
+      }, (e6) => {
+        gen.if((0, codegen_1._)`!(${e6} instanceof ${it2.ValidationError})`, () => gen.throw(e6));
+        addErrorsFrom(e6);
         if (!allErrors) gen.assign(valid, false);
       });
       cxt.ok(valid);
@@ -19647,19 +19647,19 @@ var require_ref = /* @__PURE__ */ __commonJSMin(((exports) => {
     }
     function addEvaluatedFrom(source) {
       var _a4;
-      if (!it3.opts.unevaluated) return;
+      if (!it2.opts.unevaluated) return;
       const schEvaluated = (_a4 = sch === null || sch === void 0 ? void 0 : sch.validate) === null || _a4 === void 0 ? void 0 : _a4.evaluated;
-      if (it3.props !== true) if (schEvaluated && !schEvaluated.dynamicProps) {
-        if (schEvaluated.props !== void 0) it3.props = util_1.mergeEvaluated.props(gen, schEvaluated.props, it3.props);
+      if (it2.props !== true) if (schEvaluated && !schEvaluated.dynamicProps) {
+        if (schEvaluated.props !== void 0) it2.props = util_1.mergeEvaluated.props(gen, schEvaluated.props, it2.props);
       } else {
         const props = gen.var("props", (0, codegen_1._)`${source}.evaluated.props`);
-        it3.props = util_1.mergeEvaluated.props(gen, props, it3.props, codegen_1.Name);
+        it2.props = util_1.mergeEvaluated.props(gen, props, it2.props, codegen_1.Name);
       }
-      if (it3.items !== true) if (schEvaluated && !schEvaluated.dynamicItems) {
-        if (schEvaluated.items !== void 0) it3.items = util_1.mergeEvaluated.items(gen, schEvaluated.items, it3.items);
+      if (it2.items !== true) if (schEvaluated && !schEvaluated.dynamicItems) {
+        if (schEvaluated.items !== void 0) it2.items = util_1.mergeEvaluated.items(gen, schEvaluated.items, it2.items);
       } else {
         const items = gen.var("items", (0, codegen_1._)`${source}.evaluated.items`);
-        it3.items = util_1.mergeEvaluated.items(gen, items, it3.items, codegen_1.Name);
+        it2.items = util_1.mergeEvaluated.items(gen, items, it2.items, codegen_1.Name);
       }
     }
   }
@@ -19737,8 +19737,8 @@ var require_multipleOf = /* @__PURE__ */ __commonJSMin(((exports) => {
       params: ({ schemaCode }) => (0, codegen_1._)`{multipleOf: ${schemaCode}}`
     },
     code(cxt) {
-      const { gen, data, schemaCode, it: it3 } = cxt;
-      const prec = it3.opts.multipleOfPrecision;
+      const { gen, data, schemaCode, it: it2 } = cxt;
+      const prec = it2.opts.multipleOfPrecision;
       const res = gen.let("res");
       const invalid = prec ? (0, codegen_1._)`Math.abs(Math.round(${res}) - ${res}) > 1e-${prec}` : (0, codegen_1._)`${res} !== parseInt(${res})`;
       cxt.fail$data((0, codegen_1._)`(${schemaCode} === 0 || (${res} = ${data}/${schemaCode}, ${invalid}))`);
@@ -19784,9 +19784,9 @@ var require_limitLength = /* @__PURE__ */ __commonJSMin(((exports) => {
       params: ({ schemaCode }) => (0, codegen_1._)`{limit: ${schemaCode}}`
     },
     code(cxt) {
-      const { keyword, data, schemaCode, it: it3 } = cxt;
+      const { keyword, data, schemaCode, it: it2 } = cxt;
       const op = keyword === "maxLength" ? codegen_1.operators.GT : codegen_1.operators.LT;
-      const len = it3.opts.unicode === false ? (0, codegen_1._)`${data}.length` : (0, codegen_1._)`${(0, util_1.useFunc)(cxt.gen, ucs2length_1.default)}(${data})`;
+      const len = it2.opts.unicode === false ? (0, codegen_1._)`${data}.length` : (0, codegen_1._)`${(0, util_1.useFunc)(cxt.gen, ucs2length_1.default)}(${data})`;
       cxt.fail$data((0, codegen_1._)`${len} ${op} ${schemaCode}`);
     }
   };
@@ -19807,10 +19807,10 @@ var require_pattern = /* @__PURE__ */ __commonJSMin(((exports) => {
       params: ({ schemaCode }) => (0, codegen_1._)`{pattern: ${schemaCode}}`
     },
     code(cxt) {
-      const { gen, data, $data, schema, schemaCode, it: it3 } = cxt;
-      const u2 = it3.opts.unicodeRegExp ? "u" : "";
+      const { gen, data, $data, schema, schemaCode, it: it2 } = cxt;
+      const u2 = it2.opts.unicodeRegExp ? "u" : "";
       if ($data) {
-        const { regExp } = it3.opts.code;
+        const { regExp } = it2.opts.code;
         const regExpCode = regExp.code === "new RegExp" ? (0, codegen_1._)`new RegExp` : (0, util_1.useFunc)(gen, regExp);
         const valid = gen.let("valid");
         gen.try(() => gen.assign(valid, (0, codegen_1._)`${regExpCode}(${schemaCode}, ${u2}).test(${data})`), () => gen.assign(valid, false));
@@ -19861,18 +19861,18 @@ var require_required = /* @__PURE__ */ __commonJSMin(((exports) => {
       params: ({ params: { missingProperty } }) => (0, codegen_1._)`{missingProperty: ${missingProperty}}`
     },
     code(cxt) {
-      const { gen, schema, schemaCode, data, $data, it: it3 } = cxt;
-      const { opts } = it3;
+      const { gen, schema, schemaCode, data, $data, it: it2 } = cxt;
+      const { opts } = it2;
       if (!$data && schema.length === 0) return;
       const useLoop = schema.length >= opts.loopRequired;
-      if (it3.allErrors) allErrorsMode();
+      if (it2.allErrors) allErrorsMode();
       else exitOnErrorMode();
       if (opts.strictRequired) {
         const props = cxt.parentSchema.properties;
         const { definedProperties } = cxt.it;
         for (const requiredKey of schema) if ((props === null || props === void 0 ? void 0 : props[requiredKey]) === void 0 && !definedProperties.has(requiredKey)) {
-          const msg = `required property "${requiredKey}" is not defined at "${it3.schemaEnv.baseId + it3.errSchemaPath}" (strictRequired)`;
-          (0, util_1.checkStrictMode)(it3, msg, it3.opts.strictRequired);
+          const msg = `required property "${requiredKey}" is not defined at "${it2.schemaEnv.baseId + it2.errSchemaPath}" (strictRequired)`;
+          (0, util_1.checkStrictMode)(it2, msg, it2.opts.strictRequired);
         }
       }
       function allErrorsMode() {
@@ -19956,7 +19956,7 @@ var require_uniqueItems = /* @__PURE__ */ __commonJSMin(((exports) => {
       params: ({ params: { i, j } }) => (0, codegen_1._)`{i: ${i}, j: ${j}}`
     },
     code(cxt) {
-      const { gen, data, $data, schema, parentSchema, schemaCode, it: it3 } = cxt;
+      const { gen, data, $data, schema, parentSchema, schemaCode, it: it2 } = cxt;
       if (!$data && !schema) return;
       const valid = gen.let("valid");
       const itemTypes = parentSchema.items ? (0, dataType_1.getSchemaTypes)(parentSchema.items) : [];
@@ -19977,7 +19977,7 @@ var require_uniqueItems = /* @__PURE__ */ __commonJSMin(((exports) => {
       }
       function loopN(i, j) {
         const item = gen.name("item");
-        const wrongType = (0, dataType_1.checkDataTypes)(itemTypes, item, it3.opts.strictNumbers, dataType_1.DataType.Wrong);
+        const wrongType = (0, dataType_1.checkDataTypes)(itemTypes, item, it2.opts.strictNumbers, dataType_1.DataType.Wrong);
         const indices = gen.const("indices", (0, codegen_1._)`{}`);
         gen.for((0, codegen_1._)`;${i}--;`, () => {
           gen.let(item, (0, codegen_1._)`${data}[${i}]`);
@@ -20036,9 +20036,9 @@ var require_enum = /* @__PURE__ */ __commonJSMin(((exports) => {
       params: ({ schemaCode }) => (0, codegen_1._)`{allowedValues: ${schemaCode}}`
     },
     code(cxt) {
-      const { gen, data, $data, schema, schemaCode, it: it3 } = cxt;
+      const { gen, data, $data, schema, schemaCode, it: it2 } = cxt;
       if (!$data && schema.length === 0) throw new Error("enum must have non-empty array");
-      const useLoop = schema.length >= it3.opts.loopEnum;
+      const useLoop = schema.length >= it2.opts.loopEnum;
       let eql;
       const getEql = () => eql !== null && eql !== void 0 ? eql : eql = (0, util_1.useFunc)(gen, equal_1.default);
       let valid;
@@ -20048,7 +20048,7 @@ var require_enum = /* @__PURE__ */ __commonJSMin(((exports) => {
       } else {
         if (!Array.isArray(schema)) throw new Error("ajv implementation error");
         const vSchema = gen.const("vSchema", schemaCode);
-        valid = (0, codegen_1.or)(...schema.map((_x, i) => equalCode(vSchema, i)));
+        valid = (0, codegen_1.or)(...schema.map((_x2, i) => equalCode(vSchema, i)));
       }
       cxt.pass(valid);
       function loopEnum() {
@@ -20112,23 +20112,23 @@ var require_additionalItems = /* @__PURE__ */ __commonJSMin(((exports) => {
       params: ({ params: { len } }) => (0, codegen_1._)`{limit: ${len}}`
     },
     code(cxt) {
-      const { parentSchema, it: it3 } = cxt;
+      const { parentSchema, it: it2 } = cxt;
       const { items } = parentSchema;
       if (!Array.isArray(items)) {
-        (0, util_1.checkStrictMode)(it3, '"additionalItems" is ignored when "items" is not an array of schemas');
+        (0, util_1.checkStrictMode)(it2, '"additionalItems" is ignored when "items" is not an array of schemas');
         return;
       }
       validateAdditionalItems(cxt, items);
     }
   };
   function validateAdditionalItems(cxt, items) {
-    const { gen, schema, data, keyword, it: it3 } = cxt;
-    it3.items = true;
+    const { gen, schema, data, keyword, it: it2 } = cxt;
+    it2.items = true;
     const len = gen.const("len", (0, codegen_1._)`${data}.length`);
     if (schema === false) {
       cxt.setParams({ len: items.length });
       cxt.pass((0, codegen_1._)`${len} <= ${items.length}`);
-    } else if (typeof schema == "object" && !(0, util_1.alwaysValidSchema)(it3, schema)) {
+    } else if (typeof schema == "object" && !(0, util_1.alwaysValidSchema)(it2, schema)) {
       const valid = gen.var("valid", (0, codegen_1._)`${len} <= ${items.length}`);
       gen.if((0, codegen_1.not)(valid), () => validateItems(valid));
       cxt.ok(valid);
@@ -20140,7 +20140,7 @@ var require_additionalItems = /* @__PURE__ */ __commonJSMin(((exports) => {
           dataProp: i,
           dataPropType: util_1.Type.Num
         }, valid);
-        if (!it3.allErrors) gen.if((0, codegen_1.not)(valid), () => gen.break());
+        if (!it2.allErrors) gen.if((0, codegen_1.not)(valid), () => gen.break());
       });
     }
   }
@@ -20163,21 +20163,21 @@ var require_items = /* @__PURE__ */ __commonJSMin(((exports) => {
     ],
     before: "uniqueItems",
     code(cxt) {
-      const { schema, it: it3 } = cxt;
+      const { schema, it: it2 } = cxt;
       if (Array.isArray(schema)) return validateTuple(cxt, "additionalItems", schema);
-      it3.items = true;
-      if ((0, util_1.alwaysValidSchema)(it3, schema)) return;
+      it2.items = true;
+      if ((0, util_1.alwaysValidSchema)(it2, schema)) return;
       cxt.ok((0, code_1.validateArray)(cxt));
     }
   };
   function validateTuple(cxt, extraItems, schArr = cxt.schema) {
-    const { gen, parentSchema, data, keyword, it: it3 } = cxt;
+    const { gen, parentSchema, data, keyword, it: it2 } = cxt;
     checkStrictTuple(parentSchema);
-    if (it3.opts.unevaluated && schArr.length && it3.items !== true) it3.items = util_1.mergeEvaluated.items(gen, schArr.length, it3.items);
+    if (it2.opts.unevaluated && schArr.length && it2.items !== true) it2.items = util_1.mergeEvaluated.items(gen, schArr.length, it2.items);
     const valid = gen.name("valid");
     const len = gen.const("len", (0, codegen_1._)`${data}.length`);
     schArr.forEach((sch, i) => {
-      if ((0, util_1.alwaysValidSchema)(it3, sch)) return;
+      if ((0, util_1.alwaysValidSchema)(it2, sch)) return;
       gen.if((0, codegen_1._)`${len} > ${i}`, () => cxt.subschema({
         keyword,
         schemaProp: i,
@@ -20186,12 +20186,12 @@ var require_items = /* @__PURE__ */ __commonJSMin(((exports) => {
       cxt.ok(valid);
     });
     function checkStrictTuple(sch) {
-      const { opts, errSchemaPath } = it3;
+      const { opts, errSchemaPath } = it2;
       const l3 = schArr.length;
       const fullTuple = l3 === sch.minItems && (l3 === sch.maxItems || sch[extraItems] === false);
       if (opts.strictTuples && !fullTuple) {
         const msg = `"${keyword}" is ${l3}-tuple, but minItems or maxItems/${extraItems} are not specified or different at path "${errSchemaPath}"`;
-        (0, util_1.checkStrictMode)(it3, msg, opts.strictTuples);
+        (0, util_1.checkStrictMode)(it2, msg, opts.strictTuples);
       }
     }
   }
@@ -20226,10 +20226,10 @@ var require_items2020 = /* @__PURE__ */ __commonJSMin(((exports) => {
       params: ({ params: { len } }) => (0, codegen_1._)`{limit: ${len}}`
     },
     code(cxt) {
-      const { schema, parentSchema, it: it3 } = cxt;
+      const { schema, parentSchema, it: it2 } = cxt;
       const { prefixItems } = parentSchema;
-      it3.items = true;
-      if ((0, util_1.alwaysValidSchema)(it3, schema)) return;
+      it2.items = true;
+      if ((0, util_1.alwaysValidSchema)(it2, schema)) return;
       if (prefixItems) (0, additionalItems_1.validateAdditionalItems)(cxt, prefixItems);
       else cxt.ok((0, code_1.validateArray)(cxt));
     }
@@ -20251,11 +20251,11 @@ var require_contains = /* @__PURE__ */ __commonJSMin(((exports) => {
       params: ({ params: { min, max } }) => max === void 0 ? (0, codegen_1._)`{minContains: ${min}}` : (0, codegen_1._)`{minContains: ${min}, maxContains: ${max}}`
     },
     code(cxt) {
-      const { gen, schema, parentSchema, data, it: it3 } = cxt;
+      const { gen, schema, parentSchema, data, it: it2 } = cxt;
       let min;
       let max;
       const { minContains, maxContains } = parentSchema;
-      if (it3.opts.next) {
+      if (it2.opts.next) {
         min = minContains === void 0 ? 1 : minContains;
         max = maxContains;
       } else min = 1;
@@ -20265,21 +20265,21 @@ var require_contains = /* @__PURE__ */ __commonJSMin(((exports) => {
         max
       });
       if (max === void 0 && min === 0) {
-        (0, util_1.checkStrictMode)(it3, `"minContains" == 0 without "maxContains": "contains" keyword ignored`);
+        (0, util_1.checkStrictMode)(it2, `"minContains" == 0 without "maxContains": "contains" keyword ignored`);
         return;
       }
       if (max !== void 0 && min > max) {
-        (0, util_1.checkStrictMode)(it3, `"minContains" > "maxContains" is always invalid`);
+        (0, util_1.checkStrictMode)(it2, `"minContains" > "maxContains" is always invalid`);
         cxt.fail();
         return;
       }
-      if ((0, util_1.alwaysValidSchema)(it3, schema)) {
+      if ((0, util_1.alwaysValidSchema)(it2, schema)) {
         let cond = (0, codegen_1._)`${len} >= ${min}`;
         if (max !== void 0) cond = (0, codegen_1._)`${cond} && ${len} <= ${max}`;
         cxt.pass(cond);
         return;
       }
-      it3.items = true;
+      it2.items = true;
       const valid = gen.name("valid");
       if (max === void 0 && min === 1) validateItems(valid, () => gen.if(valid, () => gen.break()));
       else if (min === 0) {
@@ -20357,19 +20357,19 @@ var require_dependencies = /* @__PURE__ */ __commonJSMin(((exports) => {
     return [propertyDeps, schemaDeps];
   }
   function validatePropertyDeps(cxt, propertyDeps = cxt.schema) {
-    const { gen, data, it: it3 } = cxt;
+    const { gen, data, it: it2 } = cxt;
     if (Object.keys(propertyDeps).length === 0) return;
     const missing = gen.let("missing");
     for (const prop in propertyDeps) {
       const deps2 = propertyDeps[prop];
       if (deps2.length === 0) continue;
-      const hasProperty = (0, code_1.propertyInData)(gen, data, prop, it3.opts.ownProperties);
+      const hasProperty = (0, code_1.propertyInData)(gen, data, prop, it2.opts.ownProperties);
       cxt.setParams({
         property: prop,
         depsCount: deps2.length,
         deps: deps2.join(", ")
       });
-      if (it3.allErrors) gen.if(hasProperty, () => {
+      if (it2.allErrors) gen.if(hasProperty, () => {
         for (const depProp of deps2) (0, code_1.checkReportMissingProp)(cxt, depProp);
       });
       else {
@@ -20381,11 +20381,11 @@ var require_dependencies = /* @__PURE__ */ __commonJSMin(((exports) => {
   }
   exports.validatePropertyDeps = validatePropertyDeps;
   function validateSchemaDeps(cxt, schemaDeps = cxt.schema) {
-    const { gen, data, keyword, it: it3 } = cxt;
+    const { gen, data, keyword, it: it2 } = cxt;
     const valid = gen.name("valid");
     for (const prop in schemaDeps) {
-      if ((0, util_1.alwaysValidSchema)(it3, schemaDeps[prop])) continue;
-      gen.if((0, code_1.propertyInData)(gen, data, prop, it3.opts.ownProperties), () => {
+      if ((0, util_1.alwaysValidSchema)(it2, schemaDeps[prop])) continue;
+      gen.if((0, code_1.propertyInData)(gen, data, prop, it2.opts.ownProperties), () => {
         const schCxt = cxt.subschema({
           keyword,
           schemaProp: prop
@@ -20411,8 +20411,8 @@ var require_propertyNames = /* @__PURE__ */ __commonJSMin(((exports) => {
       params: ({ params }) => (0, codegen_1._)`{propertyName: ${params.propertyName}}`
     },
     code(cxt) {
-      const { gen, schema, data, it: it3 } = cxt;
-      if ((0, util_1.alwaysValidSchema)(it3, schema)) return;
+      const { gen, schema, data, it: it2 } = cxt;
+      if ((0, util_1.alwaysValidSchema)(it2, schema)) return;
       const valid = gen.name("valid");
       gen.forIn("key", data, (key) => {
         cxt.setParams({ propertyName: key });
@@ -20425,7 +20425,7 @@ var require_propertyNames = /* @__PURE__ */ __commonJSMin(((exports) => {
         }, valid);
         gen.if((0, codegen_1.not)(valid), () => {
           cxt.error(true);
-          if (!it3.allErrors) gen.break();
+          if (!it2.allErrors) gen.break();
         });
       });
       cxt.ok(valid);
@@ -20450,11 +20450,11 @@ var require_additionalProperties = /* @__PURE__ */ __commonJSMin(((exports) => {
       params: ({ params }) => (0, codegen_1._)`{additionalProperty: ${params.additionalProperty}}`
     },
     code(cxt) {
-      const { gen, schema, parentSchema, data, errsCount, it: it3 } = cxt;
+      const { gen, schema, parentSchema, data, errsCount, it: it2 } = cxt;
       if (!errsCount) throw new Error("ajv implementation error");
-      const { allErrors, opts } = it3;
-      it3.props = true;
-      if (opts.removeAdditional !== "all" && (0, util_1.alwaysValidSchema)(it3, schema)) return;
+      const { allErrors, opts } = it2;
+      it2.props = true;
+      if (opts.removeAdditional !== "all" && (0, util_1.alwaysValidSchema)(it2, schema)) return;
       const props = (0, code_1.allSchemaProperties)(parentSchema.properties);
       const patProps = (0, code_1.allSchemaProperties)(parentSchema.patternProperties);
       checkAdditionalProperties();
@@ -20468,7 +20468,7 @@ var require_additionalProperties = /* @__PURE__ */ __commonJSMin(((exports) => {
       function isAdditional(key) {
         let definedProp;
         if (props.length > 8) {
-          const propsSchema = (0, util_1.schemaRefOrVal)(it3, parentSchema.properties, "properties");
+          const propsSchema = (0, util_1.schemaRefOrVal)(it2, parentSchema.properties, "properties");
           definedProp = (0, code_1.isOwnProperty)(gen, propsSchema, key);
         } else if (props.length) definedProp = (0, codegen_1.or)(...props.map((p3) => (0, codegen_1._)`${key} === ${p3}`));
         else definedProp = codegen_1.nil;
@@ -20489,7 +20489,7 @@ var require_additionalProperties = /* @__PURE__ */ __commonJSMin(((exports) => {
           if (!allErrors) gen.break();
           return;
         }
-        if (typeof schema == "object" && !(0, util_1.alwaysValidSchema)(it3, schema)) {
+        if (typeof schema == "object" && !(0, util_1.alwaysValidSchema)(it2, schema)) {
           const valid = gen.name("valid");
           if (opts.removeAdditional === "failing") {
             applyAdditionalSchema(key, valid, false);
@@ -20531,27 +20531,27 @@ var require_properties = /* @__PURE__ */ __commonJSMin(((exports) => {
     type: "object",
     schemaType: "object",
     code(cxt) {
-      const { gen, schema, parentSchema, data, it: it3 } = cxt;
-      if (it3.opts.removeAdditional === "all" && parentSchema.additionalProperties === void 0) additionalProperties_1.default.code(new validate_1.KeywordCxt(it3, additionalProperties_1.default, "additionalProperties"));
+      const { gen, schema, parentSchema, data, it: it2 } = cxt;
+      if (it2.opts.removeAdditional === "all" && parentSchema.additionalProperties === void 0) additionalProperties_1.default.code(new validate_1.KeywordCxt(it2, additionalProperties_1.default, "additionalProperties"));
       const allProps = (0, code_1.allSchemaProperties)(schema);
-      for (const prop of allProps) it3.definedProperties.add(prop);
-      if (it3.opts.unevaluated && allProps.length && it3.props !== true) it3.props = util_1.mergeEvaluated.props(gen, (0, util_1.toHash)(allProps), it3.props);
-      const properties = allProps.filter((p3) => !(0, util_1.alwaysValidSchema)(it3, schema[p3]));
+      for (const prop of allProps) it2.definedProperties.add(prop);
+      if (it2.opts.unevaluated && allProps.length && it2.props !== true) it2.props = util_1.mergeEvaluated.props(gen, (0, util_1.toHash)(allProps), it2.props);
+      const properties = allProps.filter((p3) => !(0, util_1.alwaysValidSchema)(it2, schema[p3]));
       if (properties.length === 0) return;
       const valid = gen.name("valid");
       for (const prop of properties) {
         if (hasDefault(prop)) applyPropertySchema(prop);
         else {
-          gen.if((0, code_1.propertyInData)(gen, data, prop, it3.opts.ownProperties));
+          gen.if((0, code_1.propertyInData)(gen, data, prop, it2.opts.ownProperties));
           applyPropertySchema(prop);
-          if (!it3.allErrors) gen.else().var(valid, true);
+          if (!it2.allErrors) gen.else().var(valid, true);
           gen.endIf();
         }
         cxt.it.definedProperties.add(prop);
         cxt.ok(valid);
       }
       function hasDefault(prop) {
-        return it3.opts.useDefaults && !it3.compositeRule && schema[prop].default !== void 0;
+        return it2.opts.useDefaults && !it2.compositeRule && schema[prop].default !== void 0;
       }
       function applyPropertySchema(prop) {
         cxt.subschema({
@@ -20575,20 +20575,20 @@ var require_patternProperties = /* @__PURE__ */ __commonJSMin(((exports) => {
     type: "object",
     schemaType: "object",
     code(cxt) {
-      const { gen, schema, data, parentSchema, it: it3 } = cxt;
-      const { opts } = it3;
+      const { gen, schema, data, parentSchema, it: it2 } = cxt;
+      const { opts } = it2;
       const patterns = (0, code_1.allSchemaProperties)(schema);
-      const alwaysValidPatterns = patterns.filter((p3) => (0, util_1.alwaysValidSchema)(it3, schema[p3]));
-      if (patterns.length === 0 || alwaysValidPatterns.length === patterns.length && (!it3.opts.unevaluated || it3.props === true)) return;
+      const alwaysValidPatterns = patterns.filter((p3) => (0, util_1.alwaysValidSchema)(it2, schema[p3]));
+      if (patterns.length === 0 || alwaysValidPatterns.length === patterns.length && (!it2.opts.unevaluated || it2.props === true)) return;
       const checkProperties = opts.strictSchema && !opts.allowMatchingProperties && parentSchema.properties;
       const valid = gen.name("valid");
-      if (it3.props !== true && !(it3.props instanceof codegen_1.Name)) it3.props = (0, util_2.evaluatedPropsToName)(gen, it3.props);
-      const { props } = it3;
+      if (it2.props !== true && !(it2.props instanceof codegen_1.Name)) it2.props = (0, util_2.evaluatedPropsToName)(gen, it2.props);
+      const { props } = it2;
       validatePatternProperties();
       function validatePatternProperties() {
         for (const pat of patterns) {
           if (checkProperties) checkMatchingProperties(pat);
-          if (it3.allErrors) validateProperties(pat);
+          if (it2.allErrors) validateProperties(pat);
           else {
             gen.var(valid, true);
             validateProperties(pat);
@@ -20597,7 +20597,7 @@ var require_patternProperties = /* @__PURE__ */ __commonJSMin(((exports) => {
         }
       }
       function checkMatchingProperties(pat) {
-        for (const prop in checkProperties) if (new RegExp(pat).test(prop)) (0, util_1.checkStrictMode)(it3, `property ${prop} matches pattern ${pat} (use allowMatchingProperties)`);
+        for (const prop in checkProperties) if (new RegExp(pat).test(prop)) (0, util_1.checkStrictMode)(it2, `property ${prop} matches pattern ${pat} (use allowMatchingProperties)`);
       }
       function validateProperties(pat) {
         gen.forIn("key", data, (key) => {
@@ -20609,8 +20609,8 @@ var require_patternProperties = /* @__PURE__ */ __commonJSMin(((exports) => {
               dataProp: key,
               dataPropType: util_2.Type.Str
             }, valid);
-            if (it3.opts.unevaluated && props !== true) gen.assign((0, codegen_1._)`${props}[${key}]`, true);
-            else if (!alwaysValid && !it3.allErrors) gen.if((0, codegen_1.not)(valid), () => gen.break());
+            if (it2.opts.unevaluated && props !== true) gen.assign((0, codegen_1._)`${props}[${key}]`, true);
+            else if (!alwaysValid && !it2.allErrors) gen.if((0, codegen_1.not)(valid), () => gen.break());
           });
         });
       }
@@ -20626,8 +20626,8 @@ var require_not = /* @__PURE__ */ __commonJSMin(((exports) => {
     schemaType: ["object", "boolean"],
     trackErrors: true,
     code(cxt) {
-      const { gen, schema, it: it3 } = cxt;
-      if ((0, util_1.alwaysValidSchema)(it3, schema)) {
+      const { gen, schema, it: it2 } = cxt;
+      if ((0, util_1.alwaysValidSchema)(it2, schema)) {
         cxt.fail();
         return;
       }
@@ -20668,9 +20668,9 @@ var require_oneOf = /* @__PURE__ */ __commonJSMin(((exports) => {
       params: ({ params }) => (0, codegen_1._)`{passingSchemas: ${params.passing}}`
     },
     code(cxt) {
-      const { gen, schema, parentSchema, it: it3 } = cxt;
+      const { gen, schema, parentSchema, it: it2 } = cxt;
       if (!Array.isArray(schema)) throw new Error("ajv implementation error");
-      if (it3.opts.discriminator && parentSchema.discriminator) return;
+      if (it2.opts.discriminator && parentSchema.discriminator) return;
       const schArr = schema;
       const valid = gen.let("valid", false);
       const passing = gen.let("passing", null);
@@ -20681,7 +20681,7 @@ var require_oneOf = /* @__PURE__ */ __commonJSMin(((exports) => {
       function validateOneOf() {
         schArr.forEach((sch, i) => {
           let schCxt;
-          if ((0, util_1.alwaysValidSchema)(it3, sch)) gen.var(schValid, true);
+          if ((0, util_1.alwaysValidSchema)(it2, sch)) gen.var(schValid, true);
           else schCxt = cxt.subschema({
             keyword: "oneOf",
             schemaProp: i,
@@ -20706,11 +20706,11 @@ var require_allOf = /* @__PURE__ */ __commonJSMin(((exports) => {
     keyword: "allOf",
     schemaType: "array",
     code(cxt) {
-      const { gen, schema, it: it3 } = cxt;
+      const { gen, schema, it: it2 } = cxt;
       if (!Array.isArray(schema)) throw new Error("ajv implementation error");
       const valid = gen.name("valid");
       schema.forEach((sch, i) => {
-        if ((0, util_1.alwaysValidSchema)(it3, sch)) return;
+        if ((0, util_1.alwaysValidSchema)(it2, sch)) return;
         const schCxt = cxt.subschema({
           keyword: "allOf",
           schemaProp: i
@@ -20735,10 +20735,10 @@ var require_if = /* @__PURE__ */ __commonJSMin(((exports) => {
       params: ({ params }) => (0, codegen_1._)`{failingKeyword: ${params.ifClause}}`
     },
     code(cxt) {
-      const { gen, parentSchema, it: it3 } = cxt;
-      if (parentSchema.then === void 0 && parentSchema.else === void 0) (0, util_1.checkStrictMode)(it3, '"if" without "then" and "else" is ignored');
-      const hasThen = hasSchema(it3, "then");
-      const hasElse = hasSchema(it3, "else");
+      const { gen, parentSchema, it: it2 } = cxt;
+      if (parentSchema.then === void 0 && parentSchema.else === void 0) (0, util_1.checkStrictMode)(it2, '"if" without "then" and "else" is ignored');
+      const hasThen = hasSchema(it2, "then");
+      const hasElse = hasSchema(it2, "else");
       if (!hasThen && !hasElse) return;
       const valid = gen.let("valid", true);
       const schValid = gen.name("_valid");
@@ -20771,9 +20771,9 @@ var require_if = /* @__PURE__ */ __commonJSMin(((exports) => {
       }
     }
   };
-  function hasSchema(it3, keyword) {
-    const schema = it3.schema[keyword];
-    return schema !== void 0 && !(0, util_1.alwaysValidSchema)(it3, schema);
+  function hasSchema(it2, keyword) {
+    const schema = it2.schema[keyword];
+    return schema !== void 0 && !(0, util_1.alwaysValidSchema)(it2, schema);
   }
   exports.default = def;
 }));
@@ -20783,8 +20783,8 @@ var require_thenElse = /* @__PURE__ */ __commonJSMin(((exports) => {
   const def = {
     keyword: ["then", "else"],
     schemaType: ["object", "boolean"],
-    code({ keyword, parentSchema, it: it3 }) {
-      if (parentSchema.if === void 0) (0, util_1.checkStrictMode)(it3, `"${keyword}" without "if" is ignored`);
+    code({ keyword, parentSchema, it: it2 }) {
+      if (parentSchema.if === void 0) (0, util_1.checkStrictMode)(it2, `"${keyword}" without "if" is ignored`);
     }
   };
   exports.default = def;
@@ -20841,8 +20841,8 @@ var require_format$2 = /* @__PURE__ */ __commonJSMin(((exports) => {
       params: ({ schemaCode }) => (0, codegen_1._)`{format: ${schemaCode}}`
     },
     code(cxt, ruleType) {
-      const { gen, data, $data, schema, schemaCode, it: it3 } = cxt;
-      const { opts, errSchemaPath, schemaEnv, self } = it3;
+      const { gen, data, $data, schema, schemaCode, it: it2 } = cxt;
+      const { opts, errSchemaPath, schemaEnv, self } = it2;
       if (!opts.validateFormats) return;
       if ($data) validate$DataFormat();
       else validateFormat();
@@ -20980,9 +20980,9 @@ var require_discriminator = /* @__PURE__ */ __commonJSMin(((exports) => {
       params: ({ params: { discrError, tag, tagName } }) => (0, codegen_1._)`{error: ${discrError}, tag: ${tagName}, tagValue: ${tag}}`
     },
     code(cxt) {
-      const { gen, data, schema, parentSchema, it: it3 } = cxt;
+      const { gen, data, schema, parentSchema, it: it2 } = cxt;
       const { oneOf: oneOf2 } = parentSchema;
-      if (!it3.opts.discriminator) throw new Error("discriminator: requires discriminator option");
+      if (!it2.opts.discriminator) throw new Error("discriminator: requires discriminator option");
       const tagName = schema.propertyName;
       if (typeof tagName != "string") throw new Error("discriminator: requires propertyName");
       if (schema.mapping) throw new Error("discriminator: mapping is not supported");
@@ -21026,11 +21026,11 @@ var require_discriminator = /* @__PURE__ */ __commonJSMin(((exports) => {
         let tagRequired = true;
         for (let i = 0; i < oneOf2.length; i++) {
           let sch = oneOf2[i];
-          if ((sch === null || sch === void 0 ? void 0 : sch.$ref) && !(0, util_1.schemaHasRulesButRef)(sch, it3.self.RULES)) {
+          if ((sch === null || sch === void 0 ? void 0 : sch.$ref) && !(0, util_1.schemaHasRulesButRef)(sch, it2.self.RULES)) {
             const ref = sch.$ref;
-            sch = compile_1.resolveRef.call(it3.self, it3.schemaEnv.root, it3.baseId, ref);
+            sch = compile_1.resolveRef.call(it2.self, it2.schemaEnv.root, it2.baseId, ref);
             if (sch instanceof compile_1.SchemaEnv) sch = sch.schema;
-            if (sch === void 0) throw new ref_error_1.default(it3.opts.uriResolver, it3.baseId, ref);
+            if (sch === void 0) throw new ref_error_1.default(it2.opts.uriResolver, it2.baseId, ref);
           }
           const propSch = (_a4 = sch === null || sch === void 0 ? void 0 : sch.properties) === null || _a4 === void 0 ? void 0 : _a4[tagName];
           if (typeof propSch != "object") throw new Error(`discriminator: oneOf subschemas (or referenced schemas) must have "properties/${tagName}"`);
@@ -21295,10 +21295,10 @@ var require_dynamicAnchor = /* @__PURE__ */ __commonJSMin(((exports) => {
     code: (cxt) => dynamicAnchor(cxt, cxt.schema)
   };
   function dynamicAnchor(cxt, anchor2) {
-    const { gen, it: it3 } = cxt;
-    it3.schemaEnv.root.dynamicAnchors[anchor2] = true;
+    const { gen, it: it2 } = cxt;
+    it2.schemaEnv.root.dynamicAnchors[anchor2] = true;
     const v2 = (0, codegen_1._)`${names_1.default.dynamicAnchors}${(0, codegen_1.getProperty)(anchor2)}`;
-    const validate2 = it3.errSchemaPath === "#" ? it3.validateName : _getValidate(cxt);
+    const validate2 = it2.errSchemaPath === "#" ? it2.validateName : _getValidate(cxt);
     gen.if((0, codegen_1._)`!${v2}`, () => gen.assign(v2, validate2));
   }
   exports.dynamicAnchor = dynamicAnchor;
@@ -21331,20 +21331,20 @@ var require_dynamicRef = /* @__PURE__ */ __commonJSMin(((exports) => {
     code: (cxt) => dynamicRef(cxt, cxt.schema)
   };
   function dynamicRef(cxt, ref) {
-    const { gen, keyword, it: it3 } = cxt;
+    const { gen, keyword, it: it2 } = cxt;
     if (ref[0] !== "#") throw new Error(`"${keyword}" only supports hash fragment reference`);
     const anchor2 = ref.slice(1);
-    if (it3.allErrors) _dynamicRef();
+    if (it2.allErrors) _dynamicRef();
     else {
       const valid = gen.let("valid", false);
       _dynamicRef(valid);
       cxt.ok(valid);
     }
     function _dynamicRef(valid) {
-      if (it3.schemaEnv.root.dynamicAnchors[anchor2]) {
+      if (it2.schemaEnv.root.dynamicAnchors[anchor2]) {
         const v2 = gen.let("_v", (0, codegen_1._)`${names_1.default.dynamicAnchors}${(0, codegen_1.getProperty)(anchor2)}`);
-        gen.if(v2, _callRef(v2, valid), _callRef(it3.validateName, valid));
-      } else _callRef(it3.validateName, valid)();
+        gen.if(v2, _callRef(v2, valid), _callRef(it2.validateName, valid));
+      } else _callRef(it2.validateName, valid)();
     }
     function _callRef(validate2, valid) {
       return valid ? () => gen.block(() => {
@@ -21424,8 +21424,8 @@ var require_limitContains = /* @__PURE__ */ __commonJSMin(((exports) => {
     keyword: ["maxContains", "minContains"],
     type: "array",
     schemaType: "number",
-    code({ keyword, parentSchema, it: it3 }) {
-      if (parentSchema.contains === void 0) (0, util_1.checkStrictMode)(it3, `"${keyword}" without "contains" is ignored`);
+    code({ keyword, parentSchema, it: it2 }) {
+      if (parentSchema.contains === void 0) (0, util_1.checkStrictMode)(it2, `"${keyword}" without "contains" is ignored`);
     }
   };
   exports.default = def;
@@ -21457,12 +21457,12 @@ var require_unevaluatedProperties = /* @__PURE__ */ __commonJSMin(((exports) => 
       params: ({ params }) => (0, codegen_1._)`{unevaluatedProperty: ${params.unevaluatedProperty}}`
     },
     code(cxt) {
-      const { gen, schema, data, errsCount, it: it3 } = cxt;
+      const { gen, schema, data, errsCount, it: it2 } = cxt;
       if (!errsCount) throw new Error("ajv implementation error");
-      const { allErrors, props } = it3;
+      const { allErrors, props } = it2;
       if (props instanceof codegen_1.Name) gen.if((0, codegen_1._)`${props} !== true`, () => gen.forIn("key", data, (key) => gen.if(unevaluatedDynamic(props, key), () => unevaluatedPropCode(key))));
       else if (props !== true) gen.forIn("key", data, (key) => props === void 0 ? unevaluatedPropCode(key) : gen.if(unevaluatedStatic(props, key), () => unevaluatedPropCode(key)));
-      it3.props = true;
+      it2.props = true;
       cxt.ok((0, codegen_1._)`${errsCount} === ${names_1.default.errors}`);
       function unevaluatedPropCode(key) {
         if (schema === false) {
@@ -21471,7 +21471,7 @@ var require_unevaluatedProperties = /* @__PURE__ */ __commonJSMin(((exports) => 
           if (!allErrors) gen.break();
           return;
         }
-        if (!(0, util_1.alwaysValidSchema)(it3, schema)) {
+        if (!(0, util_1.alwaysValidSchema)(it2, schema)) {
           const valid = gen.name("valid");
           cxt.subschema({
             keyword: "unevaluatedProperties",
@@ -21485,9 +21485,9 @@ var require_unevaluatedProperties = /* @__PURE__ */ __commonJSMin(((exports) => 
         return (0, codegen_1._)`!${evaluatedProps} || !${evaluatedProps}[${key}]`;
       }
       function unevaluatedStatic(evaluatedProps, key) {
-        const ps2 = [];
-        for (const p3 in evaluatedProps) if (evaluatedProps[p3] === true) ps2.push((0, codegen_1._)`${key} !== ${p3}`);
-        return (0, codegen_1.and)(...ps2);
+        const ps3 = [];
+        for (const p3 in evaluatedProps) if (evaluatedProps[p3] === true) ps3.push((0, codegen_1._)`${key} !== ${p3}`);
+        return (0, codegen_1.and)(...ps3);
       }
     }
   };
@@ -21506,19 +21506,19 @@ var require_unevaluatedItems = /* @__PURE__ */ __commonJSMin(((exports) => {
       params: ({ params: { len } }) => (0, codegen_1._)`{limit: ${len}}`
     },
     code(cxt) {
-      const { gen, schema, data, it: it3 } = cxt;
-      const items = it3.items || 0;
+      const { gen, schema, data, it: it2 } = cxt;
+      const items = it2.items || 0;
       if (items === true) return;
       const len = gen.const("len", (0, codegen_1._)`${data}.length`);
       if (schema === false) {
         cxt.setParams({ len: items });
         cxt.fail((0, codegen_1._)`${len} > ${items}`);
-      } else if (typeof schema == "object" && !(0, util_1.alwaysValidSchema)(it3, schema)) {
+      } else if (typeof schema == "object" && !(0, util_1.alwaysValidSchema)(it2, schema)) {
         const valid = gen.var("valid", (0, codegen_1._)`${len} <= ${items}`);
         gen.if((0, codegen_1.not)(valid), () => validateItems(valid, items));
         cxt.ok(valid);
       }
-      it3.items = true;
+      it2.items = true;
       function validateItems(valid, from) {
         gen.forRange("i", from, len, (i) => {
           cxt.subschema({
@@ -21526,7 +21526,7 @@ var require_unevaluatedItems = /* @__PURE__ */ __commonJSMin(((exports) => {
             dataProp: i,
             dataPropType: util_1.Type.Num
           }, valid);
-          if (!it3.allErrors) gen.if((0, codegen_1.not)(valid), () => gen.break());
+          if (!it2.allErrors) gen.if((0, codegen_1.not)(valid), () => gen.break());
         });
       }
     }
@@ -22504,19 +22504,19 @@ var require_formats = /* @__PURE__ */ __commonJSMin(((exports) => {
   function compareTime(s1, s2) {
     if (!(s1 && s2)) return void 0;
     const t1 = (/* @__PURE__ */ new Date("2020-01-01T" + s1)).valueOf();
-    const t2 = (/* @__PURE__ */ new Date("2020-01-01T" + s2)).valueOf();
-    if (!(t1 && t2)) return void 0;
-    return t1 - t2;
+    const t22 = (/* @__PURE__ */ new Date("2020-01-01T" + s2)).valueOf();
+    if (!(t1 && t22)) return void 0;
+    return t1 - t22;
   }
-  function compareIsoTime(t1, t2) {
-    if (!(t1 && t2)) return void 0;
+  function compareIsoTime(t1, t22) {
+    if (!(t1 && t22)) return void 0;
     const a1 = TIME.exec(t1);
-    const a22 = TIME.exec(t2);
-    if (!(a1 && a22)) return void 0;
+    const a2 = TIME.exec(t22);
+    if (!(a1 && a2)) return void 0;
     t1 = a1[1] + a1[2] + a1[3];
-    t2 = a22[1] + a22[2] + a22[3];
-    if (t1 > t2) return 1;
-    if (t1 < t2) return -1;
+    t22 = a2[1] + a2[2] + a2[3];
+    if (t1 > t22) return 1;
+    if (t1 < t22) return -1;
     return 0;
   }
   const DATE_TIME_SEPARATOR = /t|\s/i;
@@ -22537,10 +22537,10 @@ var require_formats = /* @__PURE__ */ __commonJSMin(((exports) => {
   function compareIsoDateTime(dt1, dt2) {
     if (!(dt1 && dt2)) return void 0;
     const [d1, t1] = dt1.split(DATE_TIME_SEPARATOR);
-    const [d22, t2] = dt2.split(DATE_TIME_SEPARATOR);
+    const [d22, t22] = dt2.split(DATE_TIME_SEPARATOR);
     const res = compareDate(d1, d22);
     if (res === void 0) return void 0;
-    return res || compareTime(t1, t2);
+    return res || compareTime(t1, t22);
   }
   const NOT_URI_FRAGMENT = /\/|:/;
   const URI = /^(?:[a-z][a-z0-9+\-.]*:)(?:\/?\/(?:(?:[a-z0-9\-._~!$&'()*+,;=:]|%[0-9a-f]{2})*@)?(?:\[(?:(?:(?:(?:[0-9a-f]{1,4}:){6}|::(?:[0-9a-f]{1,4}:){5}|(?:[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){4}|(?:(?:[0-9a-f]{1,4}:){0,1}[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){3}|(?:(?:[0-9a-f]{1,4}:){0,2}[0-9a-f]{1,4})?::(?:[0-9a-f]{1,4}:){2}|(?:(?:[0-9a-f]{1,4}:){0,3}[0-9a-f]{1,4})?::[0-9a-f]{1,4}:|(?:(?:[0-9a-f]{1,4}:){0,4}[0-9a-f]{1,4})?::)(?:[0-9a-f]{1,4}:[0-9a-f]{1,4}|(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?))|(?:(?:[0-9a-f]{1,4}:){0,5}[0-9a-f]{1,4})?::[0-9a-f]{1,4}|(?:(?:[0-9a-f]{1,4}:){0,6}[0-9a-f]{1,4})?::)|[Vv][0-9a-f]+\.[a-z0-9\-._~!$&'()*+,;=:]+)\]|(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?)|(?:[a-z0-9\-._~!$&'()*+,;=]|%[0-9a-f]{2})*)(?::\d*)?(?:\/(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})*)*|\/(?:(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})+(?:\/(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})*)*)?|(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})+(?:\/(?:[a-z0-9\-._~!$&'()*+,;=:@]|%[0-9a-f]{2})*)*)(?:\?(?:[a-z0-9\-._~!$&'()*+,;=:@/?]|%[0-9a-f]{2})*)?(?:#(?:[a-z0-9\-._~!$&'()*+,;=:@/?]|%[0-9a-f]{2})*)?$/i;
@@ -22569,7 +22569,7 @@ var require_formats = /* @__PURE__ */ __commonJSMin(((exports) => {
     try {
       new RegExp(str);
       return true;
-    } catch (e5) {
+    } catch (e6) {
       return false;
     }
   }
@@ -22613,10 +22613,10 @@ var require_limit = /* @__PURE__ */ __commonJSMin(((exports) => {
     $data: true,
     error: error2,
     code(cxt) {
-      const { gen, data, schemaCode, keyword, it: it3 } = cxt;
-      const { opts, self } = it3;
+      const { gen, data, schemaCode, keyword, it: it2 } = cxt;
+      const { opts, self } = it2;
       if (!opts.validateFormats) return;
-      const fCxt = new ajv_1.KeywordCxt(it3, self.RULES.all.format.definition, "format");
+      const fCxt = new ajv_1.KeywordCxt(it2, self.RULES.all.format.definition, "format");
       if (fCxt.$data) validate$DataFormat();
       else validateFormat();
       function validate$DataFormat() {
@@ -24377,15 +24377,15 @@ var McpServer = class {
     this.sendToolListChanged();
     return registeredTool;
   }
-  registerTool(name, config2, cb2) {
+  registerTool(name, config2, cb) {
     if (this._registeredTools[name]) throw new Error(`Tool ${name} is already registered`);
     const { title, description, inputSchema, outputSchema, annotations, icons, scopeChallenge, _meta } = config2;
-    return this._createRegisteredTool(name, title, description, normalizeRawShapeSchema(inputSchema), normalizeRawShapeSchema(outputSchema), annotations, icons, void 0, scopeChallenge, _meta, cb2);
+    return this._createRegisteredTool(name, title, description, normalizeRawShapeSchema(inputSchema), normalizeRawShapeSchema(outputSchema), annotations, icons, void 0, scopeChallenge, _meta, cb);
   }
-  registerPrompt(name, config2, cb2) {
+  registerPrompt(name, config2, cb) {
     if (this._registeredPrompts[name]) throw new Error(`Prompt ${name} is already registered`);
     const { title, description, argsSchema, icons, scopeChallenge, _meta } = config2;
-    const registeredPrompt = this._createRegisteredPrompt(name, title, description, normalizeRawShapeSchema(argsSchema), cb2, icons, scopeChallenge, _meta);
+    const registeredPrompt = this._createRegisteredPrompt(name, title, description, normalizeRawShapeSchema(argsSchema), cb, icons, scopeChallenge, _meta);
     this.setPromptRequestHandlers();
     this.sendPromptListChanged();
     return registeredPrompt;
@@ -26173,10 +26173,10 @@ function whenFor(item, today) {
 }
 function currentPulse(pulses, today) {
   const eligible = pulses.map((update, index) => ({ update, index })).filter(({ update }) => update.pulse && update.pulse.weekOf <= today);
-  eligible.sort((a, b2) => {
+  eligible.sort((a, b3) => {
     const left = a.update.pulse?.weekOf ?? "";
-    const right = b2.update.pulse?.weekOf ?? "";
-    return left === right ? a.index - b2.index : left < right ? -1 : 1;
+    const right = b3.update.pulse?.weekOf ?? "";
+    return left === right ? a.index - b3.index : left < right ? -1 : 1;
   });
   return eligible.map(({ update }) => update);
 }
@@ -30671,15 +30671,15 @@ function classifyFile(root, relative) {
   return "file";
 }
 function readRegular(file) {
-  let fd;
+  let fd2;
   try {
-    fd = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW);
-    const stat = fstatSync(fd);
+    fd2 = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW);
+    const stat = fstatSync(fd2);
     if (!stat.isFile() || stat.size > MAX_FILE_BYTES) return null;
     const bytes = Buffer.alloc(stat.size);
     let offset = 0;
     while (offset < bytes.length) {
-      const got = readSync(fd, bytes, offset, bytes.length - offset, offset);
+      const got = readSync(fd2, bytes, offset, bytes.length - offset, offset);
       if (got <= 0) return null;
       offset += got;
     }
@@ -30687,7 +30687,7 @@ function readRegular(file) {
   } catch {
     return null;
   } finally {
-    if (fd !== void 0) closeSync(fd);
+    if (fd2 !== void 0) closeSync(fd2);
   }
 }
 function directoryTree(root) {
@@ -31455,7 +31455,7 @@ var H2H_CARD = {
       "id": "zink-ptr-sdk",
       "kind": "npm",
       "name": "@aephia/atlas-kit",
-      "pin": "0.8.0-next.7",
+      "pin": "0.8.0-next.18",
       "note": "dependency of this node, not an H2H peer"
     }
   ],
@@ -32370,13 +32370,13 @@ function normalizeMarkersQuery(query) {
   };
 }
 async function listC4Markers(source, allowlist, threshold, query = {}, signerSets, options, labels = /* @__PURE__ */ new Map(), now = /* @__PURE__ */ new Date()) {
-  const q9 = normalizeMarkersQuery(query);
+  const q2 = normalizeMarkersQuery(query);
   const pinned = Boolean(source.repo?.trim() && source.commit?.trim() && source.manifestHash?.trim());
   const markers = [];
   let sourceUrl = null;
-  if (pinned && q9.anchored !== true) {
-    if (q9.kind !== "guild") {
-      const listings = await listListings(source, allowlist, threshold, q9.stream ? { stream: q9.stream } : {}, signerSets, options, labels, now);
+  if (pinned && q2.anchored !== true) {
+    if (q2.kind !== "guild") {
+      const listings = await listListings(source, allowlist, threshold, q2.stream ? { stream: q2.stream } : {}, signerSets, options, labels, now);
       sourceUrl = listings.sourceUrl;
       for (const listing of listings.listings) {
         markers.push({
@@ -32397,7 +32397,7 @@ async function listC4Markers(source, allowlist, threshold, query = {}, signerSet
         });
       }
     }
-    if (q9.kind !== "listing" && !q9.stream) {
+    if (q2.kind !== "listing" && !q2.stream) {
       const guilds = await readHubUpdates(source, allowlist, threshold, "guild", signerSets, { ...options, now });
       sourceUrl = sourceUrl ?? guilds.sourceUrl;
       for (const update of guilds.updates) {
@@ -32919,7 +32919,7 @@ function buildFlows(cache, query) {
   const roleFilter = resolveRole(query.wallet);
   const mintFilter = resolveMint(query.mint);
   const from = assertMonth(query.from, "from");
-  const to2 = assertMonth(query.to, "to");
+  const to3 = assertMonth(query.to, "to");
   const roles = roleFilter ? [roleFilter] : ["dao_treasury", "ecosystem_fund"];
   const mints = mintFilter ? [mintFilter] : [...FLOW_MINTS];
   const rows2 = [];
@@ -32934,7 +32934,7 @@ function buildFlows(cache, query) {
         for (const day of Object.keys(cache.atlasScan.days)) months.add(day.slice(0, 7));
         if (cache.atlasScan.opening) months.add(utcMonth(cache.atlasScan.opening.blockTime));
       }
-      const ordered = [...months].filter((month2) => (!from || month2 >= from) && (!to2 || month2 <= to2)).sort();
+      const ordered = [...months].filter((month2) => (!from || month2 >= from) && (!to3 || month2 <= to3)).sort();
       if (ordered.length === 0 && !cursorComplete(cache, role, mint2)) {
         omitted.push({ role, mint: mint2, reason: coverageReason(cache, role, mint2) });
         continue;
@@ -33035,7 +33035,7 @@ function buildPayments(cache, query) {
   const roleFilter = resolveRole(query.wallet);
   const mintFilter = resolveMint(query.mint);
   const from = assertMonth(query.from, "from");
-  const to2 = assertMonth(query.to, "to");
+  const to3 = assertMonth(query.to, "to");
   const direction = query.direction ?? "out";
   const limit = query.limit ?? 100;
   const offset = query.offset ?? 0;
@@ -33050,7 +33050,7 @@ function buildPayments(cache, query) {
     }
     const month2 = utcMonth(movement.blockTime);
     if (from && month2 < from) return false;
-    if (to2 && month2 > to2) return false;
+    if (to3 && month2 > to3) return false;
     if (direction !== "all" && movement.direction !== direction) return false;
     if (!query.includeInternal && movement.internal) return false;
     if (!query.includeFees && movement.attribution === "fee") return false;
@@ -33108,7 +33108,7 @@ function buildHistory(cache, query) {
   const roleFilter = resolveRole(query.wallet);
   const mintFilter = resolveMint(query.mint);
   const from = assertDay(query.from, "from");
-  const to2 = assertDay(query.to, "to");
+  const to3 = assertDay(query.to, "to");
   const granularity = query.granularity ?? "month";
   if (granularity !== "day" && granularity !== "month") throw new UserInputError("granularity must be day or month.");
   const roles = roleFilter ? [roleFilter] : ["dao_treasury", "ecosystem_fund"];
@@ -33118,7 +33118,7 @@ function buildHistory(cache, query) {
   for (const role of roles) {
     for (const mint2 of mints) {
       if (mint2 === ATLAS_MINT && role === "dao_treasury") {
-        const built = atlasSnapshotSeries(cache, granularity, from, to2);
+        const built = atlasSnapshotSeries(cache, granularity, from, to3);
         if (built.status === "unknown") {
           if (query.allowPartial) {
             series.push({ role, wallet: walletByRole(role).address, mint: mint2, symbol: "ATLAS", ...built });
@@ -33136,7 +33136,7 @@ function buildHistory(cache, query) {
         cache.movements.filter((movement) => movement.role === role && movement.mint === mint2),
         granularity,
         from,
-        to2
+        to3
       );
       series.push({
         role,
@@ -33160,7 +33160,7 @@ function buildHistory(cache, query) {
     ]
   };
 }
-function replaySeries(movements, granularity, from, to2) {
+function replaySeries(movements, granularity, from, to3) {
   const sorted = [...movements].sort((left, right) => left.blockTime - right.blockTime || left.slot - right.slot);
   if (sorted.length === 0) return [];
   const decimals = sorted[0]?.decimals ?? 0;
@@ -33179,14 +33179,14 @@ function replaySeries(movements, granularity, from, to2) {
     const next = byDay.get(cursor);
     if (next !== void 0) balance = next;
     const emit = granularity === "day" || cursor === last || cursor === monthEnd(cursor.slice(0, 7));
-    if (emit && (!from || cursor >= from) && (!to2 || cursor <= to2)) {
+    if (emit && (!from || cursor >= from) && (!to3 || cursor <= to3)) {
       points.push({ day: cursor, amount: formatRaw(balance, decimals), amountRaw: balance.toString() });
     }
     cursor = utcDay3(Math.floor(Date.parse(`${cursor}T00:00:00Z`) / 1e3) + 86400);
   }
   return points;
 }
-function atlasSnapshotSeries(cache, granularity, from, to2) {
+function atlasSnapshotSeries(cache, granularity, from, to3) {
   const scan = cache.atlasScan;
   if (!scan || scan.assumption !== "holds" || scan.undatedCount > 0) {
     return {
@@ -33210,7 +33210,7 @@ function atlasSnapshotSeries(cache, granularity, from, to2) {
       }
       balance = BigInt(snapshot.postRaw);
     }
-    if (balance !== null && (!from || cursor >= from) && (!to2 || cursor <= to2)) {
+    if (balance !== null && (!from || cursor >= from) && (!to3 || cursor <= to3)) {
       const emit = granularity === "day" || cursor === bounds2.maxDay || cursor === monthEnd(cursor.slice(0, 7));
       if (emit) points.push({ day: cursor, amount: formatRaw(balance, decimals), amountRaw: balance.toString() });
     }
@@ -34342,21 +34342,21 @@ function readSignerBytes(filePath) {
   if (typeof constants2.O_NOFOLLOW !== "number") {
     throw new Error("O_NOFOLLOW is required to read the signer allowlist.");
   }
-  let fd;
+  let fd2;
   try {
-    fd = openSync2(filePath, constants2.O_RDONLY | constants2.O_NOFOLLOW);
-    const stat = fstatSync2(fd);
+    fd2 = openSync2(filePath, constants2.O_RDONLY | constants2.O_NOFOLLOW);
+    const stat = fstatSync2(fd2);
     if (!stat.isFile() || stat.size > MAX_SIGNER_BYTES) throw new Error("not a regular file");
     const bytes = Buffer.alloc(stat.size);
     let offset = 0;
     while (offset < bytes.length) {
-      const got = readSync2(fd, bytes, offset, bytes.length - offset, offset);
+      const got = readSync2(fd2, bytes, offset, bytes.length - offset, offset);
       if (got <= 0) throw new Error("short read");
       offset += got;
     }
     return bytes;
   } finally {
-    if (fd !== void 0) closeSync2(fd);
+    if (fd2 !== void 0) closeSync2(fd2);
   }
 }
 function readSignerFile(filePath) {
@@ -35920,11 +35920,11 @@ function getErrorMessage(code, context = {}) {
     return `${decodingAdviceMessage}\``;
   }
 }
-function isSolanaError(e5, code) {
-  const isSolanaError2 = e5 instanceof Error && e5.name === "SolanaError";
+function isSolanaError(e6, code) {
+  const isSolanaError2 = e6 instanceof Error && e6.name === "SolanaError";
   if (isSolanaError2) {
     if (code !== void 0) {
-      return e5.context.__code === code;
+      return e6.context.__code === code;
     }
     return true;
   }
@@ -36256,6 +36256,13 @@ function combineCodec(encoder, decoder) {
     write: encoder.write
   };
 }
+function assertByteArrayIsNotEmptyForCodec(codecDescription, bytes, offset = 0) {
+  if (bytes.length - offset <= 0) {
+    throw new SolanaError(SOLANA_ERROR__CODECS__CANNOT_DECODE_EMPTY_BYTE_ARRAY, {
+      codecDescription
+    });
+  }
+}
 function assertByteArrayHasEnoughBytesForCodec(codecDescription, expected, bytes, offset = 0) {
   const bytesLength = bytes.length - offset;
   if (bytesLength < expected) {
@@ -36265,6 +36272,20 @@ function assertByteArrayHasEnoughBytesForCodec(codecDescription, expected, bytes
       expected
     });
   }
+}
+function toArrayBuffer(bytes, offset, length) {
+  const bytesOffset = bytes.byteOffset + (offset ?? 0);
+  const bytesLength = length ?? bytes.byteLength;
+  let buffer;
+  if (typeof SharedArrayBuffer === "undefined") {
+    buffer = bytes.buffer;
+  } else if (bytes.buffer instanceof SharedArrayBuffer) {
+    buffer = new ArrayBuffer(bytes.length);
+    new Uint8Array(buffer).set(new Uint8Array(bytes));
+  } else {
+    buffer = bytes.buffer;
+  }
+  return (bytesOffset === 0 || bytesOffset === -bytes.byteLength) && bytesLength === bytes.byteLength ? buffer : buffer.slice(bytesOffset, bytesOffset + bytesLength);
 }
 function fixEncoderSize(encoder, fixedBytes) {
   return createEncoder({
@@ -36297,6 +36318,15 @@ function transformEncoder(encoder, unmap) {
   return createEncoder({
     ...isVariableSize(encoder) ? { ...encoder, getSizeFromValue: (value) => encoder.getSizeFromValue(unmap(value)) } : encoder,
     write: (value, bytes, offset) => encoder.write(unmap(value), bytes, offset)
+  });
+}
+function transformDecoder(decoder, map) {
+  return createDecoder({
+    ...decoder,
+    read: (bytes, offset) => {
+      const [value, newOffset] = decoder.read(bytes, offset);
+      return [map(value, bytes, offset), newOffset];
+    }
   });
 }
 
@@ -36480,9 +36510,9 @@ function pow2(x3, power) {
 }
 function pow_2_252_3(x3) {
   const x22 = x3 * x3 % P;
-  const b2 = x22 * x3 % P;
-  const b42 = pow2(b2, 2n) * b2 % P;
-  const b52 = pow2(b42, 1n) * x3 % P;
+  const b22 = x22 * x3 % P;
+  const b4 = pow2(b22, 2n) * b22 % P;
+  const b52 = pow2(b4, 1n) * x3 % P;
   const b10 = pow2(b52, 5n) * b52 % P;
   const b20 = pow2(b10, 10n) * b10 % P;
   const b40 = pow2(b20, 20n) * b20 % P;
@@ -36617,11 +36647,11 @@ async function getProgramDerivedAddress({
         seeds: [...seeds, new Uint8Array([bumpSeed])]
       });
       return [address2, bumpSeed];
-    } catch (e5) {
-      if (isSolanaError(e5, SOLANA_ERROR__ADDRESSES__INVALID_SEEDS_POINT_ON_CURVE)) {
+    } catch (e6) {
+      if (isSolanaError(e6, SOLANA_ERROR__ADDRESSES__INVALID_SEEDS_POINT_ON_CURVE)) {
         bumpSeed--;
       } else {
-        throw e5;
+        throw e6;
       }
     }
   }
@@ -36656,12 +36686,29 @@ function numberEncoderFactory(input) {
     }
   });
 }
+function numberDecoderFactory(input) {
+  return createDecoder({
+    fixedSize: input.size,
+    read(bytes, offset = 0) {
+      assertByteArrayIsNotEmptyForCodec(input.name, bytes, offset);
+      assertByteArrayHasEnoughBytesForCodec(input.name, input.size, bytes, offset);
+      const view = new DataView(toArrayBuffer(bytes, offset, input.size));
+      return [input.get(view, isLittleEndian(input.config)), offset + input.size];
+    }
+  });
+}
 var getU16Encoder = (config2 = {}) => numberEncoderFactory({
   config: config2,
   name: "u16",
   range: [0, Number("0xffff")],
   set: (view, value, le) => view.setUint16(0, Number(value), le),
   size: 2
+});
+var getU32Decoder = (config2 = {}) => numberDecoderFactory({
+  config: config2,
+  get: (view, le) => view.getUint32(0, le),
+  name: "u32",
+  size: 4
 });
 var getU64Encoder = (config2 = {}) => numberEncoderFactory({
   config: config2,
@@ -36670,6 +36717,103 @@ var getU64Encoder = (config2 = {}) => numberEncoderFactory({
   set: (view, value, le) => view.setBigUint64(0, BigInt(value), le),
   size: 8
 });
+var getU64Decoder = (config2 = {}) => numberDecoderFactory({
+  config: config2,
+  get: (view, le) => view.getBigUint64(0, le),
+  name: "u64",
+  size: 8
+});
+var getU8Decoder = () => numberDecoderFactory({
+  get: (view) => view.getUint8(0),
+  name: "u8",
+  size: 1
+});
+
+// node_modules/@solana/codecs-data-structures/dist/index.node.mjs
+function sumCodecSizes(sizes) {
+  return sizes.reduce((all, size) => all === null || size === null ? null : all + size, 0);
+}
+function getFixedSize(codec) {
+  return isFixedSize(codec) ? codec.fixedSize : null;
+}
+function getMaxSize(codec) {
+  return isFixedSize(codec) ? codec.fixedSize : codec.maxSize ?? null;
+}
+function getArrayDecoder(item, config2 = {}) {
+  const size = config2.size ?? getU32Decoder();
+  const itemSize = getFixedSize(item);
+  const fixedSize = computeArrayLikeCodecSize(size, itemSize);
+  const maxSize = computeArrayLikeCodecSize(size, getMaxSize(item)) ?? void 0;
+  return createDecoder({
+    ...fixedSize !== null ? { fixedSize } : { maxSize },
+    read: (bytes, offset) => {
+      const array2 = [];
+      if (typeof size === "object" && bytes.slice(offset).length === 0) {
+        return [array2, offset];
+      }
+      if (size === "remainder") {
+        while (offset < bytes.length) {
+          const [value, newOffset2] = item.read(bytes, offset);
+          offset = newOffset2;
+          array2.push(value);
+        }
+        return [array2, offset];
+      }
+      const [resolvedSize, newOffset] = typeof size === "number" ? [size, offset] : size.read(bytes, offset);
+      offset = newOffset;
+      for (let i = 0; i < resolvedSize; i += 1) {
+        const [value, newOffset2] = item.read(bytes, offset);
+        offset = newOffset2;
+        array2.push(value);
+      }
+      return [array2, offset];
+    }
+  });
+}
+function computeArrayLikeCodecSize(size, itemSize) {
+  if (typeof size !== "number") return null;
+  if (size === 0) return 0;
+  return itemSize === null ? null : itemSize * size;
+}
+function getTupleDecoder(items) {
+  const fixedSize = sumCodecSizes(items.map(getFixedSize));
+  const maxSize = sumCodecSizes(items.map(getMaxSize)) ?? void 0;
+  return createDecoder({
+    ...fixedSize === null ? { maxSize } : { fixedSize },
+    read: (bytes, offset) => {
+      const values = [];
+      items.forEach((item) => {
+        const [newValue, newOffset] = item.read(bytes, offset);
+        values.push(newValue);
+        offset = newOffset;
+      });
+      return [values, offset];
+    }
+  });
+}
+function getMapDecoder(key, value, config2 = {}) {
+  return transformDecoder(
+    getArrayDecoder(getTupleDecoder([key, value]), config2),
+    (entries) => new Map(entries)
+  );
+}
+function getStructDecoder(fields) {
+  const fieldCodecs = fields.map(([, codec]) => codec);
+  const fixedSize = sumCodecSizes(fieldCodecs.map(getFixedSize));
+  const maxSize = sumCodecSizes(fieldCodecs.map(getMaxSize)) ?? void 0;
+  return createDecoder({
+    ...fixedSize === null ? { maxSize } : { fixedSize },
+    read: (bytes, offset) => {
+      const struct = {};
+      fields.forEach(([key, codec]) => {
+        const [value, newOffset] = codec.read(bytes, offset);
+        offset = newOffset;
+        struct[key] = value;
+      });
+      return [struct, offset];
+    }
+  });
+}
 
 // node_modules/@solana/options/dist/index.node.mjs
 var isSome = (option) => option.__option === "Some";
@@ -36883,12 +37027,12 @@ function consumeNumber(json, ii) {
 function wrapBigIntValueObject(value) {
   return `{"$n":"${value}"}`;
 }
-function unwrapBigIntValueObject({ $n: $n2 }) {
-  if ($n2.match(/[eE]/)) {
-    const [units, exponent] = $n2.split(/[eE]/);
+function unwrapBigIntValueObject({ $n: $n3 }) {
+  if ($n3.match(/[eE]/)) {
+    const [units, exponent] = $n3.split(/[eE]/);
     return BigInt(units) * BigInt(10) ** BigInt(exponent);
   }
-  return BigInt($n2);
+  return BigInt($n3);
 }
 function isBigIntValueObject(value) {
   return !!value && typeof value === "object" && "$n" in value && typeof value.$n === "string";
@@ -37730,11 +37874,11 @@ function getRpcTransportWithRequestCoalescing(transport, getDeduplicationKey) {
             ...request,
             signal: abortController.signal
           });
-        } catch (e22) {
-          if (e22 === (EXPLICIT_ABORT_TOKEN ||= createExplicitAbortToken())) {
+        } catch (e23) {
+          if (e23 === (EXPLICIT_ABORT_TOKEN ||= createExplicitAbortToken())) {
             return;
           }
-          throw e22;
+          throw e23;
         }
       })();
       coalescedRequestsByDeduplicationKey[deduplicationKey] = {
@@ -37748,7 +37892,7 @@ function getRpcTransportWithRequestCoalescing(transport, getDeduplicationKey) {
     if (signal) {
       const responsePromise = coalescedRequest.responsePromise;
       return await new Promise((resolve, reject) => {
-        const handleAbort = (e22) => {
+        const handleAbort = (e23) => {
           signal.removeEventListener("abort", handleAbort);
           coalescedRequest.numConsumers -= 1;
           queueMicrotask(() => {
@@ -37757,7 +37901,7 @@ function getRpcTransportWithRequestCoalescing(transport, getDeduplicationKey) {
               abortController.abort(EXPLICIT_ABORT_TOKEN ||= createExplicitAbortToken());
             }
           });
-          reject(e22.target.reason);
+          reject(e23.target.reason);
         };
         signal.addEventListener("abort", handleAbort);
         responsePromise.then(resolve).catch(reject).finally(() => {
@@ -37985,7 +38129,7 @@ var ZINK_PTR_PROGRAM_ADDRESSES = Object.freeze({
   playerProfile: "C4PRoFNroxxzdgeCoM31LJjYRg7kT6ymogSTAT99iD1u",
   profileFaction: "C4FACQA1PpNRKrjQ2862ABNR42DTz7EzGj1uhTNFASwP"
 });
-var ZINK_PTR_SELECTED_REFERENCE_RELEASE = "0ee605b6b22a4c27623b2a984649cfeb83384fce78f0b1fe0a19ff1ad25fbcce";
+var ZINK_PTR_SELECTED_REFERENCE_RELEASE = "7587ebd8e265b1702b16b97d1216c8d86cca658f470252bd62073acbbd85b368";
 var ZINK_PTR_RESOURCE_MINTS = Object.freeze({
   ammo: "685bCa46wVHzz3yL1vZx2bmKpNKKGGWxzoAqpznawaMB",
   food: "FDWYLLYMMP6grfB9wW5HmnuLbDtnx8EqudaFvZoTzeD4",
@@ -39857,12 +40001,12 @@ function entityRef(type, address2) {
 }
 
 // node_modules/@staratlas/dev-sage/dist/dist.es.js
-var Oc = "u26f6-combat-v1";
+var kc = "u26f6-combat-v1";
 var Ia = 5;
 var ha = 6;
-var Nc = 7;
-function Vt(e5) {
-  switch (e5) {
+var Lc = 7;
+function Et(e6) {
+  switch (e6) {
     case 0:
       return "legacy-whole";
     case 1:
@@ -39873,688 +40017,688 @@ function Vt(e5) {
       return "xp-v1-q6";
     case ha:
       return "council-selected-q6";
-    case Nc:
+    case Lc:
       return "council-fresh-pending-q6";
     default:
-      throw new RangeError(`Unknown or retired SAGE Game phase ${e5}`);
+      throw new RangeError(`Unknown or retired SAGE Game phase ${e6}`);
   }
 }
-var it = 1;
-function c6(e5) {
-  if (Vt(e5), e5 !== Ia && e5 !== ha)
-    throw new RangeError(`Expected active Q6 Game phase 5/6; got ${e5}`);
+var lt = 1;
+function D4(e6) {
+  if (Et(e6), e6 !== Ia && e6 !== ha)
+    throw new RangeError(`Expected active Q6 Game phase 5/6; got ${e6}`);
 }
-function l6(e5) {
-  if (e5 !== it)
+function w4(e6) {
+  if (e6 !== lt)
     throw new RangeError(
-      `Expected SAGE Fleet.version ${it} for ${Oc}; got ${e5}`
+      `Expected SAGE Fleet.version ${lt} for ${kc}; got ${e6}`
     );
 }
-var s6 = 1;
-var u6 = 2;
-var d6 = 3;
-var f6 = 4;
-var g6 = 5;
-var m6 = 6;
-var y6 = 7;
-var A6 = 8;
-var p6 = 9;
-var P6 = 10;
-var b6 = 11;
-var C6 = 12;
-var v6 = -32700;
-var S6 = -32603;
-var R6 = -32602;
-var I6 = -32601;
-var h6 = -32600;
-var D6 = -32019;
-var T6 = -32018;
-var w6 = -32017;
-var V6 = -32016;
-var W6 = -32015;
-var E6 = -32014;
-var M6 = -32013;
-var _6 = -32012;
-var x6 = -32011;
-var O6 = -32010;
-var N6 = -32009;
-var k6 = -32008;
-var L6 = -32007;
-var F6 = -32006;
-var U6 = -32005;
-var B6 = -32004;
-var z6 = -32003;
-var H6 = -32002;
-var G6 = -32001;
-var j6 = 28e5;
-var Y6 = 2800001;
-var X6 = 2800002;
-var $6 = 2800003;
-var K6 = 2800004;
-var J6 = 2800005;
-var q6 = 2800006;
-var Z6 = 2800007;
-var Q6 = 2800008;
-var ek = 2800009;
-var rk = 2800010;
-var ak = 2800011;
-var tk = 323e4;
-var nk = 32300001;
-var ok = 3230002;
-var ik = 3230003;
-var ck = 3230004;
-var lk = 361e4;
-var sk = 3610001;
-var uk = 3610002;
-var dk = 3610003;
-var fk = 3610004;
-var gk = 3610005;
-var mk = 3610006;
-var yk = 3610007;
-var Ak = 3611e3;
-var pk = 3704e3;
-var Pk = 3704001;
-var bk = 3704002;
-var Ck = 3704003;
-var vk = 3704004;
-var Sk = 3704005;
-var Rk = 3704006;
-var Ik = 3712e3;
-var hk = 4128e3;
-var Dk = 4128001;
-var Tk = 4128002;
-var ct = 4615e3;
-var wk = 4615001;
-var Vk = 4615002;
-var Wk = 4615003;
-var Ek = 4615004;
-var Mk = 4615005;
-var _k = 4615006;
-var xk = 4615007;
-var Ok = 4615008;
-var Nk = 4615009;
-var kk = 4615010;
-var Lk = 4615011;
-var Fk = 4615012;
-var Uk = 4615013;
-var Bk = 4615014;
-var zk = 4615015;
-var Hk = 4615016;
-var Gk = 4615017;
-var jk = 4615018;
-var Yk = 4615019;
-var Xk = 4615020;
-var $k = 4615021;
-var Kk = 4615022;
-var Jk = 4615023;
-var qk = 4615024;
-var Zk = 4615025;
-var Qk = 4615026;
-var e4 = 4615027;
-var r4 = 4615028;
-var a4 = 4615029;
-var t4 = 4615030;
-var n4 = 4615031;
-var o4 = 4615032;
-var i4 = 4615033;
-var c4 = 4615034;
-var l4 = 4615035;
-var s4 = 4615036;
-var u4 = 4615037;
-var d4 = 4615038;
-var f4 = 4615039;
-var g4 = 4615040;
-var m4 = 4615041;
-var y4 = 4615042;
-var A4 = 4615043;
-var p4 = 4615044;
-var P4 = 4615045;
-var b4 = 4615046;
-var C4 = 4615047;
-var v4 = 4615048;
-var S4 = 4615049;
-var R4 = 4615050;
-var I4 = 4615051;
-var h4 = 4615052;
-var D4 = 4615053;
-var T4 = 4615054;
-var w4 = 5508e3;
-var V4 = 5508001;
-var W4 = 5508002;
-var E4 = 5508003;
-var M4 = 5508004;
-var _4 = 5508005;
-var x4 = 5508006;
-var O4 = 5508007;
-var N4 = 5508008;
-var k4 = 5508009;
-var L4 = 5508010;
-var F4 = 5508011;
-var U4 = 5508012;
-var B4 = 5607e3;
-var z4 = 5607001;
-var H4 = 5607002;
-var G4 = 5607003;
-var j4 = 5607004;
-var Y4 = 5607005;
-var X4 = 5607006;
-var $4 = 5607007;
-var K4 = 5607008;
-var J4 = 5607009;
-var q4 = 5607010;
-var Z4 = 5607011;
-var Q4 = 5607012;
-var e7 = 5607013;
-var r7 = 5607014;
-var a7 = 5607015;
-var t7 = 5607016;
-var n7 = 5607017;
-var o7 = 5663e3;
-var i7 = 5663001;
-var c7 = 5663002;
-var l7 = 5663003;
-var s7 = 5663004;
-var u7 = 5663005;
-var d7 = 5663006;
-var f7 = 5663007;
-var g7 = 5663008;
-var m7 = 5663009;
-var y7 = 5663010;
-var A7 = 5663011;
-var p7 = 5663012;
-var P7 = 5663013;
-var b7 = 5663014;
-var C7 = 5663015;
-var v7 = 5663016;
-var S7 = 5663017;
-var R7 = 5663018;
-var I7 = 5663019;
-var h7 = 5663020;
-var D7 = 5663021;
-var T7 = 5663022;
-var w7 = 5663023;
-var V7 = 5663024;
-var W7 = 5663025;
-var E7 = 5663026;
-var M7 = 5663027;
-var _7 = 5663028;
-var x7 = 5663029;
-var O7 = 5663030;
-var N7 = 5663031;
-var k7 = 5663032;
-var L7 = 5663033;
-var F7 = 5663034;
-var U7 = 5663035;
-var B7 = 705e4;
-var z7 = 7050001;
-var H7 = 7050002;
-var G7 = 7050003;
-var j7 = 7050004;
-var Y7 = 7050005;
-var X7 = 7050006;
-var $7 = 7050007;
-var K7 = 7050008;
-var J7 = 7050009;
-var q7 = 7050010;
-var Z7 = 7050011;
-var Q7 = 7050012;
-var eL = 7050013;
-var rL = 7050014;
-var aL = 7050015;
-var tL = 7050016;
-var nL = 7050017;
-var oL = 7050018;
-var iL = 7050019;
-var cL = 7050020;
-var lL = 7050021;
-var sL = 7050022;
-var uL = 7050023;
-var dL = 7050024;
-var fL = 7050025;
-var gL = 7050026;
-var mL = 7050027;
-var yL = 7050028;
-var AL = 7050029;
-var pL = 7050030;
-var PL = 7050031;
-var bL = 7050032;
-var CL = 7050033;
-var vL = 7050034;
-var SL = 7050035;
-var RL = 7050036;
-var IL = 7618e3;
-var hL = 7618001;
-var DL = 7618002;
-var TL = 7618003;
-var wL = 7618004;
-var VL = 7618005;
-var WL = 7618006;
-var EL = 7618007;
-var ML = 7618008;
-var _L = 7618009;
-var kc = 8078e3;
-var Lc = 8078001;
-var xL = 8078002;
-var OL = 8078003;
-var NL = 8078004;
-var kL = 8078005;
-var LL = 8078006;
-var FL = 8078007;
-var Fc = 8078008;
-var UL = 8078009;
-var Uc = 8078010;
-var Bc = 8078011;
-var BL = 8078012;
-var zL = 8078013;
-var HL = 8078014;
-var GL = 8078015;
-var jL = 8078016;
-var YL = 8078017;
-var XL = 8078018;
-var $L = 8078019;
-var KL = 8078020;
-var JL = 8078021;
-var Wt = 8078022;
-var qL = 8078023;
-var ZL = 8078024;
-var QL = 8078025;
-var eF = 809e4;
-var rF = 8090001;
-var aF = 8090002;
-var tF = 8090003;
-var nF = 8090004;
-var oF = 8090005;
-var iF = 8090006;
-var cF = 8090007;
-var lF = 8090008;
-var sF = 8090009;
-var uF = 8090010;
-var dF = 8090011;
-var fF = 8090012;
-var gF = 81e5;
-var mF = 8100001;
-var yF = 8100002;
-var AF = 8100003;
-var pF = 819e4;
-var PF = 8190001;
-var bF = 8190002;
-var CF = 8190003;
-var vF = 8190004;
-var SF = 85e5;
-var RF = 8500001;
-var IF = 8500002;
-var hF = 8500003;
-var DF = 8500004;
-var TF = 8500005;
-var wF = 8500006;
-var VF = 89e5;
-var WF = 8900001;
-var EF = 8900002;
-var MF = 99e5;
-var _F = 9900001;
-var xF = 9900002;
-var OF = 9900003;
-var NF = 9900004;
-var kF = 9900005;
-var LF = 9900006;
-function zc(e5) {
-  return Array.isArray(e5) ? "%5B" + e5.map(zc).join(
+var T4 = 1;
+var V4 = 2;
+var W4 = 3;
+var E4 = 4;
+var M4 = 5;
+var _4 = 6;
+var x4 = 7;
+var N4 = 8;
+var O4 = 9;
+var k4 = 10;
+var L4 = 11;
+var F4 = 12;
+var U4 = -32700;
+var B4 = -32603;
+var z4 = -32602;
+var H4 = -32601;
+var G4 = -32600;
+var j4 = -32019;
+var Y4 = -32018;
+var X4 = -32017;
+var $4 = -32016;
+var K4 = -32015;
+var J4 = -32014;
+var q4 = -32013;
+var Z4 = -32012;
+var Q4 = -32011;
+var ek = -32010;
+var rk = -32009;
+var ak = -32008;
+var tk = -32007;
+var nk = -32006;
+var ok = -32005;
+var ik = -32004;
+var ck = -32003;
+var lk = -32002;
+var sk = -32001;
+var uk = 28e5;
+var dk = 2800001;
+var fk = 2800002;
+var gk = 2800003;
+var mk = 2800004;
+var yk = 2800005;
+var Ak = 2800006;
+var pk = 2800007;
+var Pk = 2800008;
+var Ck = 2800009;
+var bk = 2800010;
+var vk = 2800011;
+var Sk = 323e4;
+var Rk = 32300001;
+var Ik = 3230002;
+var hk = 3230003;
+var Dk = 3230004;
+var wk = 361e4;
+var Tk = 3610001;
+var Vk = 3610002;
+var Wk = 3610003;
+var Ek = 3610004;
+var Mk = 3610005;
+var _k = 3610006;
+var xk = 3610007;
+var Nk = 3611e3;
+var Ok = 3704e3;
+var kk = 3704001;
+var Lk = 3704002;
+var Fk = 3704003;
+var Uk = 3704004;
+var Bk = 3704005;
+var zk = 3704006;
+var Hk = 3712e3;
+var Gk = 4128e3;
+var jk = 4128001;
+var Yk = 4128002;
+var st = 4615e3;
+var Xk = 4615001;
+var $k = 4615002;
+var Kk = 4615003;
+var Jk = 4615004;
+var qk = 4615005;
+var Zk = 4615006;
+var Qk = 4615007;
+var e7 = 4615008;
+var r7 = 4615009;
+var a7 = 4615010;
+var t7 = 4615011;
+var n7 = 4615012;
+var o7 = 4615013;
+var i7 = 4615014;
+var c7 = 4615015;
+var l7 = 4615016;
+var s7 = 4615017;
+var u7 = 4615018;
+var d7 = 4615019;
+var f7 = 4615020;
+var g7 = 4615021;
+var m7 = 4615022;
+var y7 = 4615023;
+var A7 = 4615024;
+var p7 = 4615025;
+var P7 = 4615026;
+var C7 = 4615027;
+var b7 = 4615028;
+var v7 = 4615029;
+var S7 = 4615030;
+var R7 = 4615031;
+var I7 = 4615032;
+var h7 = 4615033;
+var D7 = 4615034;
+var w7 = 4615035;
+var T7 = 4615036;
+var V7 = 4615037;
+var W7 = 4615038;
+var E7 = 4615039;
+var M7 = 4615040;
+var _7 = 4615041;
+var x7 = 4615042;
+var N7 = 4615043;
+var O7 = 4615044;
+var k7 = 4615045;
+var L7 = 4615046;
+var F7 = 4615047;
+var U7 = 4615048;
+var B7 = 4615049;
+var z7 = 4615050;
+var H7 = 4615051;
+var G7 = 4615052;
+var j7 = 4615053;
+var Y7 = 4615054;
+var X7 = 5508e3;
+var $7 = 5508001;
+var K7 = 5508002;
+var J7 = 5508003;
+var q7 = 5508004;
+var Z7 = 5508005;
+var Q7 = 5508006;
+var eL = 5508007;
+var rL = 5508008;
+var aL = 5508009;
+var tL = 5508010;
+var nL = 5508011;
+var oL = 5508012;
+var iL = 5607e3;
+var cL = 5607001;
+var lL = 5607002;
+var sL = 5607003;
+var uL = 5607004;
+var dL = 5607005;
+var fL = 5607006;
+var gL = 5607007;
+var mL = 5607008;
+var yL = 5607009;
+var AL = 5607010;
+var pL = 5607011;
+var PL = 5607012;
+var CL = 5607013;
+var bL = 5607014;
+var vL = 5607015;
+var SL = 5607016;
+var RL = 5607017;
+var IL = 5663e3;
+var hL = 5663001;
+var DL = 5663002;
+var wL = 5663003;
+var TL = 5663004;
+var VL = 5663005;
+var WL = 5663006;
+var EL = 5663007;
+var ML = 5663008;
+var _L = 5663009;
+var xL = 5663010;
+var NL = 5663011;
+var OL = 5663012;
+var kL = 5663013;
+var LL = 5663014;
+var FL = 5663015;
+var UL = 5663016;
+var BL = 5663017;
+var zL = 5663018;
+var HL = 5663019;
+var GL = 5663020;
+var jL = 5663021;
+var YL = 5663022;
+var XL = 5663023;
+var $L = 5663024;
+var KL = 5663025;
+var JL = 5663026;
+var qL = 5663027;
+var ZL = 5663028;
+var QL = 5663029;
+var eF = 5663030;
+var rF = 5663031;
+var aF = 5663032;
+var tF = 5663033;
+var nF = 5663034;
+var oF = 5663035;
+var iF = 705e4;
+var cF = 7050001;
+var lF = 7050002;
+var sF = 7050003;
+var uF = 7050004;
+var dF = 7050005;
+var fF = 7050006;
+var gF = 7050007;
+var mF = 7050008;
+var yF = 7050009;
+var AF = 7050010;
+var pF = 7050011;
+var PF = 7050012;
+var CF = 7050013;
+var bF = 7050014;
+var vF = 7050015;
+var SF = 7050016;
+var RF = 7050017;
+var IF = 7050018;
+var hF = 7050019;
+var DF = 7050020;
+var wF = 7050021;
+var TF = 7050022;
+var VF = 7050023;
+var WF = 7050024;
+var EF = 7050025;
+var MF = 7050026;
+var _F = 7050027;
+var xF = 7050028;
+var NF = 7050029;
+var OF = 7050030;
+var kF = 7050031;
+var LF = 7050032;
+var FF = 7050033;
+var UF = 7050034;
+var BF = 7050035;
+var zF = 7050036;
+var HF = 7618e3;
+var GF = 7618001;
+var jF = 7618002;
+var YF = 7618003;
+var XF = 7618004;
+var $F = 7618005;
+var KF = 7618006;
+var JF = 7618007;
+var qF = 7618008;
+var ZF = 7618009;
+var Fc = 8078e3;
+var Uc = 8078001;
+var QF = 8078002;
+var e5 = 8078003;
+var r5 = 8078004;
+var a5 = 8078005;
+var t5 = 8078006;
+var n5 = 8078007;
+var Bc = 8078008;
+var o5 = 8078009;
+var zc = 8078010;
+var Hc = 8078011;
+var i5 = 8078012;
+var c5 = 8078013;
+var l5 = 8078014;
+var s5 = 8078015;
+var u5 = 8078016;
+var d5 = 8078017;
+var f5 = 8078018;
+var g5 = 8078019;
+var m5 = 8078020;
+var y5 = 8078021;
+var Mt = 8078022;
+var A5 = 8078023;
+var p5 = 8078024;
+var P5 = 8078025;
+var C5 = 809e4;
+var b5 = 8090001;
+var v5 = 8090002;
+var S5 = 8090003;
+var R5 = 8090004;
+var I5 = 8090005;
+var h5 = 8090006;
+var D5 = 8090007;
+var w5 = 8090008;
+var T5 = 8090009;
+var V5 = 8090010;
+var W5 = 8090011;
+var E5 = 8090012;
+var M5 = 81e5;
+var _5 = 8100001;
+var x5 = 8100002;
+var N5 = 8100003;
+var O5 = 819e4;
+var k5 = 8190001;
+var L5 = 8190002;
+var F5 = 8190003;
+var U5 = 8190004;
+var B5 = 85e5;
+var z5 = 8500001;
+var H5 = 8500002;
+var G5 = 8500003;
+var j5 = 8500004;
+var Y5 = 8500005;
+var X5 = 8500006;
+var $5 = 89e5;
+var K5 = 8900001;
+var J5 = 8900002;
+var q5 = 99e5;
+var Z5 = 9900001;
+var Q5 = 9900002;
+var eU = 9900003;
+var rU = 9900004;
+var aU = 9900005;
+var tU = 9900006;
+function Gc(e6) {
+  return Array.isArray(e6) ? "%5B" + e6.map(Gc).join(
     "%2C%20"
     /* ", " */
   ) + /* "]" */
-  "%5D" : typeof e5 == "bigint" ? `${e5}n` : encodeURIComponent(
+  "%5D" : typeof e6 == "bigint" ? `${e6}n` : encodeURIComponent(
     String(
-      e5 != null && Object.getPrototypeOf(e5) === null ? (
+      e6 != null && Object.getPrototypeOf(e6) === null ? (
         // Plain objects with no prototype don't have a `toString` method.
         // Convert them before stringifying them.
-        { ...e5 }
-      ) : e5
+        { ...e6 }
+      ) : e6
     )
   );
 }
-function FF([e5, t]) {
-  return `${e5}=${zc(t)}`;
+function nU([e6, t]) {
+  return `${e6}=${Gc(t)}`;
 }
-function UF(e5) {
-  const t = Object.entries(e5).map(FF).join("&");
+function oU(e6) {
+  const t = Object.entries(e6).map(nU).join("&");
   return btoa(t);
 }
-var BF = {
-  [tk]: "Account not found at address: $address",
-  [ck]: "Not all accounts were decoded. Encoded accounts found at addresses: $addresses.",
-  [ik]: "Expected decoded account at address: $address",
-  [ok]: "Failed to decode account data at address: $address",
-  [nk]: "Accounts not found at addresses: $addresses",
-  [ek]: "Unable to find a viable program address bump seed.",
-  [X6]: "$putativeAddress is not a base58-encoded address.",
-  [j6]: "Expected base58 encoded address to decode to a byte array of length 32. Actual length: $actualLength.",
-  [$6]: "The `CryptoKey` must be an `Ed25519` public key.",
-  [ak]: "$putativeOffCurveAddress is not a base58-encoded off-curve address.",
-  [Q6]: "Invalid seeds; point must fall off the Ed25519 curve.",
-  [K6]: "Expected given program derived address to have the following format: [Address, ProgramDerivedAddressBump].",
-  [q6]: "A maximum of $maxSeeds seeds, including the bump seed, may be supplied when creating an address. Received: $actual.",
-  [Z6]: "The seed at index $index with length $actual exceeds the maximum length of $maxSeedLength bytes.",
-  [J6]: "Expected program derived address bump to be in the range [0, 255], got: $bump.",
-  [rk]: "Program address cannot end with PDA marker.",
-  [Y6]: "Expected base58-encoded address string of length in the range [32, 44]. Actual length: $actualLength.",
-  [f6]: "Expected base58-encoded blockhash string of length in the range [32, 44]. Actual length: $actualLength.",
-  [s6]: "The network has progressed past the last block for which this transaction could have been committed.",
-  [kc]: "Codec [$codecDescription] cannot decode empty byte arrays.",
-  [Wt]: "Enum codec cannot use lexical values [$stringValues] as discriminators. Either remove all lexical values or set `useValuesAsDiscriminators` to `false`.",
-  [KL]: "Sentinel [$hexSentinel] must not be present in encoded bytes [$hexEncodedBytes].",
-  [kL]: "Encoder and decoder must have the same fixed size, got [$encoderFixedSize] and [$decoderFixedSize].",
-  [LL]: "Encoder and decoder must have the same max size, got [$encoderMaxSize] and [$decoderMaxSize].",
-  [NL]: "Encoder and decoder must either both be fixed-size or variable-size.",
-  [Fc]: "Enum discriminator out of range. Expected a number in [$formattedValidDiscriminators], got $discriminator.",
-  [xL]: "Expected a fixed-size codec, got a variable-size one.",
-  [zL]: "Codec [$codecDescription] expected a positive byte length, got $bytesLength.",
-  [OL]: "Expected a variable-size codec, got a fixed-size one.",
-  [$L]: "Codec [$codecDescription] expected zero-value [$hexZeroValue] to have the same size as the provided fixed-size item [$expectedSize bytes].",
-  [Lc]: "Codec [$codecDescription] expected $expected bytes, got $bytesLength.",
-  [XL]: "Expected byte array constant [$hexConstant] to be present in data [$hexData] at offset [$offset].",
-  [UL]: "Invalid discriminated union variant. Expected one of [$variants], got $value.",
-  [Uc]: "Invalid enum variant. Expected one of [$stringValues] or a number in [$formattedNumericalValues], got $variant.",
-  [GL]: "Invalid literal union variant. Expected one of [$variants], got $value.",
-  [FL]: "Expected [$codecDescription] to have $expected items, got $actual.",
-  [BL]: "Invalid value $value for base $base with alphabet $alphabet.",
-  [jL]: "Literal union discriminator out of range. Expected a number between $minRange and $maxRange, got $discriminator.",
-  [Bc]: "Codec [$codecDescription] expected number to be in the range [$min, $max], got $value.",
-  [HL]: "Codec [$codecDescription] expected offset to be in the range [0, $bytesLength], got $offset.",
-  [JL]: "Expected sentinel [$hexSentinel] to be present in decoded bytes [$hexDecodedBytes].",
-  [YL]: "Union variant out of range. Expected an index between $minRange and $maxRange, got $variant.",
-  [qL]: "This decoder expected a byte array of exactly $expectedLength bytes, but $numExcessBytes unexpected excess bytes remained after decoding. Are you sure that you have chosen the correct decoder for this data?",
-  [ZL]: "Invalid pattern match value. The provided value does not match any of the specified patterns.",
-  [QL]: "Invalid pattern match bytes. The provided byte array does not match any of the specified patterns.",
-  [Ak]: "No random values implementation could be found.",
-  [b6]: "Failed to send transaction$causeMessage",
-  [C6]: "Failed to send transactions$causeMessages",
-  [cF]: "Fixed-point operation `$operation` of kind `$kind` overflowed. Expected a raw bigint in [$min, $max], got $result.",
-  [sF]: "Fixed-point division by zero for value of kind `$kind` ($signedness, $totalBits bits).",
-  [tF]: "`fractionalBits` ($fractionalBits) must not exceed `totalBits` ($totalBits).",
-  [aF]: "Invalid `decimals`. Expected a non-negative integer, got $decimals.",
-  [rF]: "Invalid `fractionalBits`. Expected a non-negative integer, got $fractionalBits.",
-  [oF]: "Invalid string `$input` for fixed-point value of kind `$kind`.",
-  [eF]: "Invalid `totalBits`. Expected a positive integer, got $totalBits.",
-  [iF]: "Invalid ratio $numerator/$denominator for fixed-point value of kind `$kind`. Denominator must be non-zero.",
-  [dF]: "Fixed-point value of kind `$kind` has a malformed `raw` field. Expected a bigint, got `$raw`.",
-  [lF]: "Fixed-point `$operation` operation expected $expectedKind ($expectedSignedness, $expectedTotalBits bits, $expectedScale $expectedScaleLabel); got $actualKind ($actualSignedness, $actualTotalBits bits, $actualScale $actualScaleLabel).",
-  [uF]: "Fixed-point operation `$operation` of kind `$kind` cannot be performed exactly; pass a rounding mode other than `strict` to allow a rounded result.",
-  [fF]: "Fixed-point codec of kind `$kind` requires `totalBits` to be a multiple of 8; got $totalBits.",
-  [nF]: "Fixed-point value of kind `$kind` is out of range for $signedness $totalBits-bit storage. Expected a raw bigint in [$min, $max], got $raw.",
-  [Ik]: "Filesystem operation `$operation` is not supported in this environment.",
-  [Nk]: "Instruction requires an uninitialized account",
-  [Jk]: "Instruction tries to borrow reference for an account which is already borrowed",
-  [qk]: "Instruction left account with an outstanding borrowed reference",
-  [$k]: "Program other than the account's owner changed the size of the account data",
-  [Mk]: "Account data too small for instruction",
-  [Kk]: "Instruction expected an executable account",
-  [b4]: "An account does not have enough lamports to be rent-exempt",
-  [v4]: "Program arithmetic overflowed",
-  [P4]: "Failed to serialize or deserialize account data",
-  [T4]: "Builtin programs must consume compute units",
-  [o4]: "Cross-program invocation call depth too deep",
-  [d4]: "Computational budget exceeded",
-  [Qk]: "Custom program error: #$code",
-  [Gk]: "Instruction contains duplicate accounts",
-  [Zk]: "Instruction modifications of multiply-passed account differ",
-  [t4]: "Executable accounts must be rent exempt",
-  [r4]: "Instruction changed executable accounts data",
-  [a4]: "Instruction changed the balance of an executable account",
-  [jk]: "Instruction changed executable bit of an account",
-  [Bk]: "Instruction modified data of an account it does not own",
-  [Uk]: "Instruction spent from the balance of an account it does not own",
-  [wk]: "Generic instruction error",
-  [R4]: "Provided owner is not allowed",
-  [A4]: "Account is immutable",
-  [p4]: "Incorrect authority provided",
-  [xk]: "Incorrect program id for instruction",
-  [_k]: "Insufficient funds for instruction",
-  [Ek]: "Invalid account data for instruction",
-  [C4]: "Invalid account owner",
-  [Vk]: "Invalid program argument",
-  [e4]: "Program returned invalid error code",
-  [Wk]: "Invalid instruction data",
-  [u4]: "Failed to reallocate account data",
-  [s4]: "Provided seeds do not result in a valid address",
-  [I4]: "Accounts data allocations exceeded the maximum allowed per transaction",
-  [h4]: "Max accounts exceeded",
-  [D4]: "Max instruction trace length exceeded",
-  [l4]: "Length of the seed is too long for address generation",
-  [i4]: "An account required by the instruction is missing",
-  [Ok]: "Missing required signature for instruction",
-  [Fk]: "Instruction illegally modified the program id of an account",
-  [Xk]: "Insufficient account keys for instruction",
-  [f4]: "Cross-program invocation with unauthorized signer or writable account",
-  [g4]: "Failed to create program execution environment",
-  [y4]: "Program failed to compile",
-  [m4]: "Program failed to complete",
-  [Hk]: "Instruction modified data of a read-only account",
-  [zk]: "Instruction changed the balance of a read-only account",
-  [c4]: "Cross-program invocation reentrancy not allowed for this instruction",
-  [Yk]: "Instruction modified rent epoch of an account",
-  [Lk]: "Sum of account balances before and after instruction do not match",
-  [kk]: "Instruction requires an initialized account",
-  [ct]: "The instruction failed with the error: $errorName",
-  [n4]: "Unsupported program id",
-  [S4]: "Unsupported sysvar",
-  [kF]: "Invalid instruction plan kind: $kind.",
-  [DL]: "The provided instruction plan is empty.",
-  [VL]: "No failed transaction plan result was found in the provided transaction plan result.",
-  [wL]: "This transaction plan executor does not support non-divisible sequential plans. To support them, you may create your own executor such that multi-transaction atomicity is preserved \u2014 e.g. by targetting RPCs that support transaction bundles.",
-  [TL]: "The provided transaction plan failed to execute. See the `transactionPlanResult` attribute for more details. Note that the `cause` property is deprecated, and a future version will not set it.",
-  [IL]: "The provided message has insufficient capacity to accommodate the next instruction(s) in this plan. Expected at least $numBytesRequired free byte(s), got $numFreeBytes byte(s).",
-  [LF]: "Invalid transaction plan kind: $kind.",
-  [hL]: "No more instructions to pack; the message packer has completed the instruction plan.",
-  [WL]: "Unexpected instruction plan. Expected $expectedKind plan, got $actualKind plan.",
-  [EL]: "Unexpected transaction plan. Expected $expectedKind plan, got $actualKind plan.",
-  [ML]: "Unexpected transaction plan result. Expected $expectedKind plan, got $actualKind plan.",
-  [_L]: "Expected a successful transaction plan result. I.e. there is at least one failed or cancelled transaction in the plan.",
-  [hk]: "The instruction does not have any accounts.",
-  [Dk]: "The instruction does not have any data.",
-  [Tk]: "Expected instruction to have progress address $expectedProgramAddress, got $actualProgramAddress.",
-  [g6]: "Expected base58 encoded blockhash to decode to a byte array of length 32. Actual length: $actualLength.",
-  [u6]: "The nonce `$expectedNonceValue` is no longer valid. It has advanced to `$actualNonceValue`",
-  [xF]: "Invariant violation: Found no abortable iterable cache entry for key `$cacheKey`. It should be impossible to hit this error; please file an issue at https://sola.na/web3invariant",
-  [NF]: "Invariant violation: This data publisher does not publish to the channel named `$channelName`. Supported channels include $supportedChannelNames.",
-  [_F]: "Invariant violation: WebSocket message iterator state is corrupt; iterated without first resolving existing message promise. It should be impossible to hit this error; please file an issue at https://sola.na/web3invariant",
-  [MF]: "Invariant violation: WebSocket message iterator is missing state storage. It should be impossible to hit this error; please file an issue at https://sola.na/web3invariant",
-  [OF]: "Invariant violation: Switch statement non-exhaustive. Received unexpected value `$unexpectedValue`. It should be impossible to hit this error; please file an issue at https://sola.na/web3invariant",
-  [S6]: "JSON-RPC error: Internal JSON-RPC error ($__serverMessage)",
-  [R6]: "JSON-RPC error: Invalid method parameter(s) ($__serverMessage)",
-  [h6]: "JSON-RPC error: The JSON sent is not a valid `Request` object ($__serverMessage)",
-  [I6]: "JSON-RPC error: The method does not exist / is not available ($__serverMessage)",
-  [v6]: "JSON-RPC error: An error occurred on the server while parsing the JSON text ($__serverMessage)",
-  [_6]: "$__serverMessage",
-  [G6]: "$__serverMessage",
-  [B6]: "$__serverMessage",
-  [E6]: "$__serverMessage",
-  [w6]: "Epoch rewards period still active at slot $slot",
-  [O6]: "$__serverMessage",
-  [N6]: "$__serverMessage",
-  [D6]: "Failed to query long-term storage; please try again",
-  [V6]: "Minimum context slot has not been reached",
-  [U6]: "Node is unhealthy; behind by $numSlotsBehind slots",
-  [k6]: "No snapshot",
-  [H6]: "Transaction simulation failed",
-  [T6]: "Rewards cannot be found because slot $slot is not the epoch boundary. This may be due to gap in the queried node's local ledger or long-term storage",
-  [L6]: "$__serverMessage",
-  [x6]: "Transaction history is not available from this node",
-  [F6]: "$__serverMessage",
-  [M6]: "Transaction signature length mismatch",
-  [z6]: "Transaction signature verification failure",
-  [W6]: "$__serverMessage",
-  [Sk]: "The grind regex `/$source/` contains the character `$character`, which is not in the base58 alphabet and can never match a Solana address.",
-  [pk]: "Key pair bytes must be of length 64, got $byteLength.",
-  [Pk]: "Expected private key bytes with length 32. Actual length: $actualLength.",
-  [bk]: "Expected base58-encoded signature to decode to a byte array of length 64. Actual length: $actualLength.",
-  [vk]: "The provided private key does not match the provided public key.",
-  [Ck]: "Expected base58-encoded signature string of length in the range [64, 88]. Actual length: $actualLength.",
-  [Rk]: "Writing a key pair to disk is not supported in this environment.",
-  [m6]: "Lamports value must be in the range [0, 2e64-1]",
-  [y6]: "`$value` cannot be parsed as a `BigInt`",
-  [P6]: "$message",
-  [A6]: "`$value` cannot be parsed as a `Number`",
-  [d6]: "No nonce account could be found at address `$nonceAccountAddress`",
-  [G4]: "Expected base58 encoded application domain to decode to a byte array of length 32. Actual length: $actualLength.",
-  [e7]: "Attempted to sign an offchain message with an address that is not a signer for it",
-  [H4]: "Expected base58-encoded application domain string of length in the range [32, 44]. Actual length: $actualLength.",
-  [Q4]: "The signer addresses in this offchain message envelope do not match the list of required signers in the message preamble. These unexpected signers were present in the envelope: `[$unexpectedSigners]`. These required signers were missing from the envelope `[$missingSigners]`.",
-  [B4]: "The message body provided has a byte-length of $actualBytes. The maximum allowable byte-length is $maxBytes",
-  [$4]: "Expected message format $expectedMessageFormat, got $actualMessageFormat",
-  [K4]: "The message length specified in the message preamble is $specifiedLength bytes. The actual length of the message is $actualLength bytes.",
-  [J4]: "Offchain message content must be non-empty",
-  [Y4]: "Offchain message must specify the address of at least one required signer",
-  [q4]: "Offchain message envelope must reserve space for at least one signature",
-  [j4]: "The offchain message preamble specifies $numRequiredSignatures required signature(s), got $signaturesLength.",
-  [a7]: "The signatories of this offchain message must be listed in lexicographical order",
-  [t7]: "An address must be listed no more than once among the signatories of an offchain message",
-  [Z4]: "Offchain message is missing signatures for addresses: $addresses.",
-  [n7]: "Offchain message signature verification failed. Signature mismatch for required signatories [$signatoriesWithInvalidSignatures]. Missing signatures for signatories [$signatoriesWithMissingSignatures]",
-  [z4]: "The message body provided contains characters whose codes fall outside the allowed range. In order to ensure clear-signing compatiblity with hardware wallets, the message may only contain line feeds and characters in the range [\\x20-\\x7e].",
-  [r7]: "Expected offchain message version $expectedVersion. Got $actualVersion.",
-  [X4]: "This version of Kit does not support decoding offchain messages with version $unsupportedVersion. The current max supported version is 0.",
-  [wF]: "The provided account could not be identified as an account from the $programName program.",
-  [IF]: "The provided instruction could not be identified as an instruction from the $programName program.",
-  [SF]: "The provided instruction is missing some accounts. Expected at least $expectedAccountMetas account(s), got $actualAccountMetas.",
-  [DF]: "Expected resolved instruction input '$inputName' to be non-null.",
-  [hF]: "Expected resolved instruction input '$inputName' to be of type `$expectedType`.",
-  [TF]: "Unrecognized account type '$accountType' for the $programName program.",
-  [RF]: "Unrecognized instruction type '$instructionType' for the $programName program.",
-  [pF]: "The notification name must end in 'Notifications' and the API must supply a subscription plan creator function for the notification '$notificationName'.",
-  [bF]: "WebSocket was closed before payload could be added to the send buffer",
-  [CF]: "WebSocket connection closed",
-  [vF]: "WebSocket failed to connect",
-  [PF]: "Failed to obtain a subscription id from the server",
-  [AF]: "Could not find an API plan for RPC method: `$method`",
-  [gF]: "The $argumentLabel argument to the `$methodName` RPC method$optionalPathLabel was `$value`. This number is unsafe for use with the Solana JSON-RPC because it exceeds `Number.MAX_SAFE_INTEGER`.",
-  [yF]: "HTTP error ($statusCode): $message",
-  [mF]: "HTTP header(s) forbidden: $headers. Learn more at https://developer.mozilla.org/en-US/docs/Glossary/Forbidden_header_name.",
-  [w4]: "Multiple distinct signers were identified for address `$address`. Please ensure that you are using the same signer instance for each address.",
-  [V4]: "The provided value does not implement the `KeyPairSigner` interface",
-  [E4]: "The provided value does not implement the `MessageModifyingSigner` interface",
-  [M4]: "The provided value does not implement the `MessagePartialSigner` interface",
-  [W4]: "The provided value does not implement any of the `MessageSigner` interfaces",
-  [x4]: "The provided value does not implement the `TransactionModifyingSigner` interface",
-  [O4]: "The provided value does not implement the `TransactionPartialSigner` interface",
-  [N4]: "The provided value does not implement the `TransactionSendingSigner` interface",
-  [_4]: "The provided value does not implement any of the `TransactionSigner` interfaces",
-  [k4]: "More than one `TransactionSendingSigner` was identified.",
-  [L4]: "No `TransactionSendingSigner` was identified. Please provide a valid `TransactionWithSingleSendingSigner` transaction.",
-  [U4]: "The wallet account $address cannot be used to create a transaction signer because it does not implement either the `solana:signTransaction` or `solana:signAndSendTransaction` feature. At least one of these features is required. The account supports the following features: $supportedFeatures.",
-  [F4]: "Wallet account signers do not support signing multiple messages/transactions in a single operation",
-  [yk]: "Cannot export a non-extractable key.",
-  [sk]: "No digest implementation could be found.",
-  [lk]: "Cryptographic operations are only allowed in secure browser contexts. Read more here: https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts.",
-  [uk]: `This runtime does not support the generation of Ed25519 key pairs.
+var iU = {
+  [Sk]: "Account not found at address: $address",
+  [Dk]: "Not all accounts were decoded. Encoded accounts found at addresses: $addresses.",
+  [hk]: "Expected decoded account at address: $address",
+  [Ik]: "Failed to decode account data at address: $address",
+  [Rk]: "Accounts not found at addresses: $addresses",
+  [Ck]: "Unable to find a viable program address bump seed.",
+  [fk]: "$putativeAddress is not a base58-encoded address.",
+  [uk]: "Expected base58 encoded address to decode to a byte array of length 32. Actual length: $actualLength.",
+  [gk]: "The `CryptoKey` must be an `Ed25519` public key.",
+  [vk]: "$putativeOffCurveAddress is not a base58-encoded off-curve address.",
+  [Pk]: "Invalid seeds; point must fall off the Ed25519 curve.",
+  [mk]: "Expected given program derived address to have the following format: [Address, ProgramDerivedAddressBump].",
+  [Ak]: "A maximum of $maxSeeds seeds, including the bump seed, may be supplied when creating an address. Received: $actual.",
+  [pk]: "The seed at index $index with length $actual exceeds the maximum length of $maxSeedLength bytes.",
+  [yk]: "Expected program derived address bump to be in the range [0, 255], got: $bump.",
+  [bk]: "Program address cannot end with PDA marker.",
+  [dk]: "Expected base58-encoded address string of length in the range [32, 44]. Actual length: $actualLength.",
+  [E4]: "Expected base58-encoded blockhash string of length in the range [32, 44]. Actual length: $actualLength.",
+  [T4]: "The network has progressed past the last block for which this transaction could have been committed.",
+  [Fc]: "Codec [$codecDescription] cannot decode empty byte arrays.",
+  [Mt]: "Enum codec cannot use lexical values [$stringValues] as discriminators. Either remove all lexical values or set `useValuesAsDiscriminators` to `false`.",
+  [m5]: "Sentinel [$hexSentinel] must not be present in encoded bytes [$hexEncodedBytes].",
+  [a5]: "Encoder and decoder must have the same fixed size, got [$encoderFixedSize] and [$decoderFixedSize].",
+  [t5]: "Encoder and decoder must have the same max size, got [$encoderMaxSize] and [$decoderMaxSize].",
+  [r5]: "Encoder and decoder must either both be fixed-size or variable-size.",
+  [Bc]: "Enum discriminator out of range. Expected a number in [$formattedValidDiscriminators], got $discriminator.",
+  [QF]: "Expected a fixed-size codec, got a variable-size one.",
+  [c5]: "Codec [$codecDescription] expected a positive byte length, got $bytesLength.",
+  [e5]: "Expected a variable-size codec, got a fixed-size one.",
+  [g5]: "Codec [$codecDescription] expected zero-value [$hexZeroValue] to have the same size as the provided fixed-size item [$expectedSize bytes].",
+  [Uc]: "Codec [$codecDescription] expected $expected bytes, got $bytesLength.",
+  [f5]: "Expected byte array constant [$hexConstant] to be present in data [$hexData] at offset [$offset].",
+  [o5]: "Invalid discriminated union variant. Expected one of [$variants], got $value.",
+  [zc]: "Invalid enum variant. Expected one of [$stringValues] or a number in [$formattedNumericalValues], got $variant.",
+  [s5]: "Invalid literal union variant. Expected one of [$variants], got $value.",
+  [n5]: "Expected [$codecDescription] to have $expected items, got $actual.",
+  [i5]: "Invalid value $value for base $base with alphabet $alphabet.",
+  [u5]: "Literal union discriminator out of range. Expected a number between $minRange and $maxRange, got $discriminator.",
+  [Hc]: "Codec [$codecDescription] expected number to be in the range [$min, $max], got $value.",
+  [l5]: "Codec [$codecDescription] expected offset to be in the range [0, $bytesLength], got $offset.",
+  [y5]: "Expected sentinel [$hexSentinel] to be present in decoded bytes [$hexDecodedBytes].",
+  [d5]: "Union variant out of range. Expected an index between $minRange and $maxRange, got $variant.",
+  [A5]: "This decoder expected a byte array of exactly $expectedLength bytes, but $numExcessBytes unexpected excess bytes remained after decoding. Are you sure that you have chosen the correct decoder for this data?",
+  [p5]: "Invalid pattern match value. The provided value does not match any of the specified patterns.",
+  [P5]: "Invalid pattern match bytes. The provided byte array does not match any of the specified patterns.",
+  [Nk]: "No random values implementation could be found.",
+  [L4]: "Failed to send transaction$causeMessage",
+  [F4]: "Failed to send transactions$causeMessages",
+  [D5]: "Fixed-point operation `$operation` of kind `$kind` overflowed. Expected a raw bigint in [$min, $max], got $result.",
+  [T5]: "Fixed-point division by zero for value of kind `$kind` ($signedness, $totalBits bits).",
+  [S5]: "`fractionalBits` ($fractionalBits) must not exceed `totalBits` ($totalBits).",
+  [v5]: "Invalid `decimals`. Expected a non-negative integer, got $decimals.",
+  [b5]: "Invalid `fractionalBits`. Expected a non-negative integer, got $fractionalBits.",
+  [I5]: "Invalid string `$input` for fixed-point value of kind `$kind`.",
+  [C5]: "Invalid `totalBits`. Expected a positive integer, got $totalBits.",
+  [h5]: "Invalid ratio $numerator/$denominator for fixed-point value of kind `$kind`. Denominator must be non-zero.",
+  [W5]: "Fixed-point value of kind `$kind` has a malformed `raw` field. Expected a bigint, got `$raw`.",
+  [w5]: "Fixed-point `$operation` operation expected $expectedKind ($expectedSignedness, $expectedTotalBits bits, $expectedScale $expectedScaleLabel); got $actualKind ($actualSignedness, $actualTotalBits bits, $actualScale $actualScaleLabel).",
+  [V5]: "Fixed-point operation `$operation` of kind `$kind` cannot be performed exactly; pass a rounding mode other than `strict` to allow a rounded result.",
+  [E5]: "Fixed-point codec of kind `$kind` requires `totalBits` to be a multiple of 8; got $totalBits.",
+  [R5]: "Fixed-point value of kind `$kind` is out of range for $signedness $totalBits-bit storage. Expected a raw bigint in [$min, $max], got $raw.",
+  [Hk]: "Filesystem operation `$operation` is not supported in this environment.",
+  [r7]: "Instruction requires an uninitialized account",
+  [y7]: "Instruction tries to borrow reference for an account which is already borrowed",
+  [A7]: "Instruction left account with an outstanding borrowed reference",
+  [g7]: "Program other than the account's owner changed the size of the account data",
+  [qk]: "Account data too small for instruction",
+  [m7]: "Instruction expected an executable account",
+  [L7]: "An account does not have enough lamports to be rent-exempt",
+  [U7]: "Program arithmetic overflowed",
+  [k7]: "Failed to serialize or deserialize account data",
+  [Y7]: "Builtin programs must consume compute units",
+  [I7]: "Cross-program invocation call depth too deep",
+  [W7]: "Computational budget exceeded",
+  [P7]: "Custom program error: #$code",
+  [s7]: "Instruction contains duplicate accounts",
+  [p7]: "Instruction modifications of multiply-passed account differ",
+  [S7]: "Executable accounts must be rent exempt",
+  [b7]: "Instruction changed executable accounts data",
+  [v7]: "Instruction changed the balance of an executable account",
+  [u7]: "Instruction changed executable bit of an account",
+  [i7]: "Instruction modified data of an account it does not own",
+  [o7]: "Instruction spent from the balance of an account it does not own",
+  [Xk]: "Generic instruction error",
+  [z7]: "Provided owner is not allowed",
+  [N7]: "Account is immutable",
+  [O7]: "Incorrect authority provided",
+  [Qk]: "Incorrect program id for instruction",
+  [Zk]: "Insufficient funds for instruction",
+  [Jk]: "Invalid account data for instruction",
+  [F7]: "Invalid account owner",
+  [$k]: "Invalid program argument",
+  [C7]: "Program returned invalid error code",
+  [Kk]: "Invalid instruction data",
+  [V7]: "Failed to reallocate account data",
+  [T7]: "Provided seeds do not result in a valid address",
+  [H7]: "Accounts data allocations exceeded the maximum allowed per transaction",
+  [G7]: "Max accounts exceeded",
+  [j7]: "Max instruction trace length exceeded",
+  [w7]: "Length of the seed is too long for address generation",
+  [h7]: "An account required by the instruction is missing",
+  [e7]: "Missing required signature for instruction",
+  [n7]: "Instruction illegally modified the program id of an account",
+  [f7]: "Insufficient account keys for instruction",
+  [E7]: "Cross-program invocation with unauthorized signer or writable account",
+  [M7]: "Failed to create program execution environment",
+  [x7]: "Program failed to compile",
+  [_7]: "Program failed to complete",
+  [l7]: "Instruction modified data of a read-only account",
+  [c7]: "Instruction changed the balance of a read-only account",
+  [D7]: "Cross-program invocation reentrancy not allowed for this instruction",
+  [d7]: "Instruction modified rent epoch of an account",
+  [t7]: "Sum of account balances before and after instruction do not match",
+  [a7]: "Instruction requires an initialized account",
+  [st]: "The instruction failed with the error: $errorName",
+  [R7]: "Unsupported program id",
+  [B7]: "Unsupported sysvar",
+  [aU]: "Invalid instruction plan kind: $kind.",
+  [jF]: "The provided instruction plan is empty.",
+  [$F]: "No failed transaction plan result was found in the provided transaction plan result.",
+  [XF]: "This transaction plan executor does not support non-divisible sequential plans. To support them, you may create your own executor such that multi-transaction atomicity is preserved \u2014 e.g. by targetting RPCs that support transaction bundles.",
+  [YF]: "The provided transaction plan failed to execute. See the `transactionPlanResult` attribute for more details. Note that the `cause` property is deprecated, and a future version will not set it.",
+  [HF]: "The provided message has insufficient capacity to accommodate the next instruction(s) in this plan. Expected at least $numBytesRequired free byte(s), got $numFreeBytes byte(s).",
+  [tU]: "Invalid transaction plan kind: $kind.",
+  [GF]: "No more instructions to pack; the message packer has completed the instruction plan.",
+  [KF]: "Unexpected instruction plan. Expected $expectedKind plan, got $actualKind plan.",
+  [JF]: "Unexpected transaction plan. Expected $expectedKind plan, got $actualKind plan.",
+  [qF]: "Unexpected transaction plan result. Expected $expectedKind plan, got $actualKind plan.",
+  [ZF]: "Expected a successful transaction plan result. I.e. there is at least one failed or cancelled transaction in the plan.",
+  [Gk]: "The instruction does not have any accounts.",
+  [jk]: "The instruction does not have any data.",
+  [Yk]: "Expected instruction to have progress address $expectedProgramAddress, got $actualProgramAddress.",
+  [M4]: "Expected base58 encoded blockhash to decode to a byte array of length 32. Actual length: $actualLength.",
+  [V4]: "The nonce `$expectedNonceValue` is no longer valid. It has advanced to `$actualNonceValue`",
+  [Q5]: "Invariant violation: Found no abortable iterable cache entry for key `$cacheKey`. It should be impossible to hit this error; please file an issue at https://sola.na/web3invariant",
+  [rU]: "Invariant violation: This data publisher does not publish to the channel named `$channelName`. Supported channels include $supportedChannelNames.",
+  [Z5]: "Invariant violation: WebSocket message iterator state is corrupt; iterated without first resolving existing message promise. It should be impossible to hit this error; please file an issue at https://sola.na/web3invariant",
+  [q5]: "Invariant violation: WebSocket message iterator is missing state storage. It should be impossible to hit this error; please file an issue at https://sola.na/web3invariant",
+  [eU]: "Invariant violation: Switch statement non-exhaustive. Received unexpected value `$unexpectedValue`. It should be impossible to hit this error; please file an issue at https://sola.na/web3invariant",
+  [B4]: "JSON-RPC error: Internal JSON-RPC error ($__serverMessage)",
+  [z4]: "JSON-RPC error: Invalid method parameter(s) ($__serverMessage)",
+  [G4]: "JSON-RPC error: The JSON sent is not a valid `Request` object ($__serverMessage)",
+  [H4]: "JSON-RPC error: The method does not exist / is not available ($__serverMessage)",
+  [U4]: "JSON-RPC error: An error occurred on the server while parsing the JSON text ($__serverMessage)",
+  [Z4]: "$__serverMessage",
+  [sk]: "$__serverMessage",
+  [ik]: "$__serverMessage",
+  [J4]: "$__serverMessage",
+  [X4]: "Epoch rewards period still active at slot $slot",
+  [ek]: "$__serverMessage",
+  [rk]: "$__serverMessage",
+  [j4]: "Failed to query long-term storage; please try again",
+  [$4]: "Minimum context slot has not been reached",
+  [ok]: "Node is unhealthy; behind by $numSlotsBehind slots",
+  [ak]: "No snapshot",
+  [lk]: "Transaction simulation failed",
+  [Y4]: "Rewards cannot be found because slot $slot is not the epoch boundary. This may be due to gap in the queried node's local ledger or long-term storage",
+  [tk]: "$__serverMessage",
+  [Q4]: "Transaction history is not available from this node",
+  [nk]: "$__serverMessage",
+  [q4]: "Transaction signature length mismatch",
+  [ck]: "Transaction signature verification failure",
+  [K4]: "$__serverMessage",
+  [Bk]: "The grind regex `/$source/` contains the character `$character`, which is not in the base58 alphabet and can never match a Solana address.",
+  [Ok]: "Key pair bytes must be of length 64, got $byteLength.",
+  [kk]: "Expected private key bytes with length 32. Actual length: $actualLength.",
+  [Lk]: "Expected base58-encoded signature to decode to a byte array of length 64. Actual length: $actualLength.",
+  [Uk]: "The provided private key does not match the provided public key.",
+  [Fk]: "Expected base58-encoded signature string of length in the range [64, 88]. Actual length: $actualLength.",
+  [zk]: "Writing a key pair to disk is not supported in this environment.",
+  [_4]: "Lamports value must be in the range [0, 2e64-1]",
+  [x4]: "`$value` cannot be parsed as a `BigInt`",
+  [k4]: "$message",
+  [N4]: "`$value` cannot be parsed as a `Number`",
+  [W4]: "No nonce account could be found at address `$nonceAccountAddress`",
+  [sL]: "Expected base58 encoded application domain to decode to a byte array of length 32. Actual length: $actualLength.",
+  [CL]: "Attempted to sign an offchain message with an address that is not a signer for it",
+  [lL]: "Expected base58-encoded application domain string of length in the range [32, 44]. Actual length: $actualLength.",
+  [PL]: "The signer addresses in this offchain message envelope do not match the list of required signers in the message preamble. These unexpected signers were present in the envelope: `[$unexpectedSigners]`. These required signers were missing from the envelope `[$missingSigners]`.",
+  [iL]: "The message body provided has a byte-length of $actualBytes. The maximum allowable byte-length is $maxBytes",
+  [gL]: "Expected message format $expectedMessageFormat, got $actualMessageFormat",
+  [mL]: "The message length specified in the message preamble is $specifiedLength bytes. The actual length of the message is $actualLength bytes.",
+  [yL]: "Offchain message content must be non-empty",
+  [dL]: "Offchain message must specify the address of at least one required signer",
+  [AL]: "Offchain message envelope must reserve space for at least one signature",
+  [uL]: "The offchain message preamble specifies $numRequiredSignatures required signature(s), got $signaturesLength.",
+  [vL]: "The signatories of this offchain message must be listed in lexicographical order",
+  [SL]: "An address must be listed no more than once among the signatories of an offchain message",
+  [pL]: "Offchain message is missing signatures for addresses: $addresses.",
+  [RL]: "Offchain message signature verification failed. Signature mismatch for required signatories [$signatoriesWithInvalidSignatures]. Missing signatures for signatories [$signatoriesWithMissingSignatures]",
+  [cL]: "The message body provided contains characters whose codes fall outside the allowed range. In order to ensure clear-signing compatiblity with hardware wallets, the message may only contain line feeds and characters in the range [\\x20-\\x7e].",
+  [bL]: "Expected offchain message version $expectedVersion. Got $actualVersion.",
+  [fL]: "This version of Kit does not support decoding offchain messages with version $unsupportedVersion. The current max supported version is 0.",
+  [X5]: "The provided account could not be identified as an account from the $programName program.",
+  [H5]: "The provided instruction could not be identified as an instruction from the $programName program.",
+  [B5]: "The provided instruction is missing some accounts. Expected at least $expectedAccountMetas account(s), got $actualAccountMetas.",
+  [j5]: "Expected resolved instruction input '$inputName' to be non-null.",
+  [G5]: "Expected resolved instruction input '$inputName' to be of type `$expectedType`.",
+  [Y5]: "Unrecognized account type '$accountType' for the $programName program.",
+  [z5]: "Unrecognized instruction type '$instructionType' for the $programName program.",
+  [O5]: "The notification name must end in 'Notifications' and the API must supply a subscription plan creator function for the notification '$notificationName'.",
+  [L5]: "WebSocket was closed before payload could be added to the send buffer",
+  [F5]: "WebSocket connection closed",
+  [U5]: "WebSocket failed to connect",
+  [k5]: "Failed to obtain a subscription id from the server",
+  [N5]: "Could not find an API plan for RPC method: `$method`",
+  [M5]: "The $argumentLabel argument to the `$methodName` RPC method$optionalPathLabel was `$value`. This number is unsafe for use with the Solana JSON-RPC because it exceeds `Number.MAX_SAFE_INTEGER`.",
+  [x5]: "HTTP error ($statusCode): $message",
+  [_5]: "HTTP header(s) forbidden: $headers. Learn more at https://developer.mozilla.org/en-US/docs/Glossary/Forbidden_header_name.",
+  [X7]: "Multiple distinct signers were identified for address `$address`. Please ensure that you are using the same signer instance for each address.",
+  [$7]: "The provided value does not implement the `KeyPairSigner` interface",
+  [J7]: "The provided value does not implement the `MessageModifyingSigner` interface",
+  [q7]: "The provided value does not implement the `MessagePartialSigner` interface",
+  [K7]: "The provided value does not implement any of the `MessageSigner` interfaces",
+  [Q7]: "The provided value does not implement the `TransactionModifyingSigner` interface",
+  [eL]: "The provided value does not implement the `TransactionPartialSigner` interface",
+  [rL]: "The provided value does not implement the `TransactionSendingSigner` interface",
+  [Z7]: "The provided value does not implement any of the `TransactionSigner` interfaces",
+  [aL]: "More than one `TransactionSendingSigner` was identified.",
+  [tL]: "No `TransactionSendingSigner` was identified. Please provide a valid `TransactionWithSingleSendingSigner` transaction.",
+  [oL]: "The wallet account $address cannot be used to create a transaction signer because it does not implement either the `solana:signTransaction` or `solana:signAndSendTransaction` feature. At least one of these features is required. The account supports the following features: $supportedFeatures.",
+  [nL]: "Wallet account signers do not support signing multiple messages/transactions in a single operation",
+  [xk]: "Cannot export a non-extractable key.",
+  [Tk]: "No digest implementation could be found.",
+  [wk]: "Cryptographic operations are only allowed in secure browser contexts. Read more here: https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts.",
+  [Vk]: `This runtime does not support the generation of Ed25519 key pairs.
 
 Install @solana/webcrypto-ed25519-polyfill and call its \`install\` function before generating keys in environments that do not support Ed25519.
 
 For a list of runtimes that currently support Ed25519 operations, visit https://github.com/WICG/webcrypto-secure-curves/issues/20.`,
-  [dk]: "No key export implementation could be found.",
-  [fk]: "No key generation implementation could be found.",
-  [gk]: "No signing implementation could be found.",
-  [mk]: "No signature verification implementation could be found.",
-  [p6]: "Timestamp value must be in the range [-(2n ** 63n), (2n ** 63n) - 1]. `$value` given",
-  [tL]: "Transaction processing left an account with an outstanding borrowed reference",
-  [z7]: "Account in use",
-  [H7]: "Account loaded twice",
-  [G7]: "Attempt to debit an account but found no record of a prior credit.",
-  [uL]: "Transaction loads an address table account that doesn't exist",
-  [$7]: "This transaction has already been processed",
-  [K7]: "Blockhash not found",
-  [J7]: "Loader call chain is too deep",
-  [aL]: "Transactions are currently disabled due to cluster maintenance",
-  [pL]: "Transaction contains a duplicate instruction ($index) that is not allowed",
-  [Y7]: "Insufficient funds for fee",
-  [PL]: "Transaction results in an account ($accountIndex) with insufficient funds for rent",
-  [X7]: "This account may not be used to pay transaction fees",
-  [Z7]: "Transaction contains an invalid account reference",
-  [fL]: "Transaction loads an address table account with invalid data",
-  [gL]: "Transaction address table lookup uses an invalid index",
-  [dL]: "Transaction loads an address table account with an invalid owner",
-  [CL]: "LoadedAccountsDataSizeLimit set for transaction must be greater than 0.",
-  [eL]: "This program may not be used for executing instructions",
-  [mL]: "Transaction leaves an account with a lower balance than rent-exempt minimum",
-  [iL]: "Transaction loads a writable account that cannot be written",
-  [bL]: "Transaction exceeded max loaded accounts data size cap",
-  [q7]: "Transaction requires a fee but has no signature present",
-  [j7]: "Attempt to load a program that does not exist",
-  [SL]: "Execution of the program referenced by account at index $accountIndex is temporarily restricted.",
-  [vL]: "ResanitizationNeeded",
-  [rL]: "Transaction failed to sanitize accounts offsets correctly",
-  [Q7]: "Transaction did not pass signature verification",
-  [sL]: "Transaction locked too many accounts",
-  [RL]: "Sum of account balances before and after transaction do not match",
-  [B7]: "The transaction failed with the error `$errorName`",
-  [oL]: "Transaction version is unsupported",
-  [lL]: "Transaction would exceed account data limit within the block",
-  [AL]: "Transaction would exceed total account data limit",
-  [cL]: "Transaction would exceed max account limit within the block",
-  [nL]: "Transaction would exceed max Block Cost Limit",
-  [yL]: "Transaction would exceed max Vote Cost Limit",
-  [C7]: "Attempted to sign a transaction with an address that is not a signer for it",
-  [y7]: "Transaction is missing an address at index: $index.",
-  [v7]: "Transaction has no expected signers therefore it cannot be encoded",
-  [h7]: "Transaction size $transactionSize exceeds limit of $transactionSizeLimit bytes",
-  [c7]: "Transaction does not have a blockhash lifetime",
-  [l7]: "Transaction is not a durable nonce transaction",
-  [u7]: "Contents of these address lookup tables unknown: $lookupTableAddresses",
-  [d7]: "Lookup of address at index $highestRequestedIndex failed for lookup table `$lookupTableAddress`. Highest known index is $highestKnownIndex. The lookup table may have been extended since its contents were retrieved",
-  [g7]: "No fee payer set in CompiledTransaction",
-  [f7]: "Could not find program address at index $index",
-  [R7]: "Failed to estimate the compute unit consumption for this transaction message. This is likely because simulating the transaction failed. Inspect the `cause` property of this error to learn more",
-  [I7]: "Transaction failed when it was simulated in order to estimate the compute unit consumption. The compute unit estimate provided is for a transaction that failed when simulated and may not be representative of the compute units this transaction would consume if successful. Inspect the `cause` property of this error to learn more",
-  [A7]: "Transaction is missing a fee payer.",
-  [p7]: "Could not determine this transaction's signature. Make sure that the transaction has been signed by its fee payer.",
-  [b7]: "Transaction first instruction is not advance nonce account instruction.",
-  [P7]: "Transaction with no instructions cannot be durable nonce transaction.",
-  [o7]: "This transaction includes an address (`$programAddress`) which is both invoked and set as the fee payer. Program addresses may not pay fees",
-  [i7]: "This transaction includes an address (`$programAddress`) which is both invoked and marked writable. Program addresses may not be writable",
-  [S7]: "The transaction message expected the transaction to have $numRequiredSignatures signatures, got $signaturesLength.",
-  [m7]: "Transaction is missing signatures for addresses: $addresses.",
-  [s7]: "Transaction version must be in the range [0, 127]. `$actualVersion` given",
-  [D7]: "This version of Kit does not support decoding transactions with version $unsupportedVersion. The current max supported version is 1.",
-  [T7]: "The transaction has a durable nonce lifetime (with nonce `$nonce`), but the nonce account address is in a lookup table. The lifetime constraint cannot be constructed without fetching the lookup tables for the transaction.",
-  [_7]: "Invalid transaction config mask: $mask. Bits 0 and 1 must match (both set or both unset)",
-  [w7]: "Transaction message bytes are malformed: $messageBytes",
-  [V7]: "Transaction message bytes are empty, so the transaction cannot be encoded",
-  [W7]: "Transaction bytes are empty, so no transaction can be decoded",
-  [E7]: "Transaction version 0 must be encoded with signatures first. This transaction was encoded with first byte $firstByte, which is expected to be a signature count for v0 transactions.",
-  [M7]: "The provided transaction bytes expect that there should be $numExpectedSignatures signatures, but the bytes are not long enough to contain a transaction message with this many signatures. The provided bytes are $transactionBytesLength bytes long.",
-  [x7]: "The transaction has a durable nonce lifetime, but the nonce account index is invalid. Expected a nonce account index less than $numberOfStaticAccounts, got $nonceAccountIndex.",
-  [O7]: "The transaction config value for $configName has the incorrect kind. Expected $expectedKind, got $actualKind.",
-  [N7]: "The transaction does not have the same number of instruction headers and instruction payloads. Got $numInstructionHeaders instruction headers, and $numInstructionPayloads instruction payloads.",
-  [k7]: "Transaction has $actualCount unique signer addresses but the maximum allowed is $maxAllowed",
-  [L7]: "Transaction has $actualCount unique account addresses but the maximum allowed is $maxAllowed",
-  [F7]: "Transaction has $actualCount instructions but the maximum allowed is $maxAllowed",
-  [U7]: "The instruction at index $instructionIndex has $actualCount account references but the maximum allowed is $maxAllowed",
-  [VF]: "Cannot $operation: no wallet connected",
-  [WF]: "No signing wallet connected (status: $status)",
-  [EF]: "Connected wallet does not support signing"
+  [Wk]: "No key export implementation could be found.",
+  [Ek]: "No key generation implementation could be found.",
+  [Mk]: "No signing implementation could be found.",
+  [_k]: "No signature verification implementation could be found.",
+  [O4]: "Timestamp value must be in the range [-(2n ** 63n), (2n ** 63n) - 1]. `$value` given",
+  [SF]: "Transaction processing left an account with an outstanding borrowed reference",
+  [cF]: "Account in use",
+  [lF]: "Account loaded twice",
+  [sF]: "Attempt to debit an account but found no record of a prior credit.",
+  [VF]: "Transaction loads an address table account that doesn't exist",
+  [gF]: "This transaction has already been processed",
+  [mF]: "Blockhash not found",
+  [yF]: "Loader call chain is too deep",
+  [vF]: "Transactions are currently disabled due to cluster maintenance",
+  [OF]: "Transaction contains a duplicate instruction ($index) that is not allowed",
+  [dF]: "Insufficient funds for fee",
+  [kF]: "Transaction results in an account ($accountIndex) with insufficient funds for rent",
+  [fF]: "This account may not be used to pay transaction fees",
+  [pF]: "Transaction contains an invalid account reference",
+  [EF]: "Transaction loads an address table account with invalid data",
+  [MF]: "Transaction address table lookup uses an invalid index",
+  [WF]: "Transaction loads an address table account with an invalid owner",
+  [FF]: "LoadedAccountsDataSizeLimit set for transaction must be greater than 0.",
+  [CF]: "This program may not be used for executing instructions",
+  [_F]: "Transaction leaves an account with a lower balance than rent-exempt minimum",
+  [hF]: "Transaction loads a writable account that cannot be written",
+  [LF]: "Transaction exceeded max loaded accounts data size cap",
+  [AF]: "Transaction requires a fee but has no signature present",
+  [uF]: "Attempt to load a program that does not exist",
+  [BF]: "Execution of the program referenced by account at index $accountIndex is temporarily restricted.",
+  [UF]: "ResanitizationNeeded",
+  [bF]: "Transaction failed to sanitize accounts offsets correctly",
+  [PF]: "Transaction did not pass signature verification",
+  [TF]: "Transaction locked too many accounts",
+  [zF]: "Sum of account balances before and after transaction do not match",
+  [iF]: "The transaction failed with the error `$errorName`",
+  [IF]: "Transaction version is unsupported",
+  [wF]: "Transaction would exceed account data limit within the block",
+  [NF]: "Transaction would exceed total account data limit",
+  [DF]: "Transaction would exceed max account limit within the block",
+  [RF]: "Transaction would exceed max Block Cost Limit",
+  [xF]: "Transaction would exceed max Vote Cost Limit",
+  [FL]: "Attempted to sign a transaction with an address that is not a signer for it",
+  [xL]: "Transaction is missing an address at index: $index.",
+  [UL]: "Transaction has no expected signers therefore it cannot be encoded",
+  [GL]: "Transaction size $transactionSize exceeds limit of $transactionSizeLimit bytes",
+  [DL]: "Transaction does not have a blockhash lifetime",
+  [wL]: "Transaction is not a durable nonce transaction",
+  [VL]: "Contents of these address lookup tables unknown: $lookupTableAddresses",
+  [WL]: "Lookup of address at index $highestRequestedIndex failed for lookup table `$lookupTableAddress`. Highest known index is $highestKnownIndex. The lookup table may have been extended since its contents were retrieved",
+  [ML]: "No fee payer set in CompiledTransaction",
+  [EL]: "Could not find program address at index $index",
+  [zL]: "Failed to estimate the compute unit consumption for this transaction message. This is likely because simulating the transaction failed. Inspect the `cause` property of this error to learn more",
+  [HL]: "Transaction failed when it was simulated in order to estimate the compute unit consumption. The compute unit estimate provided is for a transaction that failed when simulated and may not be representative of the compute units this transaction would consume if successful. Inspect the `cause` property of this error to learn more",
+  [NL]: "Transaction is missing a fee payer.",
+  [OL]: "Could not determine this transaction's signature. Make sure that the transaction has been signed by its fee payer.",
+  [LL]: "Transaction first instruction is not advance nonce account instruction.",
+  [kL]: "Transaction with no instructions cannot be durable nonce transaction.",
+  [IL]: "This transaction includes an address (`$programAddress`) which is both invoked and set as the fee payer. Program addresses may not pay fees",
+  [hL]: "This transaction includes an address (`$programAddress`) which is both invoked and marked writable. Program addresses may not be writable",
+  [BL]: "The transaction message expected the transaction to have $numRequiredSignatures signatures, got $signaturesLength.",
+  [_L]: "Transaction is missing signatures for addresses: $addresses.",
+  [TL]: "Transaction version must be in the range [0, 127]. `$actualVersion` given",
+  [jL]: "This version of Kit does not support decoding transactions with version $unsupportedVersion. The current max supported version is 1.",
+  [YL]: "The transaction has a durable nonce lifetime (with nonce `$nonce`), but the nonce account address is in a lookup table. The lifetime constraint cannot be constructed without fetching the lookup tables for the transaction.",
+  [ZL]: "Invalid transaction config mask: $mask. Bits 0 and 1 must match (both set or both unset)",
+  [XL]: "Transaction message bytes are malformed: $messageBytes",
+  [$L]: "Transaction message bytes are empty, so the transaction cannot be encoded",
+  [KL]: "Transaction bytes are empty, so no transaction can be decoded",
+  [JL]: "Transaction version 0 must be encoded with signatures first. This transaction was encoded with first byte $firstByte, which is expected to be a signature count for v0 transactions.",
+  [qL]: "The provided transaction bytes expect that there should be $numExpectedSignatures signatures, but the bytes are not long enough to contain a transaction message with this many signatures. The provided bytes are $transactionBytesLength bytes long.",
+  [QL]: "The transaction has a durable nonce lifetime, but the nonce account index is invalid. Expected a nonce account index less than $numberOfStaticAccounts, got $nonceAccountIndex.",
+  [eF]: "The transaction config value for $configName has the incorrect kind. Expected $expectedKind, got $actualKind.",
+  [rF]: "The transaction does not have the same number of instruction headers and instruction payloads. Got $numInstructionHeaders instruction headers, and $numInstructionPayloads instruction payloads.",
+  [aF]: "Transaction has $actualCount unique signer addresses but the maximum allowed is $maxAllowed",
+  [tF]: "Transaction has $actualCount unique account addresses but the maximum allowed is $maxAllowed",
+  [nF]: "Transaction has $actualCount instructions but the maximum allowed is $maxAllowed",
+  [oF]: "The instruction at index $instructionIndex has $actualCount account references but the maximum allowed is $maxAllowed",
+  [$5]: "Cannot $operation: no wallet connected",
+  [K5]: "No signing wallet connected (status: $status)",
+  [J5]: "Connected wallet does not support signing"
 };
-var zF = 1e3;
+var cU = 1e3;
 var Pr = "i";
 var fr = "t";
-function HF(e5, t = {}) {
-  const a = BF[e5];
+function lU(e6, t = {}) {
+  const a = iU[e6];
   if (a.length === 0)
     return "";
-  let o3;
-  function r(g2) {
-    if (o3[fr] === 2) {
-      const L = a.slice(o3[Pr] + 1, g2);
+  let o4;
+  function r(m3) {
+    if (o4[fr] === 2) {
+      const L = a.slice(o4[Pr] + 1, m3);
       c.push(
         L in t ? (
           // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
           `${t[L]}`
         ) : `$${L}`
       );
-    } else o3[fr] === 1 && c.push(a.slice(o3[Pr], g2));
+    } else o4[fr] === 1 && c.push(a.slice(o4[Pr], m3));
   }
   const c = [];
-  a.split("").forEach((g2, L) => {
+  a.split("").forEach((m3, L) => {
     if (L === 0) {
-      o3 = {
+      o4 = {
         [Pr]: 0,
         [fr]: a[0] === "\\" ? 0 : a[0] === "$" ? 2 : 1
         /* Text */
@@ -40562,7 +40706,7 @@ function HF(e5, t = {}) {
       return;
     }
     let J;
-    switch (o3[fr]) {
+    switch (o4[fr]) {
       case 0:
         J = {
           [Pr]: L,
@@ -40571,46 +40715,46 @@ function HF(e5, t = {}) {
         };
         break;
       case 1:
-        g2 === "\\" ? J = {
+        m3 === "\\" ? J = {
           [Pr]: L,
           [fr]: 0
           /* EscapeSequence */
-        } : g2 === "$" && (J = {
+        } : m3 === "$" && (J = {
           [Pr]: L,
           [fr]: 2
           /* Variable */
         });
         break;
       case 2:
-        g2 === "\\" ? J = {
+        m3 === "\\" ? J = {
           [Pr]: L,
           [fr]: 0
           /* EscapeSequence */
-        } : g2 === "$" ? J = {
+        } : m3 === "$" ? J = {
           [Pr]: L,
           [fr]: 2
           /* Variable */
-        } : g2.match(/\w/) || (J = {
+        } : m3.match(/\w/) || (J = {
           [Pr]: L,
           [fr]: 1
           /* Text */
         });
         break;
     }
-    J && (o3 !== J && r(L), o3 = J);
+    J && (o4 !== J && r(L), o4 = J);
   }), r();
   let n = c.join("");
-  return e5 >= ct && e5 < ct + zF && "index" in t && (n += ` (instruction #${t.index + 1})`), n;
+  return e6 >= st && e6 < st + cU && "index" in t && (n += ` (instruction #${t.index + 1})`), n;
 }
-function GF(e5, t = {}) {
+function sU(e6, t = {}) {
   if (process.env.NODE_ENV !== "production")
-    return HF(e5, t);
+    return lU(e6, t);
   {
-    let a = `Solana error #${e5}; Decode this error by running \`npx @solana/errors decode -- ${e5}`;
-    return Object.keys(t).length && (a += ` '${UF(t)}'`), `${a}\``;
+    let a = `Solana error #${e6}; Decode this error by running \`npx @solana/errors decode -- ${e6}`;
+    return Object.keys(t).length && (a += ` '${oU(t)}'`), `${a}\``;
   }
 }
-var Br = class extends Error {
+var Hr = class extends Error {
   /**
    * Indicates the root cause of this {@link SolanaError}, if any.
    *
@@ -40622,855 +40766,855 @@ var Br = class extends Error {
    * Contains context that can assist in understanding or recovering from a {@link SolanaError}.
    */
   context;
-  constructor(...[e5, t]) {
-    let a, o3;
+  constructor(...[e6, t]) {
+    let a, o4;
     t && Object.entries(Object.getOwnPropertyDescriptors(t)).forEach(([c, n]) => {
-      c === "cause" ? o3 = { cause: n.value } : (a === void 0 && (a = {
-        __code: e5
+      c === "cause" ? o4 = { cause: n.value } : (a === void 0 && (a = {
+        __code: e6
       }), Object.defineProperty(a, c, n));
     });
-    const r = GF(e5, a);
-    super(r, o3), this.context = Object.freeze(
+    const r = sU(e6, a);
+    super(r, o4), this.context = Object.freeze(
       a === void 0 ? {
-        __code: e5
+        __code: e6
       } : a
     ), this.name = "SolanaError";
   }
 };
-function Gc(e5) {
+function Yc(e6) {
   return Object.freeze({
-    ...e5,
-    decode: (t, a = 0) => e5.read(t, a)[0]
+    ...e6,
+    decode: (t, a = 0) => e6.read(t, a)[0]
   });
 }
-function $F(e5, t, a = 0) {
+function gU(e6, t, a = 0) {
   if (t.length - a <= 0)
-    throw new Br(kc, {
-      codecDescription: e5
+    throw new Hr(Fc, {
+      codecDescription: e6
     });
 }
-function KF(e5, t, a, o3 = 0) {
-  const r = a.length - o3;
+function mU(e6, t, a, o4 = 0) {
+  const r = a.length - o4;
   if (r < t)
-    throw new Br(Lc, {
+    throw new Hr(Uc, {
       bytesLength: r,
-      codecDescription: e5,
+      codecDescription: e6,
       expected: t
     });
 }
-function JF(e5, t, a) {
-  const o3 = e5.byteOffset + (t ?? 0), r = a ?? e5.byteLength;
+function yU(e6, t, a) {
+  const o4 = e6.byteOffset + (t ?? 0), r = a ?? e6.byteLength;
   let c;
-  return typeof SharedArrayBuffer > "u" ? c = e5.buffer : e5.buffer instanceof SharedArrayBuffer ? (c = new ArrayBuffer(e5.length), new Uint8Array(c).set(new Uint8Array(e5))) : c = e5.buffer, (o3 === 0 || o3 === -e5.byteLength) && r === e5.byteLength ? c : c.slice(o3, o3 + r);
+  return typeof SharedArrayBuffer > "u" ? c = e6.buffer : e6.buffer instanceof SharedArrayBuffer ? (c = new ArrayBuffer(e6.length), new Uint8Array(c).set(new Uint8Array(e6))) : c = e6.buffer, (o4 === 0 || o4 === -e6.byteLength) && r === e6.byteLength ? c : c.slice(o4, o4 + r);
 }
-function ZF(e5, t) {
-  return Gc({
-    ...e5,
-    read: (a, o3) => {
-      const [r, c] = e5.read(a, o3);
-      return [t(r, a, o3), c];
+function pU(e6, t) {
+  return Yc({
+    ...e6,
+    read: (a, o4) => {
+      const [r, c] = e6.read(a, o4);
+      return [t(r, a, o4), c];
     }
   });
 }
-function jc(e5) {
-  return e5?.endian !== 1;
+function Xc(e6) {
+  return e6?.endian !== 1;
 }
-function r5(e5) {
-  return Gc({
-    fixedSize: e5.size,
+function bU(e6) {
+  return Yc({
+    fixedSize: e6.size,
     read(t, a = 0) {
-      $F(e5.name, t, a), KF(e5.name, e5.size, t, a);
-      const o3 = new DataView(JF(t, a, e5.size));
-      return [e5.get(o3, jc(e5.config)), a + e5.size];
+      gU(e6.name, t, a), mU(e6.name, e6.size, t, a);
+      const o4 = new DataView(yU(t, a, e6.size));
+      return [e6.get(o4, Xc(e6.config)), a + e6.size];
     }
   });
 }
-var t5 = () => r5({
-  get: (e5) => e5.getUint8(0),
+var SU = () => bU({
+  get: (e6) => e6.getUint8(0),
   name: "u8",
   size: 1
 });
-function Yc(e5) {
-  const t = [...new Set(Object.values(e5).filter((n) => typeof n == "number"))].sort(), a = Object.fromEntries(Object.entries(e5).slice(t.length)), o3 = Object.keys(a), r = Object.values(a), c = [
-    .../* @__PURE__ */ new Set([...o3, ...r.filter((n) => typeof n == "string")])
+function $c(e6) {
+  const t = [...new Set(Object.values(e6).filter((n) => typeof n == "number"))].sort(), a = Object.fromEntries(Object.entries(e6).slice(t.length)), o4 = Object.keys(a), r = Object.values(a), c = [
+    .../* @__PURE__ */ new Set([...o4, ...r.filter((n) => typeof n == "string")])
   ];
-  return { enumKeys: o3, enumRecord: a, enumValues: r, numericalValues: t, stringValues: c };
+  return { enumKeys: o4, enumRecord: a, enumValues: r, numericalValues: t, stringValues: c };
 }
-function o5({
-  discriminator: e5,
+function IU({
+  discriminator: e6,
   enumKeys: t,
   enumValues: a,
-  useValuesAsDiscriminators: o3
+  useValuesAsDiscriminators: o4
 }) {
-  return o3 ? Xc(a, (r) => r === e5) : e5 >= 0 && e5 < t.length ? e5 : -1;
+  return o4 ? Kc(a, (r) => r === e6) : e6 >= 0 && e6 < t.length ? e6 : -1;
 }
-function Xc(e5, t) {
-  let a = e5.length;
+function Kc(e6, t) {
+  let a = e6.length;
   for (; a--; )
-    if (t(e5[a], a, e5)) return a;
+    if (t(e6[a], a, e6)) return a;
   return -1;
 }
-function $c(e5) {
-  if (e5.length === 0) return "";
-  let t = [e5[0], e5[0]];
+function Jc(e6) {
+  if (e6.length === 0) return "";
+  let t = [e6[0], e6[0]];
   const a = [];
-  for (let o3 = 1; o3 < e5.length; o3++) {
-    const r = e5[o3];
+  for (let o4 = 1; o4 < e6.length; o4++) {
+    const r = e6[o4];
     t[1] + 1 === r ? t[1] = r : (a.push(t[0] === t[1] ? `${t[0]}` : `${t[0]}-${t[1]}`), t = [r, r]);
   }
   return a.push(t[0] === t[1] ? `${t[0]}` : `${t[0]}-${t[1]}`), a.join(", ");
 }
-function c5(e5, t = {}) {
-  const a = t.size ?? t5(), o3 = t.useValuesAsDiscriminators ?? false, { enumKeys: r, enumValues: c, numericalValues: n } = Yc(e5);
-  if (o3 && c.some((g2) => typeof g2 == "string"))
-    throw new Br(Wt, {
-      stringValues: c.filter((g2) => typeof g2 == "string")
+function DU(e6, t = {}) {
+  const a = t.size ?? SU(), o4 = t.useValuesAsDiscriminators ?? false, { enumKeys: r, enumValues: c, numericalValues: n } = $c(e6);
+  if (o4 && c.some((m3) => typeof m3 == "string"))
+    throw new Hr(Mt, {
+      stringValues: c.filter((m3) => typeof m3 == "string")
     });
-  return ZF(a, (g2) => {
-    const L = Number(g2), J = o5({
+  return pU(a, (m3) => {
+    const L = Number(m3), J = IU({
       discriminator: L,
       enumKeys: r,
       enumValues: c,
-      useValuesAsDiscriminators: o3
+      useValuesAsDiscriminators: o4
     });
     if (J < 0) {
-      const le = o3 ? n : [...Array(r.length).keys()];
-      throw new Br(Fc, {
+      const le = o4 ? n : [...Array(r.length).keys()];
+      throw new Hr(Bc, {
         discriminator: L,
-        formattedValidDiscriminators: $c(le),
+        formattedValidDiscriminators: Jc(le),
         validDiscriminators: le
       });
     }
     return c[J];
   });
 }
-var Da = /* @__PURE__ */ ((e5) => (e5[e5.Unaligned = 0] = "Unaligned", e5[e5.Mud = 1] = "Mud", e5[e5.Oni = 2] = "Oni", e5[e5.Ustur = 3] = "Ustur", e5))(Da || {});
+var Da = /* @__PURE__ */ ((e6) => (e6[e6.Unaligned = 0] = "Unaligned", e6[e6.Mud = 1] = "Mud", e6[e6.Oni = 2] = "Oni", e6[e6.Ustur = 3] = "Ustur", e6))(Da || {});
 function ur() {
-  return c5(Da);
+  return DU(Da);
 }
-var l5 = 1367932951;
-process.env.NODE_ENV !== "production" && l5 + "";
-var s5 = 1;
-var u5 = 2;
-var d5 = 3;
-var f5 = 4;
-var g5 = 5;
-var m5 = 6;
-var y5 = 7;
-var A5 = 8;
-var p5 = 9;
-var P5 = 10;
-var b5 = 11;
-var C5 = 12;
-var v5 = -32700;
-var S5 = -32603;
-var R5 = -32602;
-var I5 = -32601;
-var h5 = -32600;
-var D5 = -32019;
-var T5 = -32018;
-var w5 = -32017;
-var V5 = -32016;
-var W5 = -32015;
-var E5 = -32014;
-var M5 = -32013;
-var _5 = -32012;
-var x5 = -32011;
-var O5 = -32010;
-var N5 = -32009;
-var k5 = -32008;
-var L5 = -32007;
-var F5 = -32006;
-var U5 = -32005;
-var B5 = -32004;
-var z5 = -32003;
-var H5 = -32002;
-var G5 = -32001;
-var Kc = 28e5;
-var Jc = 2800001;
-var j5 = 2800002;
-var Y5 = 2800003;
-var X5 = 2800004;
-var $5 = 2800005;
-var qc = 2800006;
-var Zc = 2800007;
-var Et = 2800008;
-var Qc = 2800009;
-var K5 = 2800010;
-var J5 = 2800011;
-var el = 323e4;
-var rl = 32300001;
-var al = 3230002;
-var q5 = 3230003;
-var Z5 = 3230004;
-var tl = 361e4;
-var nl = 3610001;
-var Q5 = 3610002;
-var eU = 3610003;
-var rU = 3610004;
-var aU = 3610005;
-var tU = 3610006;
-var nU = 3610007;
-var oU = 3611e3;
-var iU = 3704e3;
-var cU = 3704001;
-var lU = 3704002;
-var sU = 3704003;
-var uU = 3704004;
-var dU = 3704005;
-var fU = 3704006;
-var gU = 3712e3;
-var ol = 4128e3;
-var mU = 4128001;
-var yU = 4128002;
-var lt = 4615e3;
-var AU = 4615001;
-var pU = 4615002;
-var PU = 4615003;
-var bU = 4615004;
-var CU = 4615005;
-var vU = 4615006;
-var SU = 4615007;
-var RU = 4615008;
-var IU = 4615009;
-var hU = 4615010;
-var DU = 4615011;
-var TU = 4615012;
-var wU = 4615013;
-var VU = 4615014;
-var WU = 4615015;
-var EU = 4615016;
-var MU = 4615017;
-var _U = 4615018;
-var xU = 4615019;
-var OU = 4615020;
-var NU = 4615021;
-var kU = 4615022;
-var LU = 4615023;
-var FU = 4615024;
-var UU = 4615025;
-var il = 4615026;
-var BU = 4615027;
-var zU = 4615028;
-var HU = 4615029;
-var GU = 4615030;
-var jU = 4615031;
-var YU = 4615032;
-var XU = 4615033;
-var $U = 4615034;
-var KU = 4615035;
-var JU = 4615036;
-var qU = 4615037;
-var ZU = 4615038;
-var QU = 4615039;
-var eB = 4615040;
-var rB = 4615041;
-var aB = 4615042;
-var tB = 4615043;
-var nB = 4615044;
-var oB = 4615045;
-var iB = 4615046;
-var cB = 4615047;
-var lB = 4615048;
-var sB = 4615049;
-var uB = 4615050;
-var dB = 4615051;
-var fB = 4615052;
-var gB = 4615053;
-var mB = 4615054;
-var yB = 5508e3;
-var AB = 5508001;
-var pB = 5508002;
-var PB = 5508003;
-var bB = 5508004;
-var CB = 5508005;
-var vB = 5508006;
-var SB = 5508007;
-var RB = 5508008;
-var IB = 5508009;
-var hB = 5508010;
-var DB = 5508011;
-var TB = 5508012;
-var wB = 5607e3;
-var VB = 5607001;
-var WB = 5607002;
-var EB = 5607003;
-var MB = 5607004;
-var _B = 5607005;
-var xB = 5607006;
-var OB = 5607007;
-var NB = 5607008;
-var kB = 5607009;
-var LB = 5607010;
-var FB = 5607011;
-var UB = 5607012;
-var BB = 5607013;
-var zB = 5607014;
-var HB = 5607015;
-var GB = 5607016;
-var jB = 5607017;
-var YB = 5663e3;
-var XB = 5663001;
-var $B = 5663002;
-var KB = 5663003;
-var JB = 5663004;
-var qB = 5663005;
-var ZB = 5663006;
-var QB = 5663007;
-var ez = 5663008;
-var rz = 5663009;
-var az = 5663010;
-var tz = 5663011;
-var nz = 5663012;
-var oz = 5663013;
-var iz = 5663014;
-var cz = 5663015;
-var lz = 5663016;
-var sz = 5663017;
-var uz = 5663018;
-var dz = 5663019;
-var fz = 5663020;
-var gz = 5663021;
-var mz = 5663022;
-var yz = 5663023;
-var Az = 5663024;
-var pz = 5663025;
-var Pz = 5663026;
-var bz = 5663027;
-var Cz = 5663028;
-var vz = 5663029;
-var Sz = 5663030;
-var Rz = 5663031;
-var Iz = 5663032;
-var hz = 5663033;
-var Dz = 5663034;
-var Tz = 5663035;
-var wz = 705e4;
-var Vz = 7050001;
-var Wz = 7050002;
-var Ez = 7050003;
-var Mz = 7050004;
-var _z = 7050005;
-var xz = 7050006;
-var Oz = 7050007;
-var Nz = 7050008;
-var kz = 7050009;
-var Lz = 7050010;
-var Fz = 7050011;
-var Uz = 7050012;
-var Bz = 7050013;
-var zz = 7050014;
-var Hz = 7050015;
-var Gz = 7050016;
-var jz = 7050017;
-var Yz = 7050018;
-var Xz = 7050019;
-var $z = 7050020;
-var Kz = 7050021;
-var Jz = 7050022;
-var qz = 7050023;
-var Zz = 7050024;
-var Qz = 7050025;
-var eH = 7050026;
-var rH = 7050027;
-var aH = 7050028;
-var tH = 7050029;
-var nH = 7050030;
-var oH = 7050031;
-var iH = 7050032;
-var cH = 7050033;
-var lH = 7050034;
-var sH = 7050035;
-var uH = 7050036;
-var dH = 7618e3;
-var fH = 7618001;
-var gH = 7618002;
-var mH = 7618003;
-var yH = 7618004;
-var AH = 7618005;
-var pH = 7618006;
-var PH = 7618007;
-var bH = 7618008;
-var CH = 7618009;
-var cl = 8078e3;
-var ll = 8078001;
-var sl = 8078002;
-var vH = 8078003;
-var ul = 8078004;
-var dl = 8078005;
-var fl = 8078006;
-var gl = 8078007;
-var ml = 8078008;
-var yl = 8078009;
-var Al = 8078010;
-var pl = 8078011;
+var wU = 1367932951;
+process.env.NODE_ENV !== "production" && wU + "";
+var TU = 1;
+var VU = 2;
+var WU = 3;
+var EU = 4;
+var MU = 5;
+var _U = 6;
+var xU = 7;
+var NU = 8;
+var OU = 9;
+var kU = 10;
+var LU = 11;
+var FU = 12;
+var UU = -32700;
+var BU = -32603;
+var zU = -32602;
+var HU = -32601;
+var GU = -32600;
+var jU = -32019;
+var YU = -32018;
+var XU = -32017;
+var $U = -32016;
+var KU = -32015;
+var JU = -32014;
+var qU = -32013;
+var ZU = -32012;
+var QU = -32011;
+var eB = -32010;
+var rB = -32009;
+var aB = -32008;
+var tB = -32007;
+var nB = -32006;
+var oB = -32005;
+var iB = -32004;
+var cB = -32003;
+var lB = -32002;
+var sB = -32001;
+var qc = 28e5;
+var Zc = 2800001;
+var uB = 2800002;
+var dB = 2800003;
+var fB = 2800004;
+var gB = 2800005;
+var Qc = 2800006;
+var el = 2800007;
+var _t = 2800008;
+var rl = 2800009;
+var mB = 2800010;
+var yB = 2800011;
+var al = 323e4;
+var tl = 32300001;
+var nl = 3230002;
+var AB = 3230003;
+var pB = 3230004;
+var ol = 361e4;
+var il = 3610001;
+var PB = 3610002;
+var CB = 3610003;
+var bB = 3610004;
+var vB = 3610005;
+var SB = 3610006;
+var RB = 3610007;
+var IB = 3611e3;
+var hB = 3704e3;
+var DB = 3704001;
+var wB = 3704002;
+var TB = 3704003;
+var VB = 3704004;
+var WB = 3704005;
+var EB = 3704006;
+var MB = 3712e3;
+var cl = 4128e3;
+var _B = 4128001;
+var xB = 4128002;
+var ut = 4615e3;
+var NB = 4615001;
+var OB = 4615002;
+var kB = 4615003;
+var LB = 4615004;
+var FB = 4615005;
+var UB = 4615006;
+var BB = 4615007;
+var zB = 4615008;
+var HB = 4615009;
+var GB = 4615010;
+var jB = 4615011;
+var YB = 4615012;
+var XB = 4615013;
+var $B = 4615014;
+var KB = 4615015;
+var JB = 4615016;
+var qB = 4615017;
+var ZB = 4615018;
+var QB = 4615019;
+var ez = 4615020;
+var rz = 4615021;
+var az = 4615022;
+var tz = 4615023;
+var nz = 4615024;
+var oz = 4615025;
+var ll = 4615026;
+var iz = 4615027;
+var cz = 4615028;
+var lz = 4615029;
+var sz = 4615030;
+var uz = 4615031;
+var dz = 4615032;
+var fz = 4615033;
+var gz = 4615034;
+var mz = 4615035;
+var yz = 4615036;
+var Az = 4615037;
+var pz = 4615038;
+var Pz = 4615039;
+var Cz = 4615040;
+var bz = 4615041;
+var vz = 4615042;
+var Sz = 4615043;
+var Rz = 4615044;
+var Iz = 4615045;
+var hz = 4615046;
+var Dz = 4615047;
+var wz = 4615048;
+var Tz = 4615049;
+var Vz = 4615050;
+var Wz = 4615051;
+var Ez = 4615052;
+var Mz = 4615053;
+var _z = 4615054;
+var xz = 5508e3;
+var Nz = 5508001;
+var Oz = 5508002;
+var kz = 5508003;
+var Lz = 5508004;
+var Fz = 5508005;
+var Uz = 5508006;
+var Bz = 5508007;
+var zz = 5508008;
+var Hz = 5508009;
+var Gz = 5508010;
+var jz = 5508011;
+var Yz = 5508012;
+var Xz = 5607e3;
+var $z = 5607001;
+var Kz = 5607002;
+var Jz = 5607003;
+var qz = 5607004;
+var Zz = 5607005;
+var Qz = 5607006;
+var eH = 5607007;
+var rH = 5607008;
+var aH = 5607009;
+var tH = 5607010;
+var nH = 5607011;
+var oH = 5607012;
+var iH = 5607013;
+var cH = 5607014;
+var lH = 5607015;
+var sH = 5607016;
+var uH = 5607017;
+var dH = 5663e3;
+var fH = 5663001;
+var gH = 5663002;
+var mH = 5663003;
+var yH = 5663004;
+var AH = 5663005;
+var pH = 5663006;
+var PH = 5663007;
+var CH = 5663008;
+var bH = 5663009;
+var vH = 5663010;
+var SH = 5663011;
+var RH = 5663012;
+var IH = 5663013;
+var hH = 5663014;
+var DH = 5663015;
+var wH = 5663016;
+var TH = 5663017;
+var VH = 5663018;
+var WH = 5663019;
+var EH = 5663020;
+var MH = 5663021;
+var _H = 5663022;
+var xH = 5663023;
+var NH = 5663024;
+var OH = 5663025;
+var kH = 5663026;
+var LH = 5663027;
+var FH = 5663028;
+var UH = 5663029;
+var BH = 5663030;
+var zH = 5663031;
+var HH = 5663032;
+var GH = 5663033;
+var jH = 5663034;
+var YH = 5663035;
+var XH = 705e4;
+var $H = 7050001;
+var KH = 7050002;
+var JH = 7050003;
+var qH = 7050004;
+var ZH = 7050005;
+var QH = 7050006;
+var eG = 7050007;
+var rG = 7050008;
+var aG = 7050009;
+var tG = 7050010;
+var nG = 7050011;
+var oG = 7050012;
+var iG = 7050013;
+var cG = 7050014;
+var lG = 7050015;
+var sG = 7050016;
+var uG = 7050017;
+var dG = 7050018;
+var fG = 7050019;
+var gG = 7050020;
+var mG = 7050021;
+var yG = 7050022;
+var AG = 7050023;
+var pG = 7050024;
+var PG = 7050025;
+var CG = 7050026;
+var bG = 7050027;
+var vG = 7050028;
+var SG = 7050029;
+var RG = 7050030;
+var IG = 7050031;
+var hG = 7050032;
+var DG = 7050033;
+var wG = 7050034;
+var TG = 7050035;
+var VG = 7050036;
+var WG = 7618e3;
+var EG = 7618001;
+var MG = 7618002;
+var _G = 7618003;
+var xG = 7618004;
+var NG = 7618005;
+var OG = 7618006;
+var kG = 7618007;
+var LG = 7618008;
+var FG = 7618009;
+var sl = 8078e3;
+var ul = 8078001;
+var dl = 8078002;
+var UG = 8078003;
+var fl = 8078004;
+var gl = 8078005;
+var ml = 8078006;
+var yl = 8078007;
+var Al = 8078008;
+var pl = 8078009;
+var Pl = 8078010;
+var Cl = 8078011;
 var Aa = 8078012;
-var SH = 8078013;
-var RH = 8078014;
-var IH = 8078015;
-var hH = 8078016;
-var Pl = 8078017;
-var bl = 8078018;
-var DH = 8078019;
-var TH = 8078020;
-var wH = 8078021;
-var Mt = 8078022;
-var VH = 8078023;
-var WH = 8078024;
-var EH = 8078025;
-var MH = 809e4;
-var _H = 8090001;
-var xH = 8090002;
-var OH = 8090003;
-var NH = 8090004;
-var kH = 8090005;
-var LH = 8090006;
-var FH = 8090007;
-var UH = 8090008;
-var BH = 8090009;
-var zH = 8090010;
-var HH = 8090011;
-var GH = 8090012;
-var jH = 81e5;
-var YH = 8100001;
-var XH = 8100002;
-var $H = 8100003;
-var KH = 819e4;
-var JH = 8190001;
-var qH = 8190002;
-var ZH = 8190003;
-var QH = 8190004;
+var BG = 8078013;
+var zG = 8078014;
+var HG = 8078015;
+var GG = 8078016;
+var bl = 8078017;
+var vl = 8078018;
+var jG = 8078019;
+var YG = 8078020;
+var XG = 8078021;
+var xt = 8078022;
+var $G = 8078023;
+var KG = 8078024;
+var JG = 8078025;
+var qG = 809e4;
+var ZG = 8090001;
+var QG = 8090002;
+var ej = 8090003;
+var rj = 8090004;
+var aj = 8090005;
+var tj = 8090006;
+var nj = 8090007;
+var oj = 8090008;
+var ij = 8090009;
+var cj = 8090010;
+var lj = 8090011;
+var sj = 8090012;
+var uj = 81e5;
+var dj = 8100001;
+var fj = 8100002;
+var gj = 8100003;
+var mj = 819e4;
+var yj = 8190001;
+var Aj = 8190002;
+var pj = 8190003;
+var Pj = 8190004;
 var V = 85e5;
-var Cl = 8500001;
-var vl = 8500002;
-var eG = 8500003;
-var Sl = 8500004;
-var rG = 8500005;
-var Rl = 8500006;
-var aG = 89e5;
-var tG = 8900001;
-var nG = 8900002;
-var oG = 99e5;
-var iG = 9900001;
-var cG = 9900002;
-var lG = 9900003;
-var sG = 9900004;
-var uG = 9900005;
-var dG = 9900006;
-function Il(e5) {
-  return Array.isArray(e5) ? "%5B" + e5.map(Il).join(
+var Sl = 8500001;
+var Rl = 8500002;
+var Cj = 8500003;
+var Il = 8500004;
+var bj = 8500005;
+var hl = 8500006;
+var vj = 89e5;
+var Sj = 8900001;
+var Rj = 8900002;
+var Ij = 99e5;
+var hj = 9900001;
+var Dj = 9900002;
+var wj = 9900003;
+var Tj = 9900004;
+var Vj = 9900005;
+var Wj = 9900006;
+function Dl(e6) {
+  return Array.isArray(e6) ? "%5B" + e6.map(Dl).join(
     "%2C%20"
     /* ", " */
   ) + /* "]" */
-  "%5D" : typeof e5 == "bigint" ? `${e5}n` : encodeURIComponent(
+  "%5D" : typeof e6 == "bigint" ? `${e6}n` : encodeURIComponent(
     String(
-      e5 != null && Object.getPrototypeOf(e5) === null ? (
+      e6 != null && Object.getPrototypeOf(e6) === null ? (
         // Plain objects with no prototype don't have a `toString` method.
         // Convert them before stringifying them.
-        { ...e5 }
-      ) : e5
+        { ...e6 }
+      ) : e6
     )
   );
 }
-function fG([e5, t]) {
-  return `${e5}=${Il(t)}`;
+function Ej([e6, t]) {
+  return `${e6}=${Dl(t)}`;
 }
-function gG(e5) {
-  const t = Object.entries(e5).map(fG).join("&");
+function Mj(e6) {
+  const t = Object.entries(e6).map(Ej).join("&");
   return btoa(t);
 }
-var mG = {
-  [el]: "Account not found at address: $address",
-  [Z5]: "Not all accounts were decoded. Encoded accounts found at addresses: $addresses.",
-  [q5]: "Expected decoded account at address: $address",
-  [al]: "Failed to decode account data at address: $address",
-  [rl]: "Accounts not found at addresses: $addresses",
-  [Qc]: "Unable to find a viable program address bump seed.",
-  [j5]: "$putativeAddress is not a base58-encoded address.",
-  [Kc]: "Expected base58 encoded address to decode to a byte array of length 32. Actual length: $actualLength.",
-  [Y5]: "The `CryptoKey` must be an `Ed25519` public key.",
-  [J5]: "$putativeOffCurveAddress is not a base58-encoded off-curve address.",
-  [Et]: "Invalid seeds; point must fall off the Ed25519 curve.",
-  [X5]: "Expected given program derived address to have the following format: [Address, ProgramDerivedAddressBump].",
-  [qc]: "A maximum of $maxSeeds seeds, including the bump seed, may be supplied when creating an address. Received: $actual.",
-  [Zc]: "The seed at index $index with length $actual exceeds the maximum length of $maxSeedLength bytes.",
-  [$5]: "Expected program derived address bump to be in the range [0, 255], got: $bump.",
-  [K5]: "Program address cannot end with PDA marker.",
-  [Jc]: "Expected base58-encoded address string of length in the range [32, 44]. Actual length: $actualLength.",
-  [f5]: "Expected base58-encoded blockhash string of length in the range [32, 44]. Actual length: $actualLength.",
-  [s5]: "The network has progressed past the last block for which this transaction could have been committed.",
-  [cl]: "Codec [$codecDescription] cannot decode empty byte arrays.",
-  [Mt]: "Enum codec cannot use lexical values [$stringValues] as discriminators. Either remove all lexical values or set `useValuesAsDiscriminators` to `false`.",
-  [TH]: "Sentinel [$hexSentinel] must not be present in encoded bytes [$hexEncodedBytes].",
-  [dl]: "Encoder and decoder must have the same fixed size, got [$encoderFixedSize] and [$decoderFixedSize].",
-  [fl]: "Encoder and decoder must have the same max size, got [$encoderMaxSize] and [$decoderMaxSize].",
-  [ul]: "Encoder and decoder must either both be fixed-size or variable-size.",
-  [ml]: "Enum discriminator out of range. Expected a number in [$formattedValidDiscriminators], got $discriminator.",
-  [sl]: "Expected a fixed-size codec, got a variable-size one.",
-  [SH]: "Codec [$codecDescription] expected a positive byte length, got $bytesLength.",
-  [vH]: "Expected a variable-size codec, got a fixed-size one.",
-  [DH]: "Codec [$codecDescription] expected zero-value [$hexZeroValue] to have the same size as the provided fixed-size item [$expectedSize bytes].",
-  [ll]: "Codec [$codecDescription] expected $expected bytes, got $bytesLength.",
-  [bl]: "Expected byte array constant [$hexConstant] to be present in data [$hexData] at offset [$offset].",
-  [yl]: "Invalid discriminated union variant. Expected one of [$variants], got $value.",
-  [Al]: "Invalid enum variant. Expected one of [$stringValues] or a number in [$formattedNumericalValues], got $variant.",
-  [IH]: "Invalid literal union variant. Expected one of [$variants], got $value.",
-  [gl]: "Expected [$codecDescription] to have $expected items, got $actual.",
+var _j = {
+  [al]: "Account not found at address: $address",
+  [pB]: "Not all accounts were decoded. Encoded accounts found at addresses: $addresses.",
+  [AB]: "Expected decoded account at address: $address",
+  [nl]: "Failed to decode account data at address: $address",
+  [tl]: "Accounts not found at addresses: $addresses",
+  [rl]: "Unable to find a viable program address bump seed.",
+  [uB]: "$putativeAddress is not a base58-encoded address.",
+  [qc]: "Expected base58 encoded address to decode to a byte array of length 32. Actual length: $actualLength.",
+  [dB]: "The `CryptoKey` must be an `Ed25519` public key.",
+  [yB]: "$putativeOffCurveAddress is not a base58-encoded off-curve address.",
+  [_t]: "Invalid seeds; point must fall off the Ed25519 curve.",
+  [fB]: "Expected given program derived address to have the following format: [Address, ProgramDerivedAddressBump].",
+  [Qc]: "A maximum of $maxSeeds seeds, including the bump seed, may be supplied when creating an address. Received: $actual.",
+  [el]: "The seed at index $index with length $actual exceeds the maximum length of $maxSeedLength bytes.",
+  [gB]: "Expected program derived address bump to be in the range [0, 255], got: $bump.",
+  [mB]: "Program address cannot end with PDA marker.",
+  [Zc]: "Expected base58-encoded address string of length in the range [32, 44]. Actual length: $actualLength.",
+  [EU]: "Expected base58-encoded blockhash string of length in the range [32, 44]. Actual length: $actualLength.",
+  [TU]: "The network has progressed past the last block for which this transaction could have been committed.",
+  [sl]: "Codec [$codecDescription] cannot decode empty byte arrays.",
+  [xt]: "Enum codec cannot use lexical values [$stringValues] as discriminators. Either remove all lexical values or set `useValuesAsDiscriminators` to `false`.",
+  [YG]: "Sentinel [$hexSentinel] must not be present in encoded bytes [$hexEncodedBytes].",
+  [gl]: "Encoder and decoder must have the same fixed size, got [$encoderFixedSize] and [$decoderFixedSize].",
+  [ml]: "Encoder and decoder must have the same max size, got [$encoderMaxSize] and [$decoderMaxSize].",
+  [fl]: "Encoder and decoder must either both be fixed-size or variable-size.",
+  [Al]: "Enum discriminator out of range. Expected a number in [$formattedValidDiscriminators], got $discriminator.",
+  [dl]: "Expected a fixed-size codec, got a variable-size one.",
+  [BG]: "Codec [$codecDescription] expected a positive byte length, got $bytesLength.",
+  [UG]: "Expected a variable-size codec, got a fixed-size one.",
+  [jG]: "Codec [$codecDescription] expected zero-value [$hexZeroValue] to have the same size as the provided fixed-size item [$expectedSize bytes].",
+  [ul]: "Codec [$codecDescription] expected $expected bytes, got $bytesLength.",
+  [vl]: "Expected byte array constant [$hexConstant] to be present in data [$hexData] at offset [$offset].",
+  [pl]: "Invalid discriminated union variant. Expected one of [$variants], got $value.",
+  [Pl]: "Invalid enum variant. Expected one of [$stringValues] or a number in [$formattedNumericalValues], got $variant.",
+  [HG]: "Invalid literal union variant. Expected one of [$variants], got $value.",
+  [yl]: "Expected [$codecDescription] to have $expected items, got $actual.",
   [Aa]: "Invalid value $value for base $base with alphabet $alphabet.",
-  [hH]: "Literal union discriminator out of range. Expected a number between $minRange and $maxRange, got $discriminator.",
-  [pl]: "Codec [$codecDescription] expected number to be in the range [$min, $max], got $value.",
-  [RH]: "Codec [$codecDescription] expected offset to be in the range [0, $bytesLength], got $offset.",
-  [wH]: "Expected sentinel [$hexSentinel] to be present in decoded bytes [$hexDecodedBytes].",
-  [Pl]: "Union variant out of range. Expected an index between $minRange and $maxRange, got $variant.",
-  [VH]: "This decoder expected a byte array of exactly $expectedLength bytes, but $numExcessBytes unexpected excess bytes remained after decoding. Are you sure that you have chosen the correct decoder for this data?",
-  [WH]: "Invalid pattern match value. The provided value does not match any of the specified patterns.",
-  [EH]: "Invalid pattern match bytes. The provided byte array does not match any of the specified patterns.",
-  [oU]: "No random values implementation could be found.",
-  [b5]: "Failed to send transaction$causeMessage",
-  [C5]: "Failed to send transactions$causeMessages",
-  [FH]: "Fixed-point operation `$operation` of kind `$kind` overflowed. Expected a raw bigint in [$min, $max], got $result.",
-  [BH]: "Fixed-point division by zero for value of kind `$kind` ($signedness, $totalBits bits).",
-  [OH]: "`fractionalBits` ($fractionalBits) must not exceed `totalBits` ($totalBits).",
-  [xH]: "Invalid `decimals`. Expected a non-negative integer, got $decimals.",
-  [_H]: "Invalid `fractionalBits`. Expected a non-negative integer, got $fractionalBits.",
-  [kH]: "Invalid string `$input` for fixed-point value of kind `$kind`.",
-  [MH]: "Invalid `totalBits`. Expected a positive integer, got $totalBits.",
-  [LH]: "Invalid ratio $numerator/$denominator for fixed-point value of kind `$kind`. Denominator must be non-zero.",
-  [HH]: "Fixed-point value of kind `$kind` has a malformed `raw` field. Expected a bigint, got `$raw`.",
-  [UH]: "Fixed-point `$operation` operation expected $expectedKind ($expectedSignedness, $expectedTotalBits bits, $expectedScale $expectedScaleLabel); got $actualKind ($actualSignedness, $actualTotalBits bits, $actualScale $actualScaleLabel).",
-  [zH]: "Fixed-point operation `$operation` of kind `$kind` cannot be performed exactly; pass a rounding mode other than `strict` to allow a rounded result.",
-  [GH]: "Fixed-point codec of kind `$kind` requires `totalBits` to be a multiple of 8; got $totalBits.",
-  [NH]: "Fixed-point value of kind `$kind` is out of range for $signedness $totalBits-bit storage. Expected a raw bigint in [$min, $max], got $raw.",
-  [gU]: "Filesystem operation `$operation` is not supported in this environment.",
-  [IU]: "Instruction requires an uninitialized account",
-  [LU]: "Instruction tries to borrow reference for an account which is already borrowed",
-  [FU]: "Instruction left account with an outstanding borrowed reference",
-  [NU]: "Program other than the account's owner changed the size of the account data",
-  [CU]: "Account data too small for instruction",
-  [kU]: "Instruction expected an executable account",
-  [iB]: "An account does not have enough lamports to be rent-exempt",
-  [lB]: "Program arithmetic overflowed",
-  [oB]: "Failed to serialize or deserialize account data",
-  [mB]: "Builtin programs must consume compute units",
-  [YU]: "Cross-program invocation call depth too deep",
-  [ZU]: "Computational budget exceeded",
-  [il]: "Custom program error: #$code",
-  [MU]: "Instruction contains duplicate accounts",
-  [UU]: "Instruction modifications of multiply-passed account differ",
-  [GU]: "Executable accounts must be rent exempt",
-  [zU]: "Instruction changed executable accounts data",
-  [HU]: "Instruction changed the balance of an executable account",
-  [_U]: "Instruction changed executable bit of an account",
-  [VU]: "Instruction modified data of an account it does not own",
-  [wU]: "Instruction spent from the balance of an account it does not own",
-  [AU]: "Generic instruction error",
-  [uB]: "Provided owner is not allowed",
-  [tB]: "Account is immutable",
-  [nB]: "Incorrect authority provided",
-  [SU]: "Incorrect program id for instruction",
-  [vU]: "Insufficient funds for instruction",
-  [bU]: "Invalid account data for instruction",
-  [cB]: "Invalid account owner",
-  [pU]: "Invalid program argument",
-  [BU]: "Program returned invalid error code",
-  [PU]: "Invalid instruction data",
-  [qU]: "Failed to reallocate account data",
-  [JU]: "Provided seeds do not result in a valid address",
-  [dB]: "Accounts data allocations exceeded the maximum allowed per transaction",
-  [fB]: "Max accounts exceeded",
-  [gB]: "Max instruction trace length exceeded",
-  [KU]: "Length of the seed is too long for address generation",
-  [XU]: "An account required by the instruction is missing",
-  [RU]: "Missing required signature for instruction",
-  [TU]: "Instruction illegally modified the program id of an account",
-  [OU]: "Insufficient account keys for instruction",
-  [QU]: "Cross-program invocation with unauthorized signer or writable account",
-  [eB]: "Failed to create program execution environment",
-  [aB]: "Program failed to compile",
-  [rB]: "Program failed to complete",
-  [EU]: "Instruction modified data of a read-only account",
-  [WU]: "Instruction changed the balance of a read-only account",
-  [$U]: "Cross-program invocation reentrancy not allowed for this instruction",
-  [xU]: "Instruction modified rent epoch of an account",
-  [DU]: "Sum of account balances before and after instruction do not match",
-  [hU]: "Instruction requires an initialized account",
-  [lt]: "The instruction failed with the error: $errorName",
-  [jU]: "Unsupported program id",
-  [sB]: "Unsupported sysvar",
-  [uG]: "Invalid instruction plan kind: $kind.",
-  [gH]: "The provided instruction plan is empty.",
-  [AH]: "No failed transaction plan result was found in the provided transaction plan result.",
-  [yH]: "This transaction plan executor does not support non-divisible sequential plans. To support them, you may create your own executor such that multi-transaction atomicity is preserved \u2014 e.g. by targetting RPCs that support transaction bundles.",
-  [mH]: "The provided transaction plan failed to execute. See the `transactionPlanResult` attribute for more details. Note that the `cause` property is deprecated, and a future version will not set it.",
-  [dH]: "The provided message has insufficient capacity to accommodate the next instruction(s) in this plan. Expected at least $numBytesRequired free byte(s), got $numFreeBytes byte(s).",
-  [dG]: "Invalid transaction plan kind: $kind.",
-  [fH]: "No more instructions to pack; the message packer has completed the instruction plan.",
-  [pH]: "Unexpected instruction plan. Expected $expectedKind plan, got $actualKind plan.",
-  [PH]: "Unexpected transaction plan. Expected $expectedKind plan, got $actualKind plan.",
-  [bH]: "Unexpected transaction plan result. Expected $expectedKind plan, got $actualKind plan.",
-  [CH]: "Expected a successful transaction plan result. I.e. there is at least one failed or cancelled transaction in the plan.",
-  [ol]: "The instruction does not have any accounts.",
-  [mU]: "The instruction does not have any data.",
-  [yU]: "Expected instruction to have progress address $expectedProgramAddress, got $actualProgramAddress.",
-  [g5]: "Expected base58 encoded blockhash to decode to a byte array of length 32. Actual length: $actualLength.",
-  [u5]: "The nonce `$expectedNonceValue` is no longer valid. It has advanced to `$actualNonceValue`",
-  [cG]: "Invariant violation: Found no abortable iterable cache entry for key `$cacheKey`. It should be impossible to hit this error; please file an issue at https://sola.na/web3invariant",
-  [sG]: "Invariant violation: This data publisher does not publish to the channel named `$channelName`. Supported channels include $supportedChannelNames.",
-  [iG]: "Invariant violation: WebSocket message iterator state is corrupt; iterated without first resolving existing message promise. It should be impossible to hit this error; please file an issue at https://sola.na/web3invariant",
-  [oG]: "Invariant violation: WebSocket message iterator is missing state storage. It should be impossible to hit this error; please file an issue at https://sola.na/web3invariant",
-  [lG]: "Invariant violation: Switch statement non-exhaustive. Received unexpected value `$unexpectedValue`. It should be impossible to hit this error; please file an issue at https://sola.na/web3invariant",
-  [S5]: "JSON-RPC error: Internal JSON-RPC error ($__serverMessage)",
-  [R5]: "JSON-RPC error: Invalid method parameter(s) ($__serverMessage)",
-  [h5]: "JSON-RPC error: The JSON sent is not a valid `Request` object ($__serverMessage)",
-  [I5]: "JSON-RPC error: The method does not exist / is not available ($__serverMessage)",
-  [v5]: "JSON-RPC error: An error occurred on the server while parsing the JSON text ($__serverMessage)",
-  [_5]: "$__serverMessage",
-  [G5]: "$__serverMessage",
-  [B5]: "$__serverMessage",
-  [E5]: "$__serverMessage",
-  [w5]: "Epoch rewards period still active at slot $slot",
-  [O5]: "$__serverMessage",
-  [N5]: "$__serverMessage",
-  [D5]: "Failed to query long-term storage; please try again",
-  [V5]: "Minimum context slot has not been reached",
-  [U5]: "Node is unhealthy; behind by $numSlotsBehind slots",
-  [k5]: "No snapshot",
-  [H5]: "Transaction simulation failed",
-  [T5]: "Rewards cannot be found because slot $slot is not the epoch boundary. This may be due to gap in the queried node's local ledger or long-term storage",
-  [L5]: "$__serverMessage",
-  [x5]: "Transaction history is not available from this node",
-  [F5]: "$__serverMessage",
-  [M5]: "Transaction signature length mismatch",
-  [z5]: "Transaction signature verification failure",
-  [W5]: "$__serverMessage",
-  [dU]: "The grind regex `/$source/` contains the character `$character`, which is not in the base58 alphabet and can never match a Solana address.",
-  [iU]: "Key pair bytes must be of length 64, got $byteLength.",
-  [cU]: "Expected private key bytes with length 32. Actual length: $actualLength.",
-  [lU]: "Expected base58-encoded signature to decode to a byte array of length 64. Actual length: $actualLength.",
-  [uU]: "The provided private key does not match the provided public key.",
-  [sU]: "Expected base58-encoded signature string of length in the range [64, 88]. Actual length: $actualLength.",
-  [fU]: "Writing a key pair to disk is not supported in this environment.",
-  [m5]: "Lamports value must be in the range [0, 2e64-1]",
-  [y5]: "`$value` cannot be parsed as a `BigInt`",
-  [P5]: "$message",
-  [A5]: "`$value` cannot be parsed as a `Number`",
-  [d5]: "No nonce account could be found at address `$nonceAccountAddress`",
-  [EB]: "Expected base58 encoded application domain to decode to a byte array of length 32. Actual length: $actualLength.",
-  [BB]: "Attempted to sign an offchain message with an address that is not a signer for it",
-  [WB]: "Expected base58-encoded application domain string of length in the range [32, 44]. Actual length: $actualLength.",
-  [UB]: "The signer addresses in this offchain message envelope do not match the list of required signers in the message preamble. These unexpected signers were present in the envelope: `[$unexpectedSigners]`. These required signers were missing from the envelope `[$missingSigners]`.",
-  [wB]: "The message body provided has a byte-length of $actualBytes. The maximum allowable byte-length is $maxBytes",
-  [OB]: "Expected message format $expectedMessageFormat, got $actualMessageFormat",
-  [NB]: "The message length specified in the message preamble is $specifiedLength bytes. The actual length of the message is $actualLength bytes.",
-  [kB]: "Offchain message content must be non-empty",
-  [_B]: "Offchain message must specify the address of at least one required signer",
-  [LB]: "Offchain message envelope must reserve space for at least one signature",
-  [MB]: "The offchain message preamble specifies $numRequiredSignatures required signature(s), got $signaturesLength.",
-  [HB]: "The signatories of this offchain message must be listed in lexicographical order",
-  [GB]: "An address must be listed no more than once among the signatories of an offchain message",
-  [FB]: "Offchain message is missing signatures for addresses: $addresses.",
-  [jB]: "Offchain message signature verification failed. Signature mismatch for required signatories [$signatoriesWithInvalidSignatures]. Missing signatures for signatories [$signatoriesWithMissingSignatures]",
-  [VB]: "The message body provided contains characters whose codes fall outside the allowed range. In order to ensure clear-signing compatiblity with hardware wallets, the message may only contain line feeds and characters in the range [\\x20-\\x7e].",
-  [zB]: "Expected offchain message version $expectedVersion. Got $actualVersion.",
-  [xB]: "This version of Kit does not support decoding offchain messages with version $unsupportedVersion. The current max supported version is 0.",
-  [Rl]: "The provided account could not be identified as an account from the $programName program.",
-  [vl]: "The provided instruction could not be identified as an instruction from the $programName program.",
+  [GG]: "Literal union discriminator out of range. Expected a number between $minRange and $maxRange, got $discriminator.",
+  [Cl]: "Codec [$codecDescription] expected number to be in the range [$min, $max], got $value.",
+  [zG]: "Codec [$codecDescription] expected offset to be in the range [0, $bytesLength], got $offset.",
+  [XG]: "Expected sentinel [$hexSentinel] to be present in decoded bytes [$hexDecodedBytes].",
+  [bl]: "Union variant out of range. Expected an index between $minRange and $maxRange, got $variant.",
+  [$G]: "This decoder expected a byte array of exactly $expectedLength bytes, but $numExcessBytes unexpected excess bytes remained after decoding. Are you sure that you have chosen the correct decoder for this data?",
+  [KG]: "Invalid pattern match value. The provided value does not match any of the specified patterns.",
+  [JG]: "Invalid pattern match bytes. The provided byte array does not match any of the specified patterns.",
+  [IB]: "No random values implementation could be found.",
+  [LU]: "Failed to send transaction$causeMessage",
+  [FU]: "Failed to send transactions$causeMessages",
+  [nj]: "Fixed-point operation `$operation` of kind `$kind` overflowed. Expected a raw bigint in [$min, $max], got $result.",
+  [ij]: "Fixed-point division by zero for value of kind `$kind` ($signedness, $totalBits bits).",
+  [ej]: "`fractionalBits` ($fractionalBits) must not exceed `totalBits` ($totalBits).",
+  [QG]: "Invalid `decimals`. Expected a non-negative integer, got $decimals.",
+  [ZG]: "Invalid `fractionalBits`. Expected a non-negative integer, got $fractionalBits.",
+  [aj]: "Invalid string `$input` for fixed-point value of kind `$kind`.",
+  [qG]: "Invalid `totalBits`. Expected a positive integer, got $totalBits.",
+  [tj]: "Invalid ratio $numerator/$denominator for fixed-point value of kind `$kind`. Denominator must be non-zero.",
+  [lj]: "Fixed-point value of kind `$kind` has a malformed `raw` field. Expected a bigint, got `$raw`.",
+  [oj]: "Fixed-point `$operation` operation expected $expectedKind ($expectedSignedness, $expectedTotalBits bits, $expectedScale $expectedScaleLabel); got $actualKind ($actualSignedness, $actualTotalBits bits, $actualScale $actualScaleLabel).",
+  [cj]: "Fixed-point operation `$operation` of kind `$kind` cannot be performed exactly; pass a rounding mode other than `strict` to allow a rounded result.",
+  [sj]: "Fixed-point codec of kind `$kind` requires `totalBits` to be a multiple of 8; got $totalBits.",
+  [rj]: "Fixed-point value of kind `$kind` is out of range for $signedness $totalBits-bit storage. Expected a raw bigint in [$min, $max], got $raw.",
+  [MB]: "Filesystem operation `$operation` is not supported in this environment.",
+  [HB]: "Instruction requires an uninitialized account",
+  [tz]: "Instruction tries to borrow reference for an account which is already borrowed",
+  [nz]: "Instruction left account with an outstanding borrowed reference",
+  [rz]: "Program other than the account's owner changed the size of the account data",
+  [FB]: "Account data too small for instruction",
+  [az]: "Instruction expected an executable account",
+  [hz]: "An account does not have enough lamports to be rent-exempt",
+  [wz]: "Program arithmetic overflowed",
+  [Iz]: "Failed to serialize or deserialize account data",
+  [_z]: "Builtin programs must consume compute units",
+  [dz]: "Cross-program invocation call depth too deep",
+  [pz]: "Computational budget exceeded",
+  [ll]: "Custom program error: #$code",
+  [qB]: "Instruction contains duplicate accounts",
+  [oz]: "Instruction modifications of multiply-passed account differ",
+  [sz]: "Executable accounts must be rent exempt",
+  [cz]: "Instruction changed executable accounts data",
+  [lz]: "Instruction changed the balance of an executable account",
+  [ZB]: "Instruction changed executable bit of an account",
+  [$B]: "Instruction modified data of an account it does not own",
+  [XB]: "Instruction spent from the balance of an account it does not own",
+  [NB]: "Generic instruction error",
+  [Vz]: "Provided owner is not allowed",
+  [Sz]: "Account is immutable",
+  [Rz]: "Incorrect authority provided",
+  [BB]: "Incorrect program id for instruction",
+  [UB]: "Insufficient funds for instruction",
+  [LB]: "Invalid account data for instruction",
+  [Dz]: "Invalid account owner",
+  [OB]: "Invalid program argument",
+  [iz]: "Program returned invalid error code",
+  [kB]: "Invalid instruction data",
+  [Az]: "Failed to reallocate account data",
+  [yz]: "Provided seeds do not result in a valid address",
+  [Wz]: "Accounts data allocations exceeded the maximum allowed per transaction",
+  [Ez]: "Max accounts exceeded",
+  [Mz]: "Max instruction trace length exceeded",
+  [mz]: "Length of the seed is too long for address generation",
+  [fz]: "An account required by the instruction is missing",
+  [zB]: "Missing required signature for instruction",
+  [YB]: "Instruction illegally modified the program id of an account",
+  [ez]: "Insufficient account keys for instruction",
+  [Pz]: "Cross-program invocation with unauthorized signer or writable account",
+  [Cz]: "Failed to create program execution environment",
+  [vz]: "Program failed to compile",
+  [bz]: "Program failed to complete",
+  [JB]: "Instruction modified data of a read-only account",
+  [KB]: "Instruction changed the balance of a read-only account",
+  [gz]: "Cross-program invocation reentrancy not allowed for this instruction",
+  [QB]: "Instruction modified rent epoch of an account",
+  [jB]: "Sum of account balances before and after instruction do not match",
+  [GB]: "Instruction requires an initialized account",
+  [ut]: "The instruction failed with the error: $errorName",
+  [uz]: "Unsupported program id",
+  [Tz]: "Unsupported sysvar",
+  [Vj]: "Invalid instruction plan kind: $kind.",
+  [MG]: "The provided instruction plan is empty.",
+  [NG]: "No failed transaction plan result was found in the provided transaction plan result.",
+  [xG]: "This transaction plan executor does not support non-divisible sequential plans. To support them, you may create your own executor such that multi-transaction atomicity is preserved \u2014 e.g. by targetting RPCs that support transaction bundles.",
+  [_G]: "The provided transaction plan failed to execute. See the `transactionPlanResult` attribute for more details. Note that the `cause` property is deprecated, and a future version will not set it.",
+  [WG]: "The provided message has insufficient capacity to accommodate the next instruction(s) in this plan. Expected at least $numBytesRequired free byte(s), got $numFreeBytes byte(s).",
+  [Wj]: "Invalid transaction plan kind: $kind.",
+  [EG]: "No more instructions to pack; the message packer has completed the instruction plan.",
+  [OG]: "Unexpected instruction plan. Expected $expectedKind plan, got $actualKind plan.",
+  [kG]: "Unexpected transaction plan. Expected $expectedKind plan, got $actualKind plan.",
+  [LG]: "Unexpected transaction plan result. Expected $expectedKind plan, got $actualKind plan.",
+  [FG]: "Expected a successful transaction plan result. I.e. there is at least one failed or cancelled transaction in the plan.",
+  [cl]: "The instruction does not have any accounts.",
+  [_B]: "The instruction does not have any data.",
+  [xB]: "Expected instruction to have progress address $expectedProgramAddress, got $actualProgramAddress.",
+  [MU]: "Expected base58 encoded blockhash to decode to a byte array of length 32. Actual length: $actualLength.",
+  [VU]: "The nonce `$expectedNonceValue` is no longer valid. It has advanced to `$actualNonceValue`",
+  [Dj]: "Invariant violation: Found no abortable iterable cache entry for key `$cacheKey`. It should be impossible to hit this error; please file an issue at https://sola.na/web3invariant",
+  [Tj]: "Invariant violation: This data publisher does not publish to the channel named `$channelName`. Supported channels include $supportedChannelNames.",
+  [hj]: "Invariant violation: WebSocket message iterator state is corrupt; iterated without first resolving existing message promise. It should be impossible to hit this error; please file an issue at https://sola.na/web3invariant",
+  [Ij]: "Invariant violation: WebSocket message iterator is missing state storage. It should be impossible to hit this error; please file an issue at https://sola.na/web3invariant",
+  [wj]: "Invariant violation: Switch statement non-exhaustive. Received unexpected value `$unexpectedValue`. It should be impossible to hit this error; please file an issue at https://sola.na/web3invariant",
+  [BU]: "JSON-RPC error: Internal JSON-RPC error ($__serverMessage)",
+  [zU]: "JSON-RPC error: Invalid method parameter(s) ($__serverMessage)",
+  [GU]: "JSON-RPC error: The JSON sent is not a valid `Request` object ($__serverMessage)",
+  [HU]: "JSON-RPC error: The method does not exist / is not available ($__serverMessage)",
+  [UU]: "JSON-RPC error: An error occurred on the server while parsing the JSON text ($__serverMessage)",
+  [ZU]: "$__serverMessage",
+  [sB]: "$__serverMessage",
+  [iB]: "$__serverMessage",
+  [JU]: "$__serverMessage",
+  [XU]: "Epoch rewards period still active at slot $slot",
+  [eB]: "$__serverMessage",
+  [rB]: "$__serverMessage",
+  [jU]: "Failed to query long-term storage; please try again",
+  [$U]: "Minimum context slot has not been reached",
+  [oB]: "Node is unhealthy; behind by $numSlotsBehind slots",
+  [aB]: "No snapshot",
+  [lB]: "Transaction simulation failed",
+  [YU]: "Rewards cannot be found because slot $slot is not the epoch boundary. This may be due to gap in the queried node's local ledger or long-term storage",
+  [tB]: "$__serverMessage",
+  [QU]: "Transaction history is not available from this node",
+  [nB]: "$__serverMessage",
+  [qU]: "Transaction signature length mismatch",
+  [cB]: "Transaction signature verification failure",
+  [KU]: "$__serverMessage",
+  [WB]: "The grind regex `/$source/` contains the character `$character`, which is not in the base58 alphabet and can never match a Solana address.",
+  [hB]: "Key pair bytes must be of length 64, got $byteLength.",
+  [DB]: "Expected private key bytes with length 32. Actual length: $actualLength.",
+  [wB]: "Expected base58-encoded signature to decode to a byte array of length 64. Actual length: $actualLength.",
+  [VB]: "The provided private key does not match the provided public key.",
+  [TB]: "Expected base58-encoded signature string of length in the range [64, 88]. Actual length: $actualLength.",
+  [EB]: "Writing a key pair to disk is not supported in this environment.",
+  [_U]: "Lamports value must be in the range [0, 2e64-1]",
+  [xU]: "`$value` cannot be parsed as a `BigInt`",
+  [kU]: "$message",
+  [NU]: "`$value` cannot be parsed as a `Number`",
+  [WU]: "No nonce account could be found at address `$nonceAccountAddress`",
+  [Jz]: "Expected base58 encoded application domain to decode to a byte array of length 32. Actual length: $actualLength.",
+  [iH]: "Attempted to sign an offchain message with an address that is not a signer for it",
+  [Kz]: "Expected base58-encoded application domain string of length in the range [32, 44]. Actual length: $actualLength.",
+  [oH]: "The signer addresses in this offchain message envelope do not match the list of required signers in the message preamble. These unexpected signers were present in the envelope: `[$unexpectedSigners]`. These required signers were missing from the envelope `[$missingSigners]`.",
+  [Xz]: "The message body provided has a byte-length of $actualBytes. The maximum allowable byte-length is $maxBytes",
+  [eH]: "Expected message format $expectedMessageFormat, got $actualMessageFormat",
+  [rH]: "The message length specified in the message preamble is $specifiedLength bytes. The actual length of the message is $actualLength bytes.",
+  [aH]: "Offchain message content must be non-empty",
+  [Zz]: "Offchain message must specify the address of at least one required signer",
+  [tH]: "Offchain message envelope must reserve space for at least one signature",
+  [qz]: "The offchain message preamble specifies $numRequiredSignatures required signature(s), got $signaturesLength.",
+  [lH]: "The signatories of this offchain message must be listed in lexicographical order",
+  [sH]: "An address must be listed no more than once among the signatories of an offchain message",
+  [nH]: "Offchain message is missing signatures for addresses: $addresses.",
+  [uH]: "Offchain message signature verification failed. Signature mismatch for required signatories [$signatoriesWithInvalidSignatures]. Missing signatures for signatories [$signatoriesWithMissingSignatures]",
+  [$z]: "The message body provided contains characters whose codes fall outside the allowed range. In order to ensure clear-signing compatiblity with hardware wallets, the message may only contain line feeds and characters in the range [\\x20-\\x7e].",
+  [cH]: "Expected offchain message version $expectedVersion. Got $actualVersion.",
+  [Qz]: "This version of Kit does not support decoding offchain messages with version $unsupportedVersion. The current max supported version is 0.",
+  [hl]: "The provided account could not be identified as an account from the $programName program.",
+  [Rl]: "The provided instruction could not be identified as an instruction from the $programName program.",
   [V]: "The provided instruction is missing some accounts. Expected at least $expectedAccountMetas account(s), got $actualAccountMetas.",
-  [Sl]: "Expected resolved instruction input '$inputName' to be non-null.",
-  [eG]: "Expected resolved instruction input '$inputName' to be of type `$expectedType`.",
-  [rG]: "Unrecognized account type '$accountType' for the $programName program.",
-  [Cl]: "Unrecognized instruction type '$instructionType' for the $programName program.",
-  [KH]: "The notification name must end in 'Notifications' and the API must supply a subscription plan creator function for the notification '$notificationName'.",
-  [qH]: "WebSocket was closed before payload could be added to the send buffer",
-  [ZH]: "WebSocket connection closed",
-  [QH]: "WebSocket failed to connect",
-  [JH]: "Failed to obtain a subscription id from the server",
-  [$H]: "Could not find an API plan for RPC method: `$method`",
-  [jH]: "The $argumentLabel argument to the `$methodName` RPC method$optionalPathLabel was `$value`. This number is unsafe for use with the Solana JSON-RPC because it exceeds `Number.MAX_SAFE_INTEGER`.",
-  [XH]: "HTTP error ($statusCode): $message",
-  [YH]: "HTTP header(s) forbidden: $headers. Learn more at https://developer.mozilla.org/en-US/docs/Glossary/Forbidden_header_name.",
-  [yB]: "Multiple distinct signers were identified for address `$address`. Please ensure that you are using the same signer instance for each address.",
-  [AB]: "The provided value does not implement the `KeyPairSigner` interface",
-  [PB]: "The provided value does not implement the `MessageModifyingSigner` interface",
-  [bB]: "The provided value does not implement the `MessagePartialSigner` interface",
-  [pB]: "The provided value does not implement any of the `MessageSigner` interfaces",
-  [vB]: "The provided value does not implement the `TransactionModifyingSigner` interface",
-  [SB]: "The provided value does not implement the `TransactionPartialSigner` interface",
-  [RB]: "The provided value does not implement the `TransactionSendingSigner` interface",
-  [CB]: "The provided value does not implement any of the `TransactionSigner` interfaces",
-  [IB]: "More than one `TransactionSendingSigner` was identified.",
-  [hB]: "No `TransactionSendingSigner` was identified. Please provide a valid `TransactionWithSingleSendingSigner` transaction.",
-  [TB]: "The wallet account $address cannot be used to create a transaction signer because it does not implement either the `solana:signTransaction` or `solana:signAndSendTransaction` feature. At least one of these features is required. The account supports the following features: $supportedFeatures.",
-  [DB]: "Wallet account signers do not support signing multiple messages/transactions in a single operation",
-  [nU]: "Cannot export a non-extractable key.",
-  [nl]: "No digest implementation could be found.",
-  [tl]: "Cryptographic operations are only allowed in secure browser contexts. Read more here: https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts.",
-  [Q5]: `This runtime does not support the generation of Ed25519 key pairs.
+  [Il]: "Expected resolved instruction input '$inputName' to be non-null.",
+  [Cj]: "Expected resolved instruction input '$inputName' to be of type `$expectedType`.",
+  [bj]: "Unrecognized account type '$accountType' for the $programName program.",
+  [Sl]: "Unrecognized instruction type '$instructionType' for the $programName program.",
+  [mj]: "The notification name must end in 'Notifications' and the API must supply a subscription plan creator function for the notification '$notificationName'.",
+  [Aj]: "WebSocket was closed before payload could be added to the send buffer",
+  [pj]: "WebSocket connection closed",
+  [Pj]: "WebSocket failed to connect",
+  [yj]: "Failed to obtain a subscription id from the server",
+  [gj]: "Could not find an API plan for RPC method: `$method`",
+  [uj]: "The $argumentLabel argument to the `$methodName` RPC method$optionalPathLabel was `$value`. This number is unsafe for use with the Solana JSON-RPC because it exceeds `Number.MAX_SAFE_INTEGER`.",
+  [fj]: "HTTP error ($statusCode): $message",
+  [dj]: "HTTP header(s) forbidden: $headers. Learn more at https://developer.mozilla.org/en-US/docs/Glossary/Forbidden_header_name.",
+  [xz]: "Multiple distinct signers were identified for address `$address`. Please ensure that you are using the same signer instance for each address.",
+  [Nz]: "The provided value does not implement the `KeyPairSigner` interface",
+  [kz]: "The provided value does not implement the `MessageModifyingSigner` interface",
+  [Lz]: "The provided value does not implement the `MessagePartialSigner` interface",
+  [Oz]: "The provided value does not implement any of the `MessageSigner` interfaces",
+  [Uz]: "The provided value does not implement the `TransactionModifyingSigner` interface",
+  [Bz]: "The provided value does not implement the `TransactionPartialSigner` interface",
+  [zz]: "The provided value does not implement the `TransactionSendingSigner` interface",
+  [Fz]: "The provided value does not implement any of the `TransactionSigner` interfaces",
+  [Hz]: "More than one `TransactionSendingSigner` was identified.",
+  [Gz]: "No `TransactionSendingSigner` was identified. Please provide a valid `TransactionWithSingleSendingSigner` transaction.",
+  [Yz]: "The wallet account $address cannot be used to create a transaction signer because it does not implement either the `solana:signTransaction` or `solana:signAndSendTransaction` feature. At least one of these features is required. The account supports the following features: $supportedFeatures.",
+  [jz]: "Wallet account signers do not support signing multiple messages/transactions in a single operation",
+  [RB]: "Cannot export a non-extractable key.",
+  [il]: "No digest implementation could be found.",
+  [ol]: "Cryptographic operations are only allowed in secure browser contexts. Read more here: https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts.",
+  [PB]: `This runtime does not support the generation of Ed25519 key pairs.
 
 Install @solana/webcrypto-ed25519-polyfill and call its \`install\` function before generating keys in environments that do not support Ed25519.
 
 For a list of runtimes that currently support Ed25519 operations, visit https://github.com/WICG/webcrypto-secure-curves/issues/20.`,
-  [eU]: "No key export implementation could be found.",
-  [rU]: "No key generation implementation could be found.",
-  [aU]: "No signing implementation could be found.",
-  [tU]: "No signature verification implementation could be found.",
-  [p5]: "Timestamp value must be in the range [-(2n ** 63n), (2n ** 63n) - 1]. `$value` given",
-  [Gz]: "Transaction processing left an account with an outstanding borrowed reference",
-  [Vz]: "Account in use",
-  [Wz]: "Account loaded twice",
-  [Ez]: "Attempt to debit an account but found no record of a prior credit.",
-  [qz]: "Transaction loads an address table account that doesn't exist",
-  [Oz]: "This transaction has already been processed",
-  [Nz]: "Blockhash not found",
-  [kz]: "Loader call chain is too deep",
-  [Hz]: "Transactions are currently disabled due to cluster maintenance",
-  [nH]: "Transaction contains a duplicate instruction ($index) that is not allowed",
-  [_z]: "Insufficient funds for fee",
-  [oH]: "Transaction results in an account ($accountIndex) with insufficient funds for rent",
-  [xz]: "This account may not be used to pay transaction fees",
-  [Fz]: "Transaction contains an invalid account reference",
-  [Qz]: "Transaction loads an address table account with invalid data",
-  [eH]: "Transaction address table lookup uses an invalid index",
-  [Zz]: "Transaction loads an address table account with an invalid owner",
-  [cH]: "LoadedAccountsDataSizeLimit set for transaction must be greater than 0.",
-  [Bz]: "This program may not be used for executing instructions",
-  [rH]: "Transaction leaves an account with a lower balance than rent-exempt minimum",
-  [Xz]: "Transaction loads a writable account that cannot be written",
-  [iH]: "Transaction exceeded max loaded accounts data size cap",
-  [Lz]: "Transaction requires a fee but has no signature present",
-  [Mz]: "Attempt to load a program that does not exist",
-  [sH]: "Execution of the program referenced by account at index $accountIndex is temporarily restricted.",
-  [lH]: "ResanitizationNeeded",
-  [zz]: "Transaction failed to sanitize accounts offsets correctly",
-  [Uz]: "Transaction did not pass signature verification",
-  [Jz]: "Transaction locked too many accounts",
-  [uH]: "Sum of account balances before and after transaction do not match",
-  [wz]: "The transaction failed with the error `$errorName`",
-  [Yz]: "Transaction version is unsupported",
-  [Kz]: "Transaction would exceed account data limit within the block",
-  [tH]: "Transaction would exceed total account data limit",
-  [$z]: "Transaction would exceed max account limit within the block",
-  [jz]: "Transaction would exceed max Block Cost Limit",
-  [aH]: "Transaction would exceed max Vote Cost Limit",
-  [cz]: "Attempted to sign a transaction with an address that is not a signer for it",
-  [az]: "Transaction is missing an address at index: $index.",
-  [lz]: "Transaction has no expected signers therefore it cannot be encoded",
-  [fz]: "Transaction size $transactionSize exceeds limit of $transactionSizeLimit bytes",
-  [$B]: "Transaction does not have a blockhash lifetime",
-  [KB]: "Transaction is not a durable nonce transaction",
-  [qB]: "Contents of these address lookup tables unknown: $lookupTableAddresses",
-  [ZB]: "Lookup of address at index $highestRequestedIndex failed for lookup table `$lookupTableAddress`. Highest known index is $highestKnownIndex. The lookup table may have been extended since its contents were retrieved",
-  [ez]: "No fee payer set in CompiledTransaction",
-  [QB]: "Could not find program address at index $index",
-  [uz]: "Failed to estimate the compute unit consumption for this transaction message. This is likely because simulating the transaction failed. Inspect the `cause` property of this error to learn more",
-  [dz]: "Transaction failed when it was simulated in order to estimate the compute unit consumption. The compute unit estimate provided is for a transaction that failed when simulated and may not be representative of the compute units this transaction would consume if successful. Inspect the `cause` property of this error to learn more",
-  [tz]: "Transaction is missing a fee payer.",
-  [nz]: "Could not determine this transaction's signature. Make sure that the transaction has been signed by its fee payer.",
-  [iz]: "Transaction first instruction is not advance nonce account instruction.",
-  [oz]: "Transaction with no instructions cannot be durable nonce transaction.",
-  [YB]: "This transaction includes an address (`$programAddress`) which is both invoked and set as the fee payer. Program addresses may not pay fees",
-  [XB]: "This transaction includes an address (`$programAddress`) which is both invoked and marked writable. Program addresses may not be writable",
-  [sz]: "The transaction message expected the transaction to have $numRequiredSignatures signatures, got $signaturesLength.",
-  [rz]: "Transaction is missing signatures for addresses: $addresses.",
-  [JB]: "Transaction version must be in the range [0, 127]. `$actualVersion` given",
-  [gz]: "This version of Kit does not support decoding transactions with version $unsupportedVersion. The current max supported version is 1.",
-  [mz]: "The transaction has a durable nonce lifetime (with nonce `$nonce`), but the nonce account address is in a lookup table. The lifetime constraint cannot be constructed without fetching the lookup tables for the transaction.",
-  [Cz]: "Invalid transaction config mask: $mask. Bits 0 and 1 must match (both set or both unset)",
-  [yz]: "Transaction message bytes are malformed: $messageBytes",
-  [Az]: "Transaction message bytes are empty, so the transaction cannot be encoded",
-  [pz]: "Transaction bytes are empty, so no transaction can be decoded",
-  [Pz]: "Transaction version 0 must be encoded with signatures first. This transaction was encoded with first byte $firstByte, which is expected to be a signature count for v0 transactions.",
-  [bz]: "The provided transaction bytes expect that there should be $numExpectedSignatures signatures, but the bytes are not long enough to contain a transaction message with this many signatures. The provided bytes are $transactionBytesLength bytes long.",
-  [vz]: "The transaction has a durable nonce lifetime, but the nonce account index is invalid. Expected a nonce account index less than $numberOfStaticAccounts, got $nonceAccountIndex.",
-  [Sz]: "The transaction config value for $configName has the incorrect kind. Expected $expectedKind, got $actualKind.",
-  [Rz]: "The transaction does not have the same number of instruction headers and instruction payloads. Got $numInstructionHeaders instruction headers, and $numInstructionPayloads instruction payloads.",
-  [Iz]: "Transaction has $actualCount unique signer addresses but the maximum allowed is $maxAllowed",
-  [hz]: "Transaction has $actualCount unique account addresses but the maximum allowed is $maxAllowed",
-  [Dz]: "Transaction has $actualCount instructions but the maximum allowed is $maxAllowed",
-  [Tz]: "The instruction at index $instructionIndex has $actualCount account references but the maximum allowed is $maxAllowed",
-  [aG]: "Cannot $operation: no wallet connected",
-  [tG]: "No signing wallet connected (status: $status)",
-  [nG]: "Connected wallet does not support signing"
+  [CB]: "No key export implementation could be found.",
+  [bB]: "No key generation implementation could be found.",
+  [vB]: "No signing implementation could be found.",
+  [SB]: "No signature verification implementation could be found.",
+  [OU]: "Timestamp value must be in the range [-(2n ** 63n), (2n ** 63n) - 1]. `$value` given",
+  [sG]: "Transaction processing left an account with an outstanding borrowed reference",
+  [$H]: "Account in use",
+  [KH]: "Account loaded twice",
+  [JH]: "Attempt to debit an account but found no record of a prior credit.",
+  [AG]: "Transaction loads an address table account that doesn't exist",
+  [eG]: "This transaction has already been processed",
+  [rG]: "Blockhash not found",
+  [aG]: "Loader call chain is too deep",
+  [lG]: "Transactions are currently disabled due to cluster maintenance",
+  [RG]: "Transaction contains a duplicate instruction ($index) that is not allowed",
+  [ZH]: "Insufficient funds for fee",
+  [IG]: "Transaction results in an account ($accountIndex) with insufficient funds for rent",
+  [QH]: "This account may not be used to pay transaction fees",
+  [nG]: "Transaction contains an invalid account reference",
+  [PG]: "Transaction loads an address table account with invalid data",
+  [CG]: "Transaction address table lookup uses an invalid index",
+  [pG]: "Transaction loads an address table account with an invalid owner",
+  [DG]: "LoadedAccountsDataSizeLimit set for transaction must be greater than 0.",
+  [iG]: "This program may not be used for executing instructions",
+  [bG]: "Transaction leaves an account with a lower balance than rent-exempt minimum",
+  [fG]: "Transaction loads a writable account that cannot be written",
+  [hG]: "Transaction exceeded max loaded accounts data size cap",
+  [tG]: "Transaction requires a fee but has no signature present",
+  [qH]: "Attempt to load a program that does not exist",
+  [TG]: "Execution of the program referenced by account at index $accountIndex is temporarily restricted.",
+  [wG]: "ResanitizationNeeded",
+  [cG]: "Transaction failed to sanitize accounts offsets correctly",
+  [oG]: "Transaction did not pass signature verification",
+  [yG]: "Transaction locked too many accounts",
+  [VG]: "Sum of account balances before and after transaction do not match",
+  [XH]: "The transaction failed with the error `$errorName`",
+  [dG]: "Transaction version is unsupported",
+  [mG]: "Transaction would exceed account data limit within the block",
+  [SG]: "Transaction would exceed total account data limit",
+  [gG]: "Transaction would exceed max account limit within the block",
+  [uG]: "Transaction would exceed max Block Cost Limit",
+  [vG]: "Transaction would exceed max Vote Cost Limit",
+  [DH]: "Attempted to sign a transaction with an address that is not a signer for it",
+  [vH]: "Transaction is missing an address at index: $index.",
+  [wH]: "Transaction has no expected signers therefore it cannot be encoded",
+  [EH]: "Transaction size $transactionSize exceeds limit of $transactionSizeLimit bytes",
+  [gH]: "Transaction does not have a blockhash lifetime",
+  [mH]: "Transaction is not a durable nonce transaction",
+  [AH]: "Contents of these address lookup tables unknown: $lookupTableAddresses",
+  [pH]: "Lookup of address at index $highestRequestedIndex failed for lookup table `$lookupTableAddress`. Highest known index is $highestKnownIndex. The lookup table may have been extended since its contents were retrieved",
+  [CH]: "No fee payer set in CompiledTransaction",
+  [PH]: "Could not find program address at index $index",
+  [VH]: "Failed to estimate the compute unit consumption for this transaction message. This is likely because simulating the transaction failed. Inspect the `cause` property of this error to learn more",
+  [WH]: "Transaction failed when it was simulated in order to estimate the compute unit consumption. The compute unit estimate provided is for a transaction that failed when simulated and may not be representative of the compute units this transaction would consume if successful. Inspect the `cause` property of this error to learn more",
+  [SH]: "Transaction is missing a fee payer.",
+  [RH]: "Could not determine this transaction's signature. Make sure that the transaction has been signed by its fee payer.",
+  [hH]: "Transaction first instruction is not advance nonce account instruction.",
+  [IH]: "Transaction with no instructions cannot be durable nonce transaction.",
+  [dH]: "This transaction includes an address (`$programAddress`) which is both invoked and set as the fee payer. Program addresses may not pay fees",
+  [fH]: "This transaction includes an address (`$programAddress`) which is both invoked and marked writable. Program addresses may not be writable",
+  [TH]: "The transaction message expected the transaction to have $numRequiredSignatures signatures, got $signaturesLength.",
+  [bH]: "Transaction is missing signatures for addresses: $addresses.",
+  [yH]: "Transaction version must be in the range [0, 127]. `$actualVersion` given",
+  [MH]: "This version of Kit does not support decoding transactions with version $unsupportedVersion. The current max supported version is 1.",
+  [_H]: "The transaction has a durable nonce lifetime (with nonce `$nonce`), but the nonce account address is in a lookup table. The lifetime constraint cannot be constructed without fetching the lookup tables for the transaction.",
+  [FH]: "Invalid transaction config mask: $mask. Bits 0 and 1 must match (both set or both unset)",
+  [xH]: "Transaction message bytes are malformed: $messageBytes",
+  [NH]: "Transaction message bytes are empty, so the transaction cannot be encoded",
+  [OH]: "Transaction bytes are empty, so no transaction can be decoded",
+  [kH]: "Transaction version 0 must be encoded with signatures first. This transaction was encoded with first byte $firstByte, which is expected to be a signature count for v0 transactions.",
+  [LH]: "The provided transaction bytes expect that there should be $numExpectedSignatures signatures, but the bytes are not long enough to contain a transaction message with this many signatures. The provided bytes are $transactionBytesLength bytes long.",
+  [UH]: "The transaction has a durable nonce lifetime, but the nonce account index is invalid. Expected a nonce account index less than $numberOfStaticAccounts, got $nonceAccountIndex.",
+  [BH]: "The transaction config value for $configName has the incorrect kind. Expected $expectedKind, got $actualKind.",
+  [zH]: "The transaction does not have the same number of instruction headers and instruction payloads. Got $numInstructionHeaders instruction headers, and $numInstructionPayloads instruction payloads.",
+  [HH]: "Transaction has $actualCount unique signer addresses but the maximum allowed is $maxAllowed",
+  [GH]: "Transaction has $actualCount unique account addresses but the maximum allowed is $maxAllowed",
+  [jH]: "Transaction has $actualCount instructions but the maximum allowed is $maxAllowed",
+  [YH]: "The instruction at index $instructionIndex has $actualCount account references but the maximum allowed is $maxAllowed",
+  [vj]: "Cannot $operation: no wallet connected",
+  [Sj]: "No signing wallet connected (status: $status)",
+  [Rj]: "Connected wallet does not support signing"
 };
-var yG = 1e3;
-var br = "i";
+var xj = 1e3;
+var Cr = "i";
 var gr = "t";
-function AG(e5, t = {}) {
-  const a = mG[e5];
+function Nj(e6, t = {}) {
+  const a = _j[e6];
   if (a.length === 0)
     return "";
-  let o3;
-  function r(g2) {
-    if (o3[gr] === 2) {
-      const L = a.slice(o3[br] + 1, g2);
+  let o4;
+  function r(m3) {
+    if (o4[gr] === 2) {
+      const L = a.slice(o4[Cr] + 1, m3);
       c.push(
         L in t ? (
           // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
           `${t[L]}`
         ) : `$${L}`
       );
-    } else o3[gr] === 1 && c.push(a.slice(o3[br], g2));
+    } else o4[gr] === 1 && c.push(a.slice(o4[Cr], m3));
   }
   const c = [];
-  a.split("").forEach((g2, L) => {
+  a.split("").forEach((m3, L) => {
     if (L === 0) {
-      o3 = {
-        [br]: 0,
+      o4 = {
+        [Cr]: 0,
         [gr]: a[0] === "\\" ? 0 : a[0] === "$" ? 2 : 1
         /* Text */
       };
       return;
     }
     let J;
-    switch (o3[gr]) {
+    switch (o4[gr]) {
       case 0:
         J = {
-          [br]: L,
+          [Cr]: L,
           [gr]: 1
           /* Text */
         };
         break;
       case 1:
-        g2 === "\\" ? J = {
-          [br]: L,
+        m3 === "\\" ? J = {
+          [Cr]: L,
           [gr]: 0
           /* EscapeSequence */
-        } : g2 === "$" && (J = {
-          [br]: L,
+        } : m3 === "$" && (J = {
+          [Cr]: L,
           [gr]: 2
           /* Variable */
         });
         break;
       case 2:
-        g2 === "\\" ? J = {
-          [br]: L,
+        m3 === "\\" ? J = {
+          [Cr]: L,
           [gr]: 0
           /* EscapeSequence */
-        } : g2 === "$" ? J = {
-          [br]: L,
+        } : m3 === "$" ? J = {
+          [Cr]: L,
           [gr]: 2
           /* Variable */
-        } : g2.match(/\w/) || (J = {
-          [br]: L,
+        } : m3.match(/\w/) || (J = {
+          [Cr]: L,
           [gr]: 1
           /* Text */
         });
         break;
     }
-    J && (o3 !== J && r(L), o3 = J);
+    J && (o4 !== J && r(L), o4 = J);
   }), r();
   let n = c.join("");
-  return e5 >= lt && e5 < lt + yG && "index" in t && (n += ` (instruction #${t.index + 1})`), n;
+  return e6 >= ut && e6 < ut + xj && "index" in t && (n += ` (instruction #${t.index + 1})`), n;
 }
-function pG(e5, t = {}) {
+function Oj(e6, t = {}) {
   if (process.env.NODE_ENV !== "production")
-    return AG(e5, t);
+    return Nj(e6, t);
   {
-    let a = `Solana error #${e5}; Decode this error by running \`npx @solana/errors decode -- ${e5}`;
-    return Object.keys(t).length && (a += ` '${gG(t)}'`), `${a}\``;
+    let a = `Solana error #${e6}; Decode this error by running \`npx @solana/errors decode -- ${e6}`;
+    return Object.keys(t).length && (a += ` '${Mj(t)}'`), `${a}\``;
   }
 }
-var w = class extends Error {
+var T = class extends Error {
   /**
    * Indicates the root cause of this {@link SolanaError}, if any.
    *
@@ -41482,298 +41626,298 @@ var w = class extends Error {
    * Contains context that can assist in understanding or recovering from a {@link SolanaError}.
    */
   context;
-  constructor(...[e5, t]) {
-    let a, o3;
+  constructor(...[e6, t]) {
+    let a, o4;
     t && Object.entries(Object.getOwnPropertyDescriptors(t)).forEach(([c, n]) => {
-      c === "cause" ? o3 = { cause: n.value } : (a === void 0 && (a = {
-        __code: e5
+      c === "cause" ? o4 = { cause: n.value } : (a === void 0 && (a = {
+        __code: e6
       }), Object.defineProperty(a, c, n));
     });
-    const r = pG(e5, a);
-    super(r, o3), this.context = Object.freeze(
+    const r = Oj(e6, a);
+    super(r, o4), this.context = Object.freeze(
       a === void 0 ? {
-        __code: e5
+        __code: e6
       } : a
     ), this.name = "SolanaError";
   }
 };
-function PG(e5, t) {
-  if (e5.length >= t) return e5;
+function kj(e6, t) {
+  if (e6.length >= t) return e6;
   const a = new Uint8Array(t).fill(0);
-  return a.set(e5), a;
+  return a.set(e6), a;
 }
-var bG = (e5, t) => PG(e5.length <= t ? e5 : e5.slice(0, t), t);
-function R(e5, t, a) {
-  const o3 = (a === 0 || a <= -e5.byteLength) && e5.length === t.length ? e5 : e5.slice(a, a + t.length);
-  return CG(o3, t);
+var Lj = (e6, t) => kj(e6.length <= t ? e6 : e6.slice(0, t), t);
+function R(e6, t, a) {
+  const o4 = (a === 0 || a <= -e6.byteLength) && e6.length === t.length ? e6 : e6.slice(a, a + t.length);
+  return Fj(o4, t);
 }
-function CG(e5, t) {
-  return e5.length === t.length && e5.every((a, o3) => a === t[o3]);
+function Fj(e6, t) {
+  return e6.length === t.length && e6.every((a, o4) => a === t[o4]);
 }
-function zr(e5, t) {
-  return "fixedSize" in t ? t.fixedSize : t.getSizeFromValue(e5);
+function Gr(e6, t) {
+  return "fixedSize" in t ? t.fixedSize : t.getSizeFromValue(e6);
 }
-function qe(e5) {
+function qe(e6) {
   return Object.freeze({
-    ...e5,
+    ...e6,
     encode: (t) => {
-      const a = new Uint8Array(zr(t, e5));
-      return e5.write(t, a, 0), a;
+      const a = new Uint8Array(Gr(t, e6));
+      return e6.write(t, a, 0), a;
     }
   });
 }
-function Ze(e5) {
+function Ze(e6) {
   return Object.freeze({
-    ...e5,
-    decode: (t, a = 0) => e5.read(t, a)[0]
+    ...e6,
+    decode: (t, a = 0) => e6.read(t, a)[0]
   });
 }
-function vG(e5) {
+function Uj(e6) {
   return Object.freeze({
-    ...e5,
-    decode: (t, a = 0) => e5.read(t, a)[0],
+    ...e6,
+    decode: (t, a = 0) => e6.read(t, a)[0],
     encode: (t) => {
-      const a = new Uint8Array(zr(t, e5));
-      return e5.write(t, a, 0), a;
+      const a = new Uint8Array(Gr(t, e6));
+      return e6.write(t, a, 0), a;
     }
   });
 }
-function rr(e5) {
-  return "fixedSize" in e5 && typeof e5.fixedSize == "number";
+function rr(e6) {
+  return "fixedSize" in e6 && typeof e6.fixedSize == "number";
 }
-function Dl(e5) {
-  if (!rr(e5))
-    throw new w(sl);
+function Tl(e6) {
+  if (!rr(e6))
+    throw new T(dl);
 }
-function SG(e5) {
-  return !rr(e5);
+function Bj(e6) {
+  return !rr(e6);
 }
-function u(e5, t) {
-  if (rr(e5) !== rr(t))
-    throw new w(ul);
-  if (rr(e5) && rr(t) && e5.fixedSize !== t.fixedSize)
-    throw new w(dl, {
+function u(e6, t) {
+  if (rr(e6) !== rr(t))
+    throw new T(fl);
+  if (rr(e6) && rr(t) && e6.fixedSize !== t.fixedSize)
+    throw new T(gl, {
       decoderFixedSize: t.fixedSize,
-      encoderFixedSize: e5.fixedSize
+      encoderFixedSize: e6.fixedSize
     });
-  if (!rr(e5) && !rr(t) && e5.maxSize !== t.maxSize)
-    throw new w(fl, {
+  if (!rr(e6) && !rr(t) && e6.maxSize !== t.maxSize)
+    throw new T(ml, {
       decoderMaxSize: t.maxSize,
-      encoderMaxSize: e5.maxSize
+      encoderMaxSize: e6.maxSize
     });
   return {
     ...t,
-    ...e5,
+    ...e6,
     decode: t.decode,
-    encode: e5.encode,
+    encode: e6.encode,
     read: t.read,
-    write: e5.write
+    write: e6.write
   };
 }
-function RG(e5, t, a = 0) {
+function zj(e6, t, a = 0) {
   if (t.length - a <= 0)
-    throw new w(cl, {
-      codecDescription: e5
+    throw new T(sl, {
+      codecDescription: e6
     });
 }
-function Tl(e5, t, a, o3 = 0) {
-  const r = a.length - o3;
+function Vl(e6, t, a, o4 = 0) {
+  const r = a.length - o4;
   if (r < t)
-    throw new w(ll, {
+    throw new T(ul, {
       bytesLength: r,
-      codecDescription: e5,
+      codecDescription: e6,
       expected: t
     });
 }
-function IG(e5, t, a) {
-  const o3 = e5.byteOffset + (t ?? 0), r = a ?? e5.byteLength;
+function Hj(e6, t, a) {
+  const o4 = e6.byteOffset + (t ?? 0), r = a ?? e6.byteLength;
   let c;
-  return typeof SharedArrayBuffer > "u" ? c = e5.buffer : e5.buffer instanceof SharedArrayBuffer ? (c = new ArrayBuffer(e5.length), new Uint8Array(c).set(new Uint8Array(e5))) : c = e5.buffer, (o3 === 0 || o3 === -e5.byteLength) && r === e5.byteLength ? c : c.slice(o3, o3 + r);
+  return typeof SharedArrayBuffer > "u" ? c = e6.buffer : e6.buffer instanceof SharedArrayBuffer ? (c = new ArrayBuffer(e6.length), new Uint8Array(c).set(new Uint8Array(e6))) : c = e6.buffer, (o4 === 0 || o4 === -e6.byteLength) && r === e6.byteLength ? c : c.slice(o4, o4 + r);
 }
-function S(e5, t) {
+function S(e6, t) {
   return Ze({
     fixedSize: t,
-    read: (a, o3) => {
-      Tl("fixCodecSize", t, a, o3), (o3 > 0 || a.length > t) && (a = a.slice(o3, o3 + t)), rr(e5) && (a = bG(a, e5.fixedSize));
-      const [r] = e5.read(a, 0);
-      return [r, o3 + t];
+    read: (a, o4) => {
+      Vl("fixCodecSize", t, a, o4), (o4 > 0 || a.length > t) && (a = a.slice(o4, o4 + t)), rr(e6) && (a = Lj(a, e6.fixedSize));
+      const [r] = e6.read(a, 0);
+      return [r, o4 + t];
     }
   });
 }
-function v(e5, t) {
+function v(e6, t) {
   return qe({
-    ...SG(e5) ? { ...e5, getSizeFromValue: (a) => e5.getSizeFromValue(t(a)) } : e5,
-    write: (a, o3, r) => e5.write(t(a), o3, r)
+    ...Bj(e6) ? { ...e6, getSizeFromValue: (a) => e6.getSizeFromValue(t(a)) } : e6,
+    write: (a, o4, r) => e6.write(t(a), o4, r)
   });
 }
-function Je(e5, t) {
+function Je(e6, t) {
   return Ze({
-    ...e5,
-    read: (a, o3) => {
-      const [r, c] = e5.read(a, o3);
-      return [t(r, a, o3), c];
+    ...e6,
+    read: (a, o4) => {
+      const [r, c] = e6.read(a, o4);
+      return [t(r, a, o4), c];
     }
   });
 }
-function hG(e5, t, a) {
-  return vG({
-    ...v(e5, t),
-    read: a ? Je(e5, a).read : e5.read
+function Gj(e6, t, a) {
+  return Uj({
+    ...v(e6, t),
+    read: a ? Je(e6, a).read : e6.read
   });
 }
-var wG = (e5) => Ze({
+var Xj = (e6) => Ze({
   read(t, a) {
-    const o3 = a === 0 || a <= -t.byteLength ? t : t.slice(a);
-    if (o3.length === 0) return ["", 0];
-    let r = o3.findIndex((L) => L !== 0);
-    r = r === -1 ? o3.length : r;
-    const c = e5[0].repeat(r);
-    if (r === o3.length) return [c, t.length];
-    const n = o3.slice(r).reduce((L, J) => L * 256n + BigInt(J), 0n), g2 = VG(n, e5);
-    return [c + g2, t.length];
+    const o4 = a === 0 || a <= -t.byteLength ? t : t.slice(a);
+    if (o4.length === 0) return ["", 0];
+    let r = o4.findIndex((L) => L !== 0);
+    r = r === -1 ? o4.length : r;
+    const c = e6[0].repeat(r);
+    if (r === o4.length) return [c, t.length];
+    const n = o4.slice(r).reduce((L, J) => L * 256n + BigInt(J), 0n), m3 = $j(n, e6);
+    return [c + m3, t.length];
   }
 });
-function VG(e5, t) {
-  const a = BigInt(t.length), o3 = [];
-  for (; e5 > 0n; )
-    o3.unshift(t[Number(e5 % a)]), e5 /= a;
-  return o3.join("");
+function $j(e6, t) {
+  const a = BigInt(t.length), o4 = [];
+  for (; e6 > 0n; )
+    o4.unshift(t[Number(e6 % a)]), e6 /= a;
+  return o4.join("");
 }
-var wl = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
-var EG = () => wG(wl);
-var _G = (e5) => (
+var Wl = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+var Jj = () => Xj(Wl);
+var Zj = (e6) => (
   // eslint-disable-next-line no-control-regex
-  e5.replace(/\u0000/g, "")
+  e6.replace(/\u0000/g, "")
 );
-var xG = globalThis.TextDecoder;
-var Vc = globalThis.TextEncoder;
-var NG = () => {
-  let e5;
+var Qj = globalThis.TextDecoder;
+var Ec = globalThis.TextEncoder;
+var rY = () => {
+  let e6;
   return Ze({
     read(t, a) {
-      const o3 = (e5 ||= new xG()).decode(t.slice(a));
-      return [_G(o3), t.length];
+      const o4 = (e6 ||= new Qj()).decode(t.slice(a));
+      return [Zj(o4), t.length];
     }
   });
 };
-var tt;
-function UG() {
-  return tt || (tt = EG()), tt;
+var ot;
+function oY() {
+  return ot || (ot = Jj()), ot;
 }
 function x() {
-  return S(UG(), 32);
+  return S(oY(), 32);
 }
-function QG(e5, t, a, o3) {
-  if (o3 < t || o3 > a)
-    throw new w(pl, {
-      codecDescription: e5,
+function PY(e6, t, a, o4) {
+  if (o4 < t || o4 > a)
+    throw new T(Cl, {
+      codecDescription: e6,
       max: a,
       min: t,
-      value: o3
+      value: o4
     });
 }
-function El(e5) {
-  return e5?.endian !== 1;
+function _l(e6) {
+  return e6?.endian !== 1;
 }
-function yr(e5) {
+function yr(e6) {
   return qe({
-    fixedSize: e5.size,
-    write(t, a, o3) {
-      e5.range && QG(e5.name, e5.range[0], e5.range[1], t);
-      const r = new ArrayBuffer(e5.size);
-      return e5.set(new DataView(r), t, El(e5.config)), a.set(new Uint8Array(r), o3), o3 + e5.size;
+    fixedSize: e6.size,
+    write(t, a, o4) {
+      e6.range && PY(e6.name, e6.range[0], e6.range[1], t);
+      const r = new ArrayBuffer(e6.size);
+      return e6.set(new DataView(r), t, _l(e6.config)), a.set(new Uint8Array(r), o4), o4 + e6.size;
     }
   });
 }
-function Ar(e5) {
+function Ar(e6) {
   return Ze({
-    fixedSize: e5.size,
+    fixedSize: e6.size,
     read(t, a = 0) {
-      RG(e5.name, t, a), Tl(e5.name, e5.size, t, a);
-      const o3 = new DataView(IG(t, a, e5.size));
-      return [e5.get(o3, El(e5.config)), a + e5.size];
+      zj(e6.name, t, a), Vl(e6.name, e6.size, t, a);
+      const o4 = new DataView(Hj(t, a, e6.size));
+      return [e6.get(o4, _l(e6.config)), a + e6.size];
     }
   });
 }
-var Ml = (e5 = {}) => yr({
-  config: e5,
+var xl = (e6 = {}) => yr({
+  config: e6,
   name: "i128",
   range: [-BigInt("0x7fffffffffffffffffffffffffffffff") - 1n, BigInt("0x7fffffffffffffffffffffffffffffff")],
-  set: (t, a, o3) => {
-    const r = o3 ? 8 : 0, c = o3 ? 0 : 8, n = 0xffffffffffffffffn;
-    t.setBigInt64(r, BigInt(a) >> 64n, o3), t.setBigUint64(c, BigInt(a) & n, o3);
+  set: (t, a, o4) => {
+    const r = o4 ? 8 : 0, c = o4 ? 0 : 8, n = 0xffffffffffffffffn;
+    t.setBigInt64(r, BigInt(a) >> 64n, o4), t.setBigUint64(c, BigInt(a) & n, o4);
   },
   size: 16
 });
-var _l = (e5 = {}) => Ar({
-  config: e5,
+var Nl = (e6 = {}) => Ar({
+  config: e6,
   get: (t, a) => {
-    const o3 = a ? 8 : 0, r = a ? 0 : 8, c = t.getBigInt64(o3, a), n = t.getBigUint64(r, a);
+    const o4 = a ? 8 : 0, r = a ? 0 : 8, c = t.getBigInt64(o4, a), n = t.getBigUint64(r, a);
     return (c << 64n) + n;
   },
   name: "i128",
   size: 16
 });
-var De = (e5 = {}) => Ar({
-  config: e5,
+var Te = (e6 = {}) => Ar({
+  config: e6,
   get: (t, a) => t.getInt16(0, a),
   name: "i16",
   size: 2
 });
-var Yr = (e5 = {}) => Ar({
-  config: e5,
+var Yr = (e6 = {}) => Ar({
+  config: e6,
   get: (t, a) => t.getInt32(0, a),
   name: "i32",
   size: 4
 });
-var F = (e5 = {}) => yr({
-  config: e5,
+var F = (e6 = {}) => yr({
+  config: e6,
   name: "i64",
   range: [-BigInt("0x7fffffffffffffff") - 1n, BigInt("0x7fffffffffffffff")],
-  set: (t, a, o3) => t.setBigInt64(0, BigInt(a), o3),
+  set: (t, a, o4) => t.setBigInt64(0, BigInt(a), o4),
   size: 8
 });
-var U = (e5 = {}) => Ar({
-  config: e5,
+var U = (e6 = {}) => Ar({
+  config: e6,
   get: (t, a) => t.getBigInt64(0, a),
   name: "i64",
   size: 8
 });
-var b = (e5 = {}) => yr({
-  config: e5,
+var C = (e6 = {}) => yr({
+  config: e6,
   name: "u16",
   range: [0, +"0xffff"],
-  set: (t, a, o3) => t.setUint16(0, Number(a), o3),
+  set: (t, a, o4) => t.setUint16(0, Number(a), o4),
   size: 2
 });
-var C = (e5 = {}) => Ar({
-  config: e5,
+var b = (e6 = {}) => Ar({
+  config: e6,
   get: (t, a) => t.getUint16(0, a),
   name: "u16",
   size: 2
 });
-var M = (e5 = {}) => yr({
-  config: e5,
+var M = (e6 = {}) => yr({
+  config: e6,
   name: "u32",
   range: [0, +"0xffffffff"],
-  set: (t, a, o3) => t.setUint32(0, Number(a), o3),
+  set: (t, a, o4) => t.setUint32(0, Number(a), o4),
   size: 4
 });
-var _ = (e5 = {}) => Ar({
-  config: e5,
+var _ = (e6 = {}) => Ar({
+  config: e6,
   get: (t, a) => t.getUint32(0, a),
   name: "u32",
   size: 4
 });
-var y = (e5 = {}) => yr({
-  config: e5,
+var y = (e6 = {}) => yr({
+  config: e6,
   name: "u64",
   range: [0n, BigInt("0xffffffffffffffff")],
-  set: (t, a, o3) => t.setBigUint64(0, BigInt(a), o3),
+  set: (t, a, o4) => t.setBigUint64(0, BigInt(a), o4),
   size: 8
 });
-var p = (e5 = {}) => Ar({
-  config: e5,
+var P2 = (e6 = {}) => Ar({
+  config: e6,
   get: (t, a) => t.getBigUint64(0, a),
   name: "u64",
   size: 8
@@ -41781,292 +41925,292 @@ var p = (e5 = {}) => Ar({
 var A = () => yr({
   name: "u8",
   range: [0, +"0xff"],
-  set: (e5, t) => e5.setUint8(0, Number(t)),
+  set: (e6, t) => e6.setUint8(0, Number(t)),
   size: 1
 });
-var P2 = () => Ar({
-  get: (e5) => e5.getUint8(0),
+var p = () => Ar({
+  get: (e6) => e6.getUint8(0),
   name: "u8",
   size: 1
 });
-function xl(e5, t, a) {
+function Ol(e6, t, a) {
   if (t !== a)
-    throw new w(gl, {
+    throw new T(yl, {
       actual: a,
-      codecDescription: e5,
+      codecDescription: e6,
       expected: t
     });
 }
-function ej(e5) {
-  return e5.reduce(
+function CY(e6) {
+  return e6.reduce(
     (t, a) => t === null || a === null ? null : Math.max(t, a),
     0
   );
 }
-function _r(e5) {
-  return e5.reduce((t, a) => t === null || a === null ? null : t + a, 0);
+function _r(e6) {
+  return e6.reduce((t, a) => t === null || a === null ? null : t + a, 0);
 }
-function Zr(e5) {
-  return rr(e5) ? e5.fixedSize : null;
+function Zr(e6) {
+  return rr(e6) ? e6.fixedSize : null;
 }
-function Xr(e5) {
-  return rr(e5) ? e5.fixedSize : e5.maxSize ?? null;
+function Xr(e6) {
+  return rr(e6) ? e6.fixedSize : e6.maxSize ?? null;
 }
-function D2(e5, t = {}) {
-  const a = t.size ?? M(), o3 = pa(a, Zr(e5)), r = pa(a, Xr(e5)) ?? void 0;
+function D2(e6, t = {}) {
+  const a = t.size ?? M(), o4 = pa(a, Zr(e6)), r = pa(a, Xr(e6)) ?? void 0;
   return qe({
-    ...o3 !== null ? { fixedSize: o3 } : {
-      getSizeFromValue: (c) => (typeof a == "object" ? zr(c.length, a) : 0) + [...c].reduce((g2, L) => g2 + zr(L, e5), 0),
+    ...o4 !== null ? { fixedSize: o4 } : {
+      getSizeFromValue: (c) => (typeof a == "object" ? Gr(c.length, a) : 0) + [...c].reduce((m3, L) => m3 + Gr(L, e6), 0),
       maxSize: r
     },
-    write: (c, n, g2) => (typeof a == "number" && xl(t.description ?? "array", a, c.length), typeof a == "object" && (g2 = a.write(c.length, n, g2)), c.forEach((L) => {
-      g2 = e5.write(L, n, g2);
-    }), g2)
+    write: (c, n, m3) => (typeof a == "number" && Ol(t.description ?? "array", a, c.length), typeof a == "object" && (m3 = a.write(c.length, n, m3)), c.forEach((L) => {
+      m3 = e6.write(L, n, m3);
+    }), m3)
   });
 }
-function T(e5, t = {}) {
-  const a = t.size ?? _(), o3 = Zr(e5), r = pa(a, o3), c = pa(a, Xr(e5)) ?? void 0;
+function w(e6, t = {}) {
+  const a = t.size ?? _(), o4 = Zr(e6), r = pa(a, o4), c = pa(a, Xr(e6)) ?? void 0;
   return Ze({
     ...r !== null ? { fixedSize: r } : { maxSize: c },
-    read: (n, g2) => {
+    read: (n, m3) => {
       const L = [];
-      if (typeof a == "object" && g2 >= n.length)
-        return [L, g2];
+      if (typeof a == "object" && m3 >= n.length)
+        return [L, m3];
       if (a === "remainder") {
-        for (; g2 < n.length; ) {
-          const [Ve2, Oe2] = e5.read(n, g2);
-          g2 = Oe2, L.push(Ve2);
+        for (; m3 < n.length; ) {
+          const [We2, Ne] = e6.read(n, m3);
+          m3 = Ne, L.push(We2);
         }
-        return [L, g2];
+        return [L, m3];
       }
-      const [J, le] = typeof a == "number" ? [a, g2] : a.read(n, g2);
-      g2 = le;
-      for (let Ve2 = 0; Ve2 < J; Ve2 += 1) {
-        const [Oe2, Ur2] = e5.read(n, g2);
-        g2 = Ur2, L.push(Oe2);
+      const [J, le] = typeof a == "number" ? [a, m3] : a.read(n, m3);
+      m3 = le;
+      for (let We2 = 0; We2 < J; We2 += 1) {
+        const [Ne, zr2] = e6.read(n, m3);
+        m3 = zr2, L.push(Ne);
       }
-      return [L, g2];
+      return [L, m3];
     }
   });
 }
-function pa(e5, t) {
-  return typeof e5 != "number" ? null : e5 === 0 ? 0 : t === null ? null : t * e5;
+function pa(e6, t) {
+  return typeof e6 != "number" ? null : e6 === 0 ? 0 : t === null ? null : t * e6;
 }
-function fe(e5 = {}) {
-  return Je(e5.size ?? P2(), (t) => Number(t) === 1);
+function fe(e6 = {}) {
+  return Je(e6.size ?? p(), (t) => Number(t) === 1);
 }
 function I() {
   return Ze({
-    read: (e5, t) => {
-      const a = e5.slice(t);
+    read: (e6, t) => {
+      const a = e6.slice(t);
       return [a, t + a.length];
     }
   });
 }
-var rj = () => Ze({
-  read(e5, t) {
-    return [e5.slice(t).reduce((o3, r) => o3 + r.toString(16).padStart(2, "0"), ""), e5.length];
+var bY = () => Ze({
+  read(e6, t) {
+    return [e6.slice(t).reduce((o4, r) => o4 + r.toString(16).padStart(2, "0"), ""), e6.length];
   }
 });
-function tj(e5) {
+function SY(e6) {
   return Ze({
-    fixedSize: e5.length,
+    fixedSize: e6.length,
     read: (t, a) => {
-      const o3 = rj();
-      if (!R(t, e5, a))
-        throw new w(bl, {
-          constant: e5,
+      const o4 = bY();
+      if (!R(t, e6, a))
+        throw new T(vl, {
+          constant: e6,
           data: t,
-          hexConstant: o3.decode(e5),
-          hexData: o3.decode(t),
+          hexConstant: o4.decode(e6),
+          hexData: o4.decode(t),
           offset: a
         });
-      return [void 0, a + e5.length];
+      return [void 0, a + e6.length];
     }
   });
 }
-function Z(e5) {
-  const t = _r(e5.map(Zr)), a = _r(e5.map(Xr)) ?? void 0;
+function Z(e6) {
+  const t = _r(e6.map(Zr)), a = _r(e6.map(Xr)) ?? void 0;
   return Ze({
     ...t === null ? { maxSize: a } : { fixedSize: t },
-    read: (o3, r) => {
+    read: (o4, r) => {
       const c = [];
-      return e5.forEach((n) => {
-        const [g2, L] = n.read(o3, r);
-        c.push(g2), r = L;
+      return e6.forEach((n) => {
+        const [m3, L] = n.read(o4, r);
+        c.push(m3), r = L;
       }), [c, r];
     }
   });
 }
-function Nl(e5, t) {
-  const a = kl(e5), o3 = (c, n) => {
-    const g2 = t(c, n);
-    return dt(e5, g2), e5[g2].read(c, n);
+function Ll(e6, t) {
+  const a = Fl(e6), o4 = (c, n) => {
+    const m3 = t(c, n);
+    return gt(e6, m3), e6[m3].read(c, n);
   };
   if (a !== null)
-    return Ze({ fixedSize: a, read: o3 });
-  const r = Ll(e5);
-  return Ze({ ...r !== null ? { maxSize: r } : {}, read: o3 });
+    return Ze({ fixedSize: a, read: o4 });
+  const r = Ul(e6);
+  return Ze({ ...r !== null ? { maxSize: r } : {}, read: o4 });
 }
-function dt(e5, t) {
-  if (typeof e5[t] > "u")
-    throw new w(Pl, {
-      maxRange: e5.length - 1,
+function gt(e6, t) {
+  if (typeof e6[t] > "u")
+    throw new T(bl, {
+      maxRange: e6.length - 1,
       minRange: 0,
       variant: t
     });
 }
-function kl(e5) {
-  if (e5.length === 0) return 0;
-  if (!rr(e5[0])) return null;
-  const t = e5[0].fixedSize;
-  return e5.every((o3) => rr(o3) && o3.fixedSize === t) ? t : null;
+function Fl(e6) {
+  if (e6.length === 0) return 0;
+  if (!rr(e6[0])) return null;
+  const t = e6[0].fixedSize;
+  return e6.every((o4) => rr(o4) && o4.fixedSize === t) ? t : null;
 }
-function Ll(e5) {
-  return ej(e5.map((t) => Xr(t)));
+function Ul(e6) {
+  return CY(e6.map((t) => Xr(t)));
 }
-function kr(e5, t = {}) {
-  const a = t.discriminator ?? "__kind", o3 = t.size ?? P2();
-  return Nl(
-    e5.map(
-      ([r, c]) => Je(Z([o3, c]), ([, n]) => ({
+function Fr(e6, t = {}) {
+  const a = t.discriminator ?? "__kind", o4 = t.size ?? p();
+  return Ll(
+    e6.map(
+      ([r, c]) => Je(Z([o4, c]), ([, n]) => ({
         [a]: r,
         ...n
       }))
     ),
-    (r, c) => Number(o3.read(r, c)[0])
+    (r, c) => Number(o4.read(r, c)[0])
   );
 }
-function Fl(e5) {
-  const t = [...new Set(Object.values(e5).filter((n) => typeof n == "number"))].sort(), a = Object.fromEntries(Object.entries(e5).slice(t.length)), o3 = Object.keys(a), r = Object.values(a), c = [
-    .../* @__PURE__ */ new Set([...o3, ...r.filter((n) => typeof n == "string")])
+function Bl(e6) {
+  const t = [...new Set(Object.values(e6).filter((n) => typeof n == "number"))].sort(), a = Object.fromEntries(Object.entries(e6).slice(t.length)), o4 = Object.keys(a), r = Object.values(a), c = [
+    .../* @__PURE__ */ new Set([...o4, ...r.filter((n) => typeof n == "string")])
   ];
-  return { enumKeys: o3, enumRecord: a, enumValues: r, numericalValues: t, stringValues: c };
+  return { enumKeys: o4, enumRecord: a, enumValues: r, numericalValues: t, stringValues: c };
 }
-function ij({
-  discriminator: e5,
+function hY({
+  discriminator: e6,
   enumKeys: t,
   enumValues: a,
-  useValuesAsDiscriminators: o3
+  useValuesAsDiscriminators: o4
 }) {
-  return o3 ? Ul(a, (r) => r === e5) : e5 >= 0 && e5 < t.length ? e5 : -1;
+  return o4 ? zl(a, (r) => r === e6) : e6 >= 0 && e6 < t.length ? e6 : -1;
 }
-function Ul(e5, t) {
-  let a = e5.length;
+function zl(e6, t) {
+  let a = e6.length;
   for (; a--; )
-    if (t(e5[a], a, e5)) return a;
+    if (t(e6[a], a, e6)) return a;
   return -1;
 }
-function Bl(e5) {
-  if (e5.length === 0) return "";
-  let t = [e5[0], e5[0]];
+function Hl(e6) {
+  if (e6.length === 0) return "";
+  let t = [e6[0], e6[0]];
   const a = [];
-  for (let o3 = 1; o3 < e5.length; o3++) {
-    const r = e5[o3];
+  for (let o4 = 1; o4 < e6.length; o4++) {
+    const r = e6[o4];
     t[1] + 1 === r ? t[1] = r : (a.push(t[0] === t[1] ? `${t[0]}` : `${t[0]}-${t[1]}`), t = [r, r]);
   }
   return a.push(t[0] === t[1] ? `${t[0]}` : `${t[0]}-${t[1]}`), a.join(", ");
 }
-function Se(e5, t = {}) {
-  const a = t.size ?? P2(), o3 = t.useValuesAsDiscriminators ?? false, { enumKeys: r, enumValues: c, numericalValues: n } = Fl(e5);
-  if (o3 && c.some((g2) => typeof g2 == "string"))
-    throw new w(Mt, {
-      stringValues: c.filter((g2) => typeof g2 == "string")
+function Ie(e6, t = {}) {
+  const a = t.size ?? p(), o4 = t.useValuesAsDiscriminators ?? false, { enumKeys: r, enumValues: c, numericalValues: n } = Bl(e6);
+  if (o4 && c.some((m3) => typeof m3 == "string"))
+    throw new T(xt, {
+      stringValues: c.filter((m3) => typeof m3 == "string")
     });
-  return Je(a, (g2) => {
-    const L = Number(g2), J = ij({
+  return Je(a, (m3) => {
+    const L = Number(m3), J = hY({
       discriminator: L,
       enumKeys: r,
       enumValues: c,
-      useValuesAsDiscriminators: o3
+      useValuesAsDiscriminators: o4
     });
     if (J < 0) {
-      const le = o3 ? n : [...Array(r.length).keys()];
-      throw new w(ml, {
+      const le = o4 ? n : [...Array(r.length).keys()];
+      throw new T(Al, {
         discriminator: L,
-        formattedValidDiscriminators: Bl(le),
+        formattedValidDiscriminators: Hl(le),
         validDiscriminators: le
       });
     }
     return c[J];
   });
 }
-function ee(e5, t, a = {}) {
+function ee(e6, t, a = {}) {
   return Je(
-    T(Z([e5, t]), a),
-    (o3) => new Map(o3)
+    w(Z([e6, t]), a),
+    (o4) => new Map(o4)
   );
 }
 function Mr() {
   return Ze({
     fixedSize: 0,
-    read: (e5, t) => [void 0, t]
+    read: (e6, t) => [void 0, t]
   });
 }
-function Pe(e5, t = {}) {
-  return Je(T(e5, t), (a) => new Set(a));
+function Pe(e6, t = {}) {
+  return Je(w(e6, t), (a) => new Set(a));
 }
-function d(e5) {
-  const t = e5.map(([, r]) => r), a = _r(t.map(Zr)), o3 = _r(t.map(Xr)) ?? void 0;
+function d(e6) {
+  const t = e6.map(([, r]) => r), a = _r(t.map(Zr)), o4 = _r(t.map(Xr)) ?? void 0;
   return qe({
     ...a === null ? {
-      getSizeFromValue: (r) => e5.map(([c, n]) => zr(r[c], n)).reduce((c, n) => c + n, 0),
-      maxSize: o3
+      getSizeFromValue: (r) => e6.map(([c, n]) => Gr(r[c], n)).reduce((c, n) => c + n, 0),
+      maxSize: o4
     } : { fixedSize: a },
-    write: (r, c, n) => (e5.forEach(([g2, L]) => {
-      n = L.write(r[g2], c, n);
+    write: (r, c, n) => (e6.forEach(([m3, L]) => {
+      n = L.write(r[m3], c, n);
     }), n)
   });
 }
-function f(e5) {
-  const t = e5.map(([, r]) => r), a = _r(t.map(Zr)), o3 = _r(t.map(Xr)) ?? void 0;
+function f(e6) {
+  const t = e6.map(([, r]) => r), a = _r(t.map(Zr)), o4 = _r(t.map(Xr)) ?? void 0;
   return Ze({
-    ...a === null ? { maxSize: o3 } : { fixedSize: a },
+    ...a === null ? { maxSize: o4 } : { fixedSize: a },
     read: (r, c) => {
       const n = {};
-      return e5.forEach(([g2, L]) => {
+      return e6.forEach(([m3, L]) => {
         const [J, le] = L.read(r, c);
-        c = le, n[g2] = J;
+        c = le, n[m3] = J;
       }), [n, c];
     }
   });
 }
-var zl = (e5) => ({ __option: "Some", value: e5 });
-var Hl = () => ({ __option: "None" });
-function z(e5, t = {}) {
-  const a = t.prefix === null ? Je(Mr(), () => false) : fe({ size: t.prefix ?? P2() }), o3 = t.noneValue === "zeroes" ? (Dl(e5), S(Mr(), e5.fixedSize)) : t.noneValue ? tj(t.noneValue) : Mr();
-  return Nl(
+var Gl = (e6) => ({ __option: "Some", value: e6 });
+var jl = () => ({ __option: "None" });
+function z(e6, t = {}) {
+  const a = t.prefix === null ? Je(Mr(), () => false) : fe({ size: t.prefix ?? p() }), o4 = t.noneValue === "zeroes" ? (Tl(e6), S(Mr(), e6.fixedSize)) : t.noneValue ? SY(t.noneValue) : Mr();
+  return Ll(
     [
-      Je(Z([a, o3]), () => Hl()),
-      Je(Z([a, e5]), ([, r]) => zl(r))
+      Je(Z([a, o4]), () => jl()),
+      Je(Z([a, e6]), ([, r]) => Gl(r))
     ],
     (r, c) => {
       if (t.prefix === null && !t.noneValue)
         return +(c < r.length);
       if (t.prefix === null && t.noneValue != null) {
-        const n = t.noneValue === "zeroes" ? new Uint8Array(o3.fixedSize).fill(0) : t.noneValue;
+        const n = t.noneValue === "zeroes" ? new Uint8Array(o4.fixedSize).fill(0) : t.noneValue;
         return R(r, n, c) ? 0 : 1;
       }
       return Number(a.read(r, c)[0]);
     }
   );
 }
-function Kl() {
+function ql() {
   return f([
-    ["stat", Ma()],
+    ["stat", xa()],
     ["deltaBps", _()],
-    ["chargesRemaining", P2()]
+    ["chargesRemaining", p()]
   ]);
 }
-var Ot = /* @__PURE__ */ ((e5) => (e5[e5.None = 0] = "None", e5[e5.Light = 1] = "Light", e5[e5.Heavy = 2] = "Heavy", e5))(Ot || {});
-function ql() {
-  return Se(Ot);
+var Ft = /* @__PURE__ */ ((e6) => (e6[e6.None = 0] = "None", e6[e6.Light = 1] = "Light", e6[e6.Heavy = 2] = "Heavy", e6))(Ft || {});
+function Ql() {
+  return Ie(Ft);
 }
-function rs() {
+function ts() {
   return f([
     [
       "resources",
-      ee(K(), Ss())
+      ee(K(), Is())
     ]
   ]);
 }
@@ -42092,68 +42236,68 @@ var Sr = class _Sr {
   static fromRaw(t, a) {
     return new _Sr(t, a);
   }
-  static fromNumber(t, { fractionalBits: a, totalBits: o3, signed: r }) {
+  static fromNumber(t, { fractionalBits: a, totalBits: o4, signed: r }) {
     if (!Number.isFinite(t))
       throw new RangeError("FixedPoint.fromNumber requires a finite number");
-    const c = 1n << BigInt(a), n = BigInt(Math.round(t * Number(c))), [g2, L] = _Sr.bounds(o3, r), J = _Sr.clamp(n, g2, L);
+    const c = 1n << BigInt(a), n = BigInt(Math.round(t * Number(c))), [m3, L] = _Sr.bounds(o4, r), J = _Sr.clamp(n, m3, L);
     return new _Sr(J, a);
   }
   static bounds(t, a) {
     if (t <= 0)
       throw new RangeError("totalBits must be positive");
     if (a) {
-      const o3 = 1n << BigInt(t - 1);
-      return [-o3, o3 - 1n];
+      const o4 = 1n << BigInt(t - 1);
+      return [-o4, o4 - 1n];
     }
     return [0n, (1n << BigInt(t)) - 1n];
   }
-  static clamp(t, a, o3) {
-    return t < a ? a : t > o3 ? o3 : t;
+  static clamp(t, a, o4) {
+    return t < a ? a : t > o4 ? o4 : t;
   }
 };
-var Dj = () => u(b(), C());
+var XY = () => u(C(), b());
 var oa = () => u(M(), _());
-var Ta = () => u(y(), p());
-var Nt = () => u(F(), U());
-var Tj = () => u(Ml(), _l());
-var Qe = (e5, t, a = {}) => hG(
-  e5,
-  (o3) => o3 instanceof Sr ? (a.strict && wj(o3, t, a.typeName), o3.raw) : typeof o3 == "bigint" ? (a.strict && kt(o3, t, a.typeName), Sr.fromRaw(o3, t.fractionalBits).raw) : a.strict ? Vj(o3, t, a.typeName) : Sr.fromNumber(o3, t).raw,
-  (o3) => Sr.fromRaw(BigInt(o3), t.fractionalBits)
+var wa = () => u(y(), P2());
+var Ut = () => u(F(), U());
+var $Y = () => u(xl(), Nl());
+var Qe = (e6, t, a = {}) => Gj(
+  e6,
+  (o4) => o4 instanceof Sr ? (a.strict && KY(o4, t, a.typeName), o4.raw) : typeof o4 == "bigint" ? (a.strict && Bt(o4, t, a.typeName), Sr.fromRaw(o4, t.fractionalBits).raw) : a.strict ? JY(o4, t, a.typeName) : Sr.fromNumber(o4, t).raw,
+  (o4) => Sr.fromRaw(BigInt(o4), t.fractionalBits)
 );
-function as({ totalBits: e5, signed: t }) {
-  if (e5 <= 0)
+function ns({ totalBits: e6, signed: t }) {
+  if (e6 <= 0)
     throw new RangeError("totalBits must be positive");
   if (t) {
-    const a = 1n << BigInt(e5 - 1);
+    const a = 1n << BigInt(e6 - 1);
     return [-a, a - 1n];
   }
-  return [0n, (1n << BigInt(e5)) - 1n];
+  return [0n, (1n << BigInt(e6)) - 1n];
 }
-function kt(e5, t, a = "fixed-point") {
-  const [o3, r] = as(t);
-  if (e5 < o3 || e5 > r)
+function Bt(e6, t, a = "fixed-point") {
+  const [o4, r] = ns(t);
+  if (e6 < o4 || e6 > r)
     throw new RangeError(
-      `${a} raw value ${e5} is outside [${o3}, ${r}]`
+      `${a} raw value ${e6} is outside [${o4}, ${r}]`
     );
 }
-function wj(e5, t, a = "fixed-point") {
-  if (e5.fractionalBits !== t.fractionalBits)
+function KY(e6, t, a = "fixed-point") {
+  if (e6.fractionalBits !== t.fractionalBits)
     throw new RangeError(
-      `${a} requires ${t.fractionalBits} fractional bits; got ${e5.fractionalBits}`
+      `${a} requires ${t.fractionalBits} fractional bits; got ${e6.fractionalBits}`
     );
-  kt(e5.raw, t, a);
+  Bt(e6.raw, t, a);
 }
-function Vj(e5, t, a = "fixed-point") {
-  if (!Number.isFinite(e5))
+function JY(e6, t, a = "fixed-point") {
+  if (!Number.isFinite(e6))
     throw new RangeError(`${a} requires a finite number`);
-  const [o3, r] = as(t), c = 1n << BigInt(t.fractionalBits), n = Number(c), g2 = Number(o3) / n, L = Number(r) / n;
-  if (e5 < g2 || e5 > L)
+  const [o4, r] = ns(t), c = 1n << BigInt(t.fractionalBits), n = Number(c), m3 = Number(o4) / n, L = Number(r) / n;
+  if (e6 < m3 || e6 > L)
     throw new RangeError(
-      `${a} value ${e5} is outside [${g2}, ${L}]`
+      `${a} value ${e6} is outside [${m3}, ${L}]`
     );
-  const J = e5 * n, le = Math.floor(J), Ve2 = J - le, Oe2 = Ve2 < 0.5 ? le : Ve2 > 0.5 ? le + 1 : le % 2 === 0 ? le : le + 1, Ur2 = BigInt(Oe2);
-  return kt(Ur2, t, a), Ur2;
+  const J = e6 * n, le = Math.floor(J), We2 = J - le, Ne = We2 < 0.5 ? le : We2 > 0.5 ? le + 1 : le % 2 === 0 ? le : le + 1, zr2 = BigInt(Ne);
+  return Bt(zr2, t, a), zr2;
 }
 var er = {
   U8F8: { fractionalBits: 8, totalBits: 16, signed: false },
@@ -42218,59 +42362,59 @@ var er = {
     signed: true
   }
 };
-var ts = () => Qe(Dj(), er.U8F8);
-var ns = () => Qe(oa(), er.U16F16);
-var os = () => Qe(oa(), er.U18F14);
-var is = () => Qe(oa(), er.U26F6);
-var cs = () => Qe(oa(), er.U26F6, {
+var os = () => Qe(XY(), er.U8F8);
+var is = () => Qe(oa(), er.U16F16);
+var cs = () => Qe(oa(), er.U18F14);
+var ls = () => Qe(oa(), er.U26F6);
+var ss = () => Qe(oa(), er.U26F6, {
   strict: true,
   typeName: "CombatU26F6"
 });
-var ls = () => Qe(Ta(), er.U32F32);
-var ss = () => Qe(Ta(), er.U16F48);
-var us = () => Qe(Ta(), er.U8F56);
-var ds = () => Qe(oa(), er.U0F32);
-var fs = () => Qe(Ta(), er.U54F10);
-var gs = () => Qe(Nt(), er.I32F32);
-var ms = () => Qe(Nt(), er.I8F56);
-var ys = () => Qe(Nt(), er.I54F10);
-var As = () => Qe(Tj(), er.I72F56);
-var Or = ls;
-var Ft = ss;
-var va = us;
-var ue = ns;
-var Ie = is;
-var ke = cs;
-var Me = gs;
-var Ce = ms;
-var Ps = ds;
-var ot = os;
-var Ej = ts;
-var Cs = fs;
-var ca = ys;
-var gt = As;
-function Ss() {
+var us = () => Qe(wa(), er.U32F32);
+var ds = () => Qe(wa(), er.U16F48);
+var fs = () => Qe(wa(), er.U8F56);
+var gs = () => Qe(oa(), er.U0F32);
+var ms = () => Qe(wa(), er.U54F10);
+var ys = () => Qe(Ut(), er.I32F32);
+var As = () => Qe(Ut(), er.I8F56);
+var ps = () => Qe(Ut(), er.I54F10);
+var Ps = () => Qe($Y(), er.I72F56);
+var Nr = us;
+var Va = ds;
+var va = fs;
+var ue = is;
+var De = ls;
+var ke = ss;
+var _e = ys;
+var be = As;
+var bs = gs;
+var ct = cs;
+var ZY = os;
+var Ss = ms;
+var ca = ps;
+var yt = Ps;
+function Is() {
   return f([
-    ["richness", Ft()],
-    ["amountMined", p()],
-    ["miners", p()]
+    ["richness", Va()],
+    ["amountMined", P2()],
+    ["miners", P2()]
   ]);
 }
-function Ws() {
+function Ms() {
   return f([
     ["buildingId", ir()],
     ["name", ce()],
     ["slots", _()],
-    ["crewSlots", De()],
-    ["neededCrew", C()],
+    ["crewSlots", Te()],
+    ["neededCrew", b()],
     ["constructionTime", U()],
-    ["power", De()],
-    ["resourceStorage", p()],
-    ["hubValue", C()],
+    ["power", Te()],
+    ["resourceStorage", P2()],
+    ["hubValue", b()],
     ["minimumTier", Wr()],
     ["xpValue", ue()],
-    ["refunds", ee(K(), p())],
-    ["constructionCost", ee(K(), p())],
+    ["refunds", ee(K(), P2())],
+    ["constructionCost", ee(K(), P2())],
     ["researchRequirements", Pe(me())],
     [
       "netResourceProduction",
@@ -42278,13 +42422,13 @@ function Ws() {
     ],
     [
       "resourceExtraction",
-      ee(K(), Cs())
+      ee(K(), Ss())
     ],
-    ["requiredTags", Pe(we())],
-    ["providedTags", Pe(we())]
+    ["requiredTags", Pe(Se())],
+    ["providedTags", Pe(Se())]
   ]);
 }
-function Ms() {
+function xs() {
   return f([
     ["seqId", _()],
     [
@@ -42293,25 +42437,25 @@ function Ms() {
         ["unsizedLen", _()],
         [
           "offsetList",
-          T(
+          w(
             f([
               ["offset", _()],
               ["key", ir()]
             ])
           )
         ],
-        ["unsizedList", T(Ws())]
+        ["unsizedList", w(Ms())]
       ])
     ]
   ]);
 }
 function ir() {
-  return C();
+  return b();
 }
-function we() {
-  return C();
+function Se() {
+  return b();
 }
-function Fs() {
+function Bs() {
   return d([
     ["xp", y()],
     ["pending", y()],
@@ -42323,26 +42467,26 @@ function Fs() {
     ["focus", A()]
   ]);
 }
-function Us() {
+function zs() {
   return f([
-    ["xp", p()],
-    ["pending", p()],
-    ["basis", p()],
+    ["xp", P2()],
+    ["pending", P2()],
+    ["basis", P2()],
     ["earned", _()],
     ["spent", _()],
     ["rank", _()],
     ["unlockedVersion", _()],
-    ["focus", P2()]
+    ["focus", p()]
   ]);
 }
 function Kr() {
-  return C();
+  return b();
 }
-function zs() {
+function Gs() {
   return f([
-    ["seqId", C()],
+    ["seqId", b()],
     ["cache", x()],
-    ["cargoTypes", ee(K(), Bt())],
+    ["cargoTypes", ee(K(), Ht())],
     ["mintToId", ee(x(), K())],
     [
       "cargoCategoryIds",
@@ -42350,31 +42494,31 @@ function zs() {
     ]
   ]);
 }
-function Gs() {
+function Ys() {
   return Z([_()]);
 }
 function K() {
-  return C();
+  return b();
 }
 function Ir() {
   return f([
-    ["seqId", C()],
-    ["storageCost", p()],
-    ["amounts", ee(K(), p())]
+    ["seqId", b()],
+    ["storageCost", P2()],
+    ["amounts", ee(K(), P2())]
   ]);
 }
-function Ys() {
+function $s() {
   return f([
-    ["cargoCapacity", p()],
-    ["fuelCapacity", p()],
-    ["ammoCapacity", p()],
-    ["ammoConsumptionRate", ot()],
-    ["foodConsumptionRate", ot()],
-    ["miningRate", ot()],
-    ["loadRate", Ie()]
+    ["cargoCapacity", P2()],
+    ["fuelCapacity", P2()],
+    ["ammoCapacity", P2()],
+    ["ammoConsumptionRate", ct()],
+    ["foodConsumptionRate", ct()],
+    ["miningRate", ct()],
+    ["loadRate", De()]
   ]);
 }
-function Bt() {
+function Ht() {
   return f([
     ["id", K()],
     ["name", ce()],
@@ -42382,12 +42526,12 @@ function Bt() {
     ["storageCost", _()],
     ["category", Kr()],
     ["withdrawEpochDuration", _()],
-    ["circuitBreaker", p()],
+    ["circuitBreaker", P2()],
     ["xpModifier", _()],
-    ["flags", Gs()]
+    ["flags", Ys()]
   ]);
 }
-function Cr() {
+function br() {
   return d([
     ["spent", y()],
     ["earned", y()],
@@ -42396,92 +42540,92 @@ function Cr() {
 }
 function vr() {
   return f([
-    ["spent", p()],
-    ["earned", p()],
+    ["spent", P2()],
+    ["earned", P2()],
     ["level", _()]
   ]);
 }
-function zt() {
-  return C();
+function Gt() {
+  return b();
 }
-function Zs() {
-  return kr([
+function eu() {
+  return Fr([
     [
       "Planet",
-      f([["fields", Z([Hf()])]])
+      f([["fields", Z([qf()])]])
     ],
     [
       "Asteroid",
-      f([["fields", Z([rs()])]])
+      f([["fields", Z([ts()])]])
     ]
   ]);
 }
-function Qs() {
+function ru() {
   return d([
     ["claimStakes", M()],
     ["craftingHabs", M()],
     ["fleets", M()]
   ]);
 }
-function eu() {
+function au() {
   return f([
     ["claimStakes", _()],
     ["craftingHabs", _()],
     ["fleets", _()]
   ]);
 }
-function Wa() {
+function Ma() {
   return f([
     ["fleetSize", _()],
     ["fleetConcurrency", _()],
-    ["respawnTimeModifier", Me()],
-    ["warpLaneFeeModifier", Me()],
-    ["warpSpeedModifier", Me()],
-    ["subwarpSpeedModifier", Me()],
-    ["warpCooldownModifier", Me()],
-    ["craftingEfficiencyModifier", Me()],
-    ["craftingTimeModifier", Me()],
-    ["craftingJobConcurrencyBonus", C()],
+    ["respawnTimeModifier", _e()],
+    ["warpLaneFeeModifier", _e()],
+    ["warpSpeedModifier", _e()],
+    ["subwarpSpeedModifier", _e()],
+    ["warpCooldownModifier", _e()],
+    ["craftingEfficiencyModifier", _e()],
+    ["craftingTimeModifier", _e()],
+    ["craftingJobConcurrencyBonus", b()],
     ["maxResidentialPlotTier", na()],
     ["maxResidentialPlots", _()],
     ["maxProductivePlotTier", na()],
     ["maxProductivePlots", _()],
-    ["securityZoneAccess", Nn()],
+    ["securityZoneAccess", Ln()],
     ["enemyFactionZoneAccess", fe()],
     ["maxDailyStreakLength", _()],
     ["maxShipSize", ya()],
-    ["scanPowerModifier", Me()],
-    ["scanCoolDownModifier", Me()],
+    ["scanPowerModifier", _e()],
+    ["scanCoolDownModifier", _e()],
     ["researchTags", Pe(me())],
     ["cargoCategories", Pe(Kr())],
     [
       "rareMineralDiscovery",
-      ee(K(), Ft())
+      ee(K(), Va())
     ]
   ]);
 }
-function nu() {
+function iu() {
   return f([
     ["seqId", _()],
-    ["unupdatedCount", C()],
-    ["unlockedNodes", Pe(Gr())],
-    ["nodeLevels", ee(Gr(), _())],
-    ["modifiers", Wa()]
+    ["unupdatedCount", b()],
+    ["unlockedNodes", Pe(kr())],
+    ["nodeLevels", ee(kr(), _())],
+    ["modifiers", Ma()]
   ]);
 }
-function cu() {
+function su() {
   return d([
     ["lastCheckInTime", F()],
     ["checkInStreak", M()]
   ]);
 }
-function lu() {
+function uu() {
   return f([
     ["lastCheckInTime", U()],
     ["checkInStreak", _()]
   ]);
 }
-function uu() {
+function mu() {
   return f([
     ["name", ce()],
     ["cargoId", K()],
@@ -42489,15 +42633,15 @@ function uu() {
     ["slots", _()],
     ["rentMultiplier", va()],
     ["placementFeeMultiplier", va()],
-    ["hubValue", C()],
-    ["requiredTags", Pe(we())],
-    ["providedTags", Pe(we())]
+    ["hubValue", b()],
+    ["requiredTags", Pe(Se())],
+    ["providedTags", Pe(Se())]
   ]);
 }
-function wr() {
-  return C();
+function Tr() {
+  return b();
 }
-function fu() {
+function Au() {
   return f([
     ["seqId", _()],
     ["evictionGracePeriod", U()],
@@ -42508,67 +42652,67 @@ function fu() {
         ["unsizedLen", _()],
         [
           "offsetList",
-          T(
+          w(
             f([
               ["offset", _()],
-              ["key", wr()]
+              ["key", Tr()]
             ])
           )
         ],
-        ["unsizedList", T(uu())]
+        ["unsizedList", w(mu())]
       ])
     ]
   ]);
 }
-function mu() {
+function Pu() {
   return f([
-    ["chronoList", T(x())],
+    ["chronoList", w(x())],
     [
       "stakeMap",
-      ee(x(), rt())
+      ee(x(), tt())
     ]
   ]);
 }
-function Au() {
+function bu() {
   return f([
     ["planet", x()],
     ["claimStake", x()],
     ["end", U()],
-    ["load", ee(K(), p())],
-    ["unload", ee(K(), p())]
+    ["load", ee(K(), P2())],
+    ["unload", ee(K(), P2())]
   ]);
 }
-function Pu() {
+function Su() {
   return f([
     ["globalCeasefire", fe()],
-    ["interactionRange", Ce()],
+    ["interactionRange", be()],
     ["lootExclusivityTime", U()],
-    ["maxLootRate", Ie()],
-    ["starbaseUpgradeProgressContinuation", Ps()],
+    ["maxLootRate", De()],
+    ["starbaseUpgradeProgressContinuation", bs()],
     ["crewRespawnTime", U()],
     ["cargoRespawnTime", U()],
     ["rawShipsRespawnTime", U()],
     ["maxFleetSize", _()]
   ]);
 }
-function Ma() {
-  return Z([P2()]);
+function xa() {
+  return Z([p()]);
 }
-function Iu() {
+function Tu() {
   return f([
     ["ap", _()],
     ["hp", _()],
     ["sp", _()],
-    ["ammoConsumptionRate", Ie()],
-    ["apRegenRate", Ie()],
-    ["shieldRechargeRate", Ie()],
-    ["repairRate", Ie()],
-    ["repairAbility", Ie()],
-    ["repairEfficiency", Ie()],
-    ["repairCost", Ie()],
-    ["lootRate", Ie()],
-    ["shieldBreakDelay", C()],
-    ["warpSpoolTime", C()],
+    ["ammoConsumptionRate", De()],
+    ["apRegenRate", De()],
+    ["shieldRechargeRate", De()],
+    ["repairRate", De()],
+    ["repairAbility", De()],
+    ["repairEfficiency", De()],
+    ["repairCost", De()],
+    ["lootRate", De()],
+    ["shieldBreakDelay", b()],
+    ["warpSpoolTime", b()],
     ["damageKinetic", ke()],
     ["damageKineticVariance", _()],
     ["damageEnergy", ke()],
@@ -42604,24 +42748,24 @@ function Iu() {
     ["missileFireRate", _()]
   ]);
 }
-function xa() {
+function Oa() {
   return f([
-    ["level1", p()],
-    ["level2", p()],
-    ["level3", p()],
-    ["level4", p()],
-    ["level5", p()],
-    ["css", p()]
+    ["level1", P2()],
+    ["level2", P2()],
+    ["level3", P2()],
+    ["level4", P2()],
+    ["level5", P2()],
+    ["css", P2()]
   ]);
 }
-function wu() {
+function Mu() {
   return f([
-    ["fundedQuantity", p()],
-    ["collectedQuantity", p()],
-    ["fundedFee", p()]
+    ["fundedQuantity", P2()],
+    ["collectedQuantity", P2()],
+    ["fundedFee", P2()]
   ]);
 }
-function Wu() {
+function xu() {
   return f([
     ["name", ce()],
     ["cargoId", K()],
@@ -42629,15 +42773,15 @@ function Wu() {
     ["slots", _()],
     ["rentMultiplier", va()],
     ["placementFeeMultiplier", va()],
-    ["hubValue", C()],
-    ["requiredTags", Pe(we())],
-    ["providedTags", Pe(we())]
+    ["hubValue", b()],
+    ["requiredTags", Pe(Se())],
+    ["providedTags", Pe(Se())]
   ]);
 }
 function qr() {
-  return C();
+  return b();
 }
-function Mu() {
+function Ou() {
   return f([
     ["seqId", _()],
     ["evictionGracePeriod", U()],
@@ -42648,138 +42792,144 @@ function Mu() {
         ["unsizedLen", _()],
         [
           "offsetList",
-          T(
+          w(
             f([
               ["offset", _()],
               ["key", qr()]
             ])
           )
         ],
-        ["unsizedList", T(Wu())]
+        ["unsizedList", w(xu())]
       ])
     ]
   ]);
 }
-function Lu() {
+function zu() {
   return f([
-    ["chronoList", T(x())],
-    ["habMap", ee(x(), rt())]
+    ["chronoList", w(x())],
+    ["habMap", ee(x(), tt())]
   ]);
 }
-function Na() {
+function La() {
   return f([
-    ["craftingEfficiencyModifier", Ie()],
-    ["craftingSpeedModifier", Ie()],
-    ["crewCountModifier", Ie()],
-    ["craftingFeeModifier", Ie()]
+    ["craftingEfficiencyModifier", De()],
+    ["craftingSpeedModifier", De()],
+    ["crewCountModifier", De()],
+    ["craftingFeeModifier", De()]
   ]);
 }
-function nd() {
+function ld() {
   return f([
-    ["atlas", pt()],
-    ["polis", pt()]
+    ["atlas", Ct()],
+    ["polis", Ct()]
   ]);
 }
-function pt() {
+function Ct() {
   return f([
     ["mint", x()],
     ["vault", x()],
     ["daoVault", x()],
     ["withdrawEpochDuration", _()],
-    ["circuitBreaker", p()]
+    ["circuitBreaker", P2()]
   ]);
 }
-function an() {
+function nn() {
   return f([
-    ["xpBase", p()],
-    ["streakBonus", p()],
-    ["lpBonusStreakReq", p()],
-    ["streakBuyBackCost", p()],
+    ["xpBase", P2()],
+    ["streakBonus", P2()],
+    ["lpBonusStreakReq", P2()],
+    ["streakBuyBackCost", P2()],
     ["streakBuyBackMaxDays", _()],
     ["minCheckInTimeDiff", _()],
     ["epochStartTime", U()]
   ]);
 }
-function ld() {
+function fd() {
   return f([["recoverySpeedPpb", _()]]);
 }
-function ud() {
+function md() {
   return f([
     ["system", x()],
-    ["systemSeqId", p()]
+    ["systemSeqId", P2()]
   ]);
 }
-function La() {
-  return f([["ammoUsage", ql()]]);
+function Ua() {
+  return f([["ammoUsage", Ql()]]);
 }
-function Pd() {
-  return kr([
+function Sd() {
+  return Fr([
     [
       "Idle",
-      f([["fields", Z([Md()])]])
+      f([["fields", Z([Od()])]])
     ],
     [
       "ClaimStakeTransfer",
       f([
-        ["fields", Z([Au()])]
+        ["fields", Z([bu()])]
       ])
     ],
     [
       "Destroyed",
-      f([["fields", Z([ld()])]])
+      f([["fields", Z([fd()])]])
     ],
     [
       "Docked",
-      f([["fields", Z([ud()])]])
+      f([["fields", Z([md()])]])
     ],
     [
       "MineAsteroid",
       f([
-        ["fields", Z([gf()])]
+        ["fields", Z([pf()])]
       ])
     ],
     [
       "MoveWarp",
-      f([["fields", Z([vf()])]])
+      f([["fields", Z([Vf()])]])
     ],
     [
       "MoveSubwarp",
       f([
-        ["fields", Z([bf()])]
+        ["fields", Z([wf()])]
       ])
     ],
     [
       "Respawn",
-      f([["fields", Z([yg()])]])
+      f([["fields", Z([wg()])]])
+    ],
+    [
+      "MiningSession",
+      f([
+        ["fields", Z([vf()])]
+      ])
     ]
   ]);
 }
-function Sd() {
+function Dd() {
   return f([
-    ["craftingFeeBps", C()],
-    ["localMarketFeeBps", C()],
-    ["localTreasuryShareBps", C()]
+    ["craftingFeeBps", b()],
+    ["localMarketFeeBps", b()],
+    ["localTreasuryShareBps", b()]
   ]);
 }
-function Id() {
+function Td() {
   return f([
     ["buildingId", ir()],
     ["name", ce()],
     ["slots", _()],
-    ["crewSlots", De()],
-    ["neededCrew", C()],
+    ["crewSlots", Te()],
+    ["neededCrew", b()],
     ["constructionTime", U()],
-    ["resourceStorage", p()],
-    ["hubValue", C()],
+    ["resourceStorage", P2()],
+    ["hubValue", b()],
     ["minimumTier", Wr()],
-    ["craftingModifiers", Na()],
-    ["craftingJobConcurrency", C()],
+    ["craftingModifiers", La()],
+    ["craftingJobConcurrency", b()],
     ["xpValue", ue()],
-    ["refunds", ee(K(), p())],
-    ["constructionCost", ee(K(), p())],
+    ["refunds", ee(K(), P2())],
+    ["constructionCost", ee(K(), P2())],
     ["researchRequirements", Pe(me())],
-    ["requiredTags", Pe(we())],
-    ["providedTags", Pe(we())],
+    ["requiredTags", Pe(Se())],
+    ["providedTags", Pe(Se())],
     [
       "netResourceProduction",
       ee(K(), ca())
@@ -42787,7 +42937,7 @@ function Id() {
     ["recipesUnlocked", Pe(pr())]
   ]);
 }
-function Dd() {
+function Wd() {
   return f([
     ["seqId", _()],
     [
@@ -42796,67 +42946,67 @@ function Dd() {
         ["unsizedLen", _()],
         [
           "offsetList",
-          T(
+          w(
             f([
               ["offset", _()],
               ["key", ir()]
             ])
           )
         ],
-        ["unsizedList", T(Id())]
+        ["unsizedList", w(Td())]
       ])
     ]
   ]);
 }
-function Md() {
+function Od() {
   return Z([]);
 }
-function Nd() {
+function Ud() {
   return f([
-    ["sequenceId", C()],
+    ["sequenceId", b()],
     ["buildings", ee(ir(), Yr())]
   ]);
 }
-function Ld() {
+function zd() {
   return f([
-    ["from", T(Ce(), { size: 2 })],
-    ["to", T(Ce(), { size: 2 })],
+    ["from", w(be(), { size: 2 })],
+    ["to", w(be(), { size: 2 })],
     ["departureTime", U()],
-    ["duration", gt()]
+    ["duration", yt()]
   ]);
 }
 function da() {
   return f([
     ["cargoId", K()],
-    ["sideFlags", P2()],
-    ["price", p()],
-    ["remainingQty", p()]
+    ["sideFlags", p()],
+    ["price", P2()],
+    ["remainingQty", P2()]
   ]);
 }
-function Ua() {
-  return C();
+function za() {
+  return b();
 }
-function Gd() {
+function $d() {
   return f([
-    ["totals", Ef()],
-    ["orderCount", C()],
-    ["rentBytesOwned", p()]
+    ["totals", Ff()],
+    ["orderCount", b()],
+    ["rentBytesOwned", P2()]
   ]);
 }
-function Yd() {
+function Jd() {
   return f([
     ["level1", Be()],
     ["level0", He()]
   ]);
 }
-function Jd() {
+function ef() {
   return f([
     ["level2", Be()],
     ["level0", He()],
     ["level1", He()]
   ]);
 }
-function ef() {
+function nf() {
   return f([
     ["level3", Be()],
     ["level0", He()],
@@ -42864,7 +43014,7 @@ function ef() {
     ["level2", He()]
   ]);
 }
-function nf() {
+function sf() {
   return f([
     ["level4", Be()],
     ["level0", He()],
@@ -42873,7 +43023,7 @@ function nf() {
     ["level3", He()]
   ]);
 }
-function sf() {
+function gf() {
   return f([
     ["level5", Be()],
     ["level0", He()],
@@ -42883,33 +43033,53 @@ function sf() {
     ["level4", He()]
   ]);
 }
-function gf() {
+function pf() {
   return f([
     ["asteroid", x()],
     ["regionXpModifier", ue()],
-    ["minedStorageUnits", p()],
-    ["exitFuelCeiling", p()],
-    ["cargoCapacity", p()],
+    ["minedStorageUnits", P2()],
+    ["exitFuelCeiling", P2()],
+    ["cargoCapacity", P2()],
     ["progressionGainPpb", _()],
-    ["resources", T(K())]
+    ["resources", w(K())]
+  ]);
+}
+function Cf() {
+  return f([
+    ["cargoId", K()],
+    ["productionCarry", P2()],
+    ["legacyXpCarry", P2()]
+  ]);
+}
+function vf() {
+  return f([
+    ["asteroid", x()],
+    ["regionXpModifier", ue()],
+    ["minedStorageUnits", P2()],
+    ["exitFuelCeiling", P2()],
+    ["cargoCapacity", P2()],
+    ["progressionGainPpb", _()],
+    ["foodCredit", P2()],
+    ["ammoCredit", P2()],
+    ["resources", w(Cf())]
   ]);
 }
 function tr() {
   return f([
-    ["min", Or()],
-    ["max", Or()]
+    ["min", Nr()],
+    ["max", Nr()]
   ]);
 }
 function ne() {
-  return C();
+  return b();
 }
-function yf() {
+function Rf() {
   return f([
-    ["requiredCrew", C()],
-    ["passengerCapacity", C()],
-    ["respawnTimeWithoutFee", C()],
-    ["respawnTimeWithFee", C()],
-    ["recoveryFee", p()],
+    ["requiredCrew", b()],
+    ["passengerCapacity", b()],
+    ["respawnTimeWithoutFee", b()],
+    ["respawnTimeWithFee", b()],
+    ["recoveryFee", P2()],
     ["scanCoolDown", _()],
     ["scanPower", _()],
     ["scanCost", _()],
@@ -42919,128 +43089,128 @@ function yf() {
     ["xpValue", _()]
   ]);
 }
-function pf() {
+function hf() {
   return f([
     ["subwarpSpeed", ue()],
     ["warpSpeed", ue()],
     ["warpLaneSpeed", ue()],
-    ["maxWarpDistance", Ej()],
-    ["warpCoolDown", C()],
-    ["subwarpFuelConsumptionRate", Ie()],
-    ["warpFuelConsumptionRate", Ie()],
+    ["maxWarpDistance", ZY()],
+    ["warpCoolDown", b()],
+    ["subwarpFuelConsumptionRate", De()],
+    ["warpFuelConsumptionRate", De()],
     ["planetExitFuelAmount", _()],
     ["warpXpRate", ue()],
     ["subwarpXpRate", ue()]
   ]);
 }
-function bf() {
+function wf() {
   return f([
-    ["journey", Ld()],
-    ["totalFuelExpenditure", gt()],
-    ["totalXpToAward", gt()]
+    ["journey", zd()],
+    ["totalFuelExpenditure", yt()],
+    ["totalXpToAward", yt()]
   ]);
 }
-function vf() {
+function Vf() {
   return f([
-    ["to", T(Ce(), { size: 2 })],
+    ["to", w(be(), { size: 2 })],
     ["warpStart", U()],
     ["warpFinish", U()],
-    ["isLane", P2()]
+    ["isLane", p()]
   ]);
 }
 function ce() {
-  return S(NG(), 64);
+  return S(rY(), 64);
 }
-function Pn() {
+function bn() {
   return f([
     ["through", U()],
-    ["nanoSixthsPerSecond", p()],
-    ["work", p()]
+    ["nanoSixthsPerSecond", P2()],
+    ["work", P2()]
   ]);
 }
-var bn = /* @__PURE__ */ ((e5) => (e5[e5.None = 0] = "None", e5[e5.One = 1] = "One", e5[e5.Two = 2] = "Two", e5[e5.Three = 3] = "Three", e5[e5.Four = 4] = "Four", e5[e5.Five = 5] = "Five", e5))(bn || {});
+var vn = /* @__PURE__ */ ((e6) => (e6[e6.None = 0] = "None", e6[e6.One = 1] = "One", e6[e6.Two = 2] = "Two", e6[e6.Three = 3] = "Three", e6[e6.Four = 4] = "Four", e6[e6.Five = 5] = "Five", e6))(vn || {});
 function na() {
-  return Se(bn);
+  return Ie(vn);
 }
-function vt() {
+function Rt() {
   return f([
-    ["idCounter", p()],
-    ["makers", ee(x(), Gd())],
-    ["orders", T(Tf())]
+    ["idCounter", P2()],
+    ["makers", ee(x(), $d())],
+    ["orders", w(Nf())]
   ]);
 }
-function Tf() {
+function Nf() {
   return f([
-    ["price", p()],
-    ["quantity", p()],
-    ["orderId", p()],
+    ["price", P2()],
+    ["quantity", P2()],
+    ["orderId", P2()],
     ["maker", x()]
   ]);
 }
-function Ef() {
+function Ff() {
   return f([
-    ["atlas", p()],
-    ["cargo", p()]
+    ["atlas", P2()],
+    ["cargo", P2()]
   ]);
 }
-function Uf() {
+function $f() {
   return d([
     ["lastAccrualTime", F()],
-    ["available", b()],
+    ["available", C()],
     ["fractionalCarry", D2(A(), { size: 6 })]
   ]);
 }
-function Bf() {
+function Kf() {
   return f([
     ["lastAccrualTime", U()],
-    ["available", C()],
-    ["fractionalCarry", T(P2(), { size: 6 })]
+    ["available", b()],
+    ["fractionalCarry", w(p(), { size: 6 })]
   ]);
 }
-function Hf() {
+function qf() {
   return f([
     [
       "claimStakePlots",
-      T(T(_(), { size: 5 }), {
+      w(w(_(), { size: 5 }), {
         size: 7
       })
     ],
     [
       "baseClaimStakeRentRate",
-      T(T(Or(), { size: 5 }), {
+      w(w(Nr(), { size: 5 }), {
         size: 7
       })
     ],
     [
       "baseClaimStakePlacementFee",
-      T(T(Or(), { size: 5 }), {
+      w(w(Nr(), { size: 5 }), {
         size: 7
       })
     ],
-    ["resources", ee(K(), Ft())],
-    ["providedTags", Pe(we())],
+    ["resources", ee(K(), Va())],
+    ["providedTags", Pe(Se())],
     [
       "claimedPlots",
       f([
         ["unsizedLen", _()],
         [
           "offsetList",
-          T(
+          w(
             f([
               ["offset", _()],
-              ["key", P2()]
+              ["key", p()]
             ])
           )
         ],
-        ["unsizedList", T(mu())]
+        ["unsizedList", w(Pu())]
       ])
     ]
   ]);
 }
-function In() {
+function Dn() {
   return f([
     ["lastTickTimestamp", U()],
-    ["resourceStorage", p()],
+    ["resourceStorage", P2()],
     [
       "netResourceProduction",
       ee(K(), ca())
@@ -43048,46 +43218,46 @@ function In() {
     ["cargoPod", Ir()]
   ]);
 }
-var hn = /* @__PURE__ */ ((e5) => (e5[e5.Atlas = 0] = "Atlas", e5[e5.Daoatlas = 1] = "Daoatlas", e5))(hn || {});
+var wn = /* @__PURE__ */ ((e6) => (e6[e6.Atlas = 0] = "Atlas", e6[e6.Daoatlas = 1] = "Daoatlas", e6))(wn || {});
 function ga() {
-  return Se(hn);
+  return Ie(wn);
 }
 function pr() {
-  return C();
+  return b();
 }
-var Dn = /* @__PURE__ */ ((e5) => (e5[e5.Active = 0] = "Active", e5[e5.Deactivated = 1] = "Deactivated", e5))(Dn || {});
-function Xf() {
-  return Se(Dn);
+var Tn = /* @__PURE__ */ ((e6) => (e6[e6.Active = 0] = "Active", e6[e6.Deactivated = 1] = "Deactivated", e6))(Tn || {});
+function tg() {
+  return Ie(Tn);
 }
 function te() {
-  return C();
+  return b();
 }
-function En() {
+function _n() {
   return f([
     ["divisor", _()],
-    ["feederCategories", C()]
+    ["feederCategories", b()]
   ]);
 }
-function cg() {
+function Cg() {
   return f([
-    ["id", Gr()],
+    ["id", kr()],
     ["name", ce()],
-    ["atlasCost", p()],
+    ["atlasCost", P2()],
     ["maxLevel", _()],
     ["costGrowthBps", _()],
-    ["cargoCost", ee(K(), p())],
+    ["cargoCost", ee(K(), P2())],
     ["requiredTags", Pe(me())],
-    ["xpCost", ee(ea(), bo())],
-    ["modifier", Wa()]
+    ["xpCost", ee(ea(), vo())],
+    ["modifier", Ma()]
   ]);
 }
-function Gr() {
-  return C();
+function kr() {
+  return b();
 }
 function me() {
-  return C();
+  return b();
 }
-function sg() {
+function vg() {
   return f([
     ["seqId", _()],
     [
@@ -43096,19 +43266,19 @@ function sg() {
         ["unsizedLen", _()],
         [
           "offsetList",
-          T(
+          w(
             f([
               ["offset", _()],
-              ["key", Gr()]
+              ["key", kr()]
             ])
           )
         ],
-        ["unsizedList", T(cg())]
+        ["unsizedList", w(Cg())]
       ])
     ]
   ]);
 }
-function dg() {
+function Rg() {
   return f([
     ["ammo", K()],
     ["food", K()],
@@ -43116,7 +43286,7 @@ function dg() {
     ["repairKit", K()]
   ]);
 }
-function yg() {
+function wg() {
   return f([
     ["start", U()],
     ["end", U()],
@@ -43125,46 +43295,46 @@ function yg() {
 }
 function aa() {
   return f([
-    ["quantity", p()],
+    ["quantity", P2()],
     ["completeAt", U()]
   ]);
 }
-var xn = /* @__PURE__ */ ((e5) => (e5[e5.LowRiskZone = 0] = "LowRiskZone", e5[e5.MediumRiskZone = 1] = "MediumRiskZone", e5[e5.HighRiskZone = 2] = "HighRiskZone", e5))(xn || {});
-function Nn() {
-  return Se(xn);
+var On = /* @__PURE__ */ ((e6) => (e6[e6.LowRiskZone = 0] = "LowRiskZone", e6[e6.MediumRiskZone = 1] = "MediumRiskZone", e6[e6.HighRiskZone = 2] = "HighRiskZone", e6))(On || {});
+function Ln() {
+  return Ie(On);
 }
-var Yn = /* @__PURE__ */ ((e5) => (e5[e5.Draft = 0] = "Draft", e5[e5.Active = 1] = "Active", e5[e5.Removed = 2] = "Removed", e5))(Yn || {});
-function Fr() {
-  return Se(Yn);
+var $n = /* @__PURE__ */ ((e6) => (e6[e6.Draft = 0] = "Draft", e6[e6.Active = 1] = "Active", e6[e6.Removed = 2] = "Removed", e6))($n || {});
+function Br() {
+  return Ie($n);
 }
-function kg() {
+function Kg() {
   return f([
-    ["id", _e()],
+    ["id", Ee()],
     ["name", ce()],
     ["mint", x()],
     ["sizeClass", ya()],
-    ["stats", Qa()],
-    ["researchRequirements", T(me())],
+    ["stats", rt()],
+    ["researchRequirements", w(me())],
     [
       "componentRequirements",
-      ee(K(), p())
+      ee(K(), P2())
     ]
   ]);
 }
-function Fg() {
+function qg() {
   return f([
     ["total", _()],
-    ["xxSmall", C()],
-    ["xSmall", C()],
-    ["small", C()],
-    ["medium", C()],
-    ["large", C()],
-    ["capital", C()],
-    ["commander", C()],
-    ["titan", C()]
+    ["xxSmall", b()],
+    ["xSmall", b()],
+    ["small", b()],
+    ["medium", b()],
+    ["large", b()],
+    ["capital", b()],
+    ["commander", b()],
+    ["titan", b()]
   ]);
 }
-function Bg() {
+function Qg() {
   return f([
     ["seqId", _()],
     ["maxFleetSize", _()],
@@ -43174,14 +43344,14 @@ function Bg() {
         ["unsizedLen", _()],
         [
           "offsetList",
-          T(
+          w(
             f([
               ["offset", _()],
               ["key", x()]
             ])
           )
         ],
-        ["unsizedList", T(Pe(_e()))]
+        ["unsizedList", w(Pe(Ee()))]
       ])
     ],
     [
@@ -43190,32 +43360,32 @@ function Bg() {
         ["unsizedLen", _()],
         [
           "offsetList",
-          T(
+          w(
             f([
               ["offset", _()],
-              ["key", _e()]
+              ["key", Ee()]
             ])
           )
         ],
-        ["unsizedList", T(kg())]
+        ["unsizedList", w(Kg())]
       ])
     ]
   ]);
 }
-function _e() {
-  return C();
+function Ee() {
+  return b();
 }
-function Qa() {
+function rt() {
   return f([
-    ["movementStats", pf()],
-    ["cargoStats", Ys()],
-    ["combatStats", Iu()],
-    ["miscStats", yf()]
+    ["movementStats", hf()],
+    ["cargoStats", $s()],
+    ["combatStats", Tu()],
+    ["miscStats", Rf()]
   ]);
 }
-function Yg() {
+function nm() {
   return d([
-    ["careers", D2(Fs(), { size: 6 })],
+    ["careers", D2(Bs(), { size: 6 })],
     ["legacyEarned", y()],
     ["legacySpent", y()],
     ["legacyPending", y()],
@@ -43224,38 +43394,38 @@ function Yg() {
     ["legacyFocus", A()]
   ]);
 }
-function Xg() {
+function om() {
   return f([
-    ["careers", T(Us(), { size: 6 })],
-    ["legacyEarned", p()],
-    ["legacySpent", p()],
-    ["legacyPending", p()],
-    ["legacyRanks", T(_(), { size: 6 })],
+    ["careers", w(zs(), { size: 6 })],
+    ["legacyEarned", P2()],
+    ["legacySpent", P2()],
+    ["legacyPending", P2()],
+    ["legacyRanks", w(_(), { size: 6 })],
     ["legacyUnlockedVersion", _()],
-    ["legacyFocus", P2()]
+    ["legacyFocus", p()]
   ]);
 }
-function Qn() {
+function ro() {
   return f([
     ["version", _()],
-    ["finiteCaps", T(_(), { size: 6 })],
+    ["finiteCaps", w(_(), { size: 6 })],
     ["councilCap", _()]
   ]);
 }
 function Ra() {
   return f([
     ["cargoId", K()],
-    ["amount", p()]
+    ["amount", P2()]
   ]);
 }
-var eo = /* @__PURE__ */ ((e5) => (e5[e5.XxSmall = 0] = "XxSmall", e5[e5.Xsmall = 1] = "Xsmall", e5[e5.Small = 2] = "Small", e5[e5.Medium = 3] = "Medium", e5[e5.Large = 4] = "Large", e5[e5.Capital = 5] = "Capital", e5[e5.Commander = 6] = "Commander", e5[e5.Titan = 7] = "Titan", e5))(eo || {});
+var ao = /* @__PURE__ */ ((e6) => (e6[e6.XxSmall = 0] = "XxSmall", e6[e6.Xsmall = 1] = "Xsmall", e6[e6.Small = 2] = "Small", e6[e6.Medium = 3] = "Medium", e6[e6.Large = 4] = "Large", e6[e6.Capital = 5] = "Capital", e6[e6.Commander = 6] = "Commander", e6[e6.Titan = 7] = "Titan", e6))(ao || {});
 function ya() {
-  return Se(eo);
+  return Ie(ao);
 }
-function Kg() {
-  return Z([P2()]);
+function cm() {
+  return Z([p()]);
 }
-function qg() {
+function sm() {
   return f([
     ["owner", ur()],
     ["level", Fe()],
@@ -43269,25 +43439,25 @@ function qg() {
     ["builtDestroyedTimestamp", U()],
     [
       "craftingHabPlots",
-      T(T(_(), { size: 5 }), {
+      w(w(_(), { size: 5 }), {
         size: 7
       })
     ],
     [
       "baseCraftingHabRentRate",
-      T(T(Or(), { size: 5 }), {
+      w(w(Nr(), { size: 5 }), {
         size: 7
       })
     ],
     [
       "baseCraftingHabPlacementFee",
-      T(T(Or(), { size: 5 }), {
+      w(w(Nr(), { size: 5 }), {
         size: 7
       })
     ],
-    ["starbaseMaxLevel", Qg()],
-    ["locationTags", Pe(Ua())],
-    ["buildingTags", Pe(we())],
+    ["starbaseMaxLevel", dm()],
+    ["locationTags", Pe(za())],
+    ["buildingTags", Pe(Se())],
     ["validRecipes", Pe(pr())],
     [
       "craftingHabs",
@@ -43295,14 +43465,14 @@ function qg() {
         ["unsizedLen", _()],
         [
           "offsetList",
-          T(
+          w(
             f([
               ["offset", _()],
-              ["key", P2()]
+              ["key", p()]
             ])
           )
         ],
-        ["unsizedList", T(Lu())]
+        ["unsizedList", w(zu())]
       ])
     ]
   ]);
@@ -43312,31 +43482,31 @@ function He() {
     ["info", Be()],
     [
       "upgradeState",
-      ee(K(), hm())
+      ee(K(), km())
     ]
   ]);
 }
-var ro = /* @__PURE__ */ ((e5) => (e5[e5.Level0 = 0] = "Level0", e5[e5.Level1 = 1] = "Level1", e5[e5.Level2 = 2] = "Level2", e5[e5.Level3 = 3] = "Level3", e5[e5.Level4 = 4] = "Level4", e5[e5.Level5 = 5] = "Level5", e5[e5.Css = 6] = "Css", e5))(ro || {});
+var to = /* @__PURE__ */ ((e6) => (e6[e6.Level0 = 0] = "Level0", e6[e6.Level1 = 1] = "Level1", e6[e6.Level2 = 2] = "Level2", e6[e6.Level3 = 3] = "Level3", e6[e6.Level4 = 4] = "Level4", e6[e6.Level5 = 5] = "Level5", e6[e6.Css = 6] = "Css", e6))(to || {});
 function Fe() {
-  return Se(ro);
+  return Ie(to);
 }
 function Be() {
   return f([
     ["hp", _()],
     ["sp", _()],
     ["xpValue", ue()],
-    ["shieldBreakDelay", C()],
-    ["shieldRechargeRate", Ie()],
-    ["repairRate", Ie()],
-    ["repairAbility", Ie()],
-    ["repairEfficiency", Ie()],
-    ["repairCost", Ie()],
-    ["repairFee", p()],
+    ["shieldBreakDelay", b()],
+    ["shieldRechargeRate", De()],
+    ["repairRate", De()],
+    ["repairAbility", De()],
+    ["repairEfficiency", De()],
+    ["repairCost", De()],
+    ["repairFee", P2()],
     ["damagePerRound", _()]
   ]);
 }
-function Qg() {
-  return kr([
+function dm() {
+  return Fr([
     [
       "Level0",
       f([
@@ -43345,23 +43515,23 @@ function Qg() {
     ],
     [
       "Level1",
-      f([["fields", Z([Yd()])]])
-    ],
-    [
-      "Level2",
       f([["fields", Z([Jd()])]])
     ],
     [
-      "Level3",
+      "Level2",
       f([["fields", Z([ef()])]])
     ],
     [
-      "Level4",
+      "Level3",
       f([["fields", Z([nf()])]])
     ],
     [
-      "Level5",
+      "Level4",
       f([["fields", Z([sf()])]])
+    ],
+    [
+      "Level5",
+      f([["fields", Z([gf()])]])
     ],
     [
       "Css",
@@ -43371,104 +43541,104 @@ function Qg() {
     ]
   ]);
 }
-function oo() {
+function co() {
   return f([
-    ["stat", Ma()],
+    ["stat", xa()],
     ["deltaBps", _()],
-    ["charges", P2()],
-    ["stackRule", Kg()]
+    ["charges", p()],
+    ["stackRule", cm()]
   ]);
 }
-function rm() {
+function gm() {
   return f([
-    ["effectCount", P2()],
-    ["effects", T(oo(), { size: 3 })]
+    ["effectCount", p()],
+    ["effects", w(co(), { size: 3 })]
   ]);
 }
-function tm() {
+function ym() {
   return f([
     ["seqId", _()],
     [
       "definitions",
-      ee(K(), rm())
+      ee(K(), gm())
     ]
   ]);
 }
-function co() {
-  return kr([
+function so() {
+  return Fr([
     ["Active", Mr()],
     [
       "Design",
       f([
-        ["fields", Z([Nd()])]
+        ["fields", Z([Ud()])]
       ])
     ],
     [
       "Deactivated",
       f([
-        ["fields", Z([rt()])]
+        ["fields", Z([tt()])]
       ])
     ]
   ]);
 }
-function rt() {
+function tt() {
   return f([["deactivationTime", U()]]);
 }
 function lr() {
-  return C();
+  return b();
 }
-var lo = /* @__PURE__ */ ((e5) => (e5[e5.One = 0] = "One", e5[e5.Two = 1] = "Two", e5[e5.Three = 2] = "Three", e5[e5.Four = 3] = "Four", e5[e5.Five = 4] = "Five", e5))(lo || {});
+var uo = /* @__PURE__ */ ((e6) => (e6[e6.One = 0] = "One", e6[e6.Two = 1] = "Two", e6[e6.Three = 2] = "Three", e6[e6.Four = 3] = "Four", e6[e6.Five = 4] = "Five", e6))(uo || {});
 function Wr() {
-  return Se(lo);
+  return Ie(uo);
 }
-function hm() {
+function km() {
   return f([
-    ["needed", p()],
-    ["deposited", p()],
-    ["crew", C()],
-    ["duration", C()]
+    ["needed", P2()],
+    ["deposited", P2()],
+    ["crew", b()],
+    ["duration", b()]
   ]);
 }
-var po = /* @__PURE__ */ ((e5) => (e5[e5.CouncilRank = 0] = "CouncilRank", e5[e5.DailyXp = 1] = "DailyXp", e5[e5.Pilot = 2] = "Pilot", e5[e5.DataRunner = 3] = "DataRunner", e5[e5.Mining = 4] = "Mining", e5[e5.Building = 5] = "Building", e5[e5.Crafting = 6] = "Crafting", e5[e5.Combat = 7] = "Combat", e5))(po || {});
+var Co = /* @__PURE__ */ ((e6) => (e6[e6.CouncilRank = 0] = "CouncilRank", e6[e6.DailyXp = 1] = "DailyXp", e6[e6.Pilot = 2] = "Pilot", e6[e6.DataRunner = 3] = "DataRunner", e6[e6.Mining = 4] = "Mining", e6[e6.Building = 5] = "Building", e6[e6.Crafting = 6] = "Crafting", e6[e6.Combat = 7] = "Combat", e6))(Co || {});
 function ea() {
-  return Se(po);
+  return Ie(Co);
 }
-function bo() {
+function vo() {
   return f([
     ["minimumLevel", _()],
-    ["cost", p()]
+    ["cost", P2()]
   ]);
 }
-function Em() {
+function Hm() {
   return f([
     ["seqId", _()],
-    ["dailyCheckInConfig", an()],
-    ["renownConfig", En()],
-    ["progression", Qn()],
-    ["levelThresholds", T(Ro())],
+    ["dailyCheckInConfig", nn()],
+    ["renownConfig", _n()],
+    ["progression", ro()],
+    ["levelThresholds", w(ho())],
     [
       "combatComponentPointsQ6",
-      ee(K(), p())
+      ee(K(), P2())
     ],
-    ["starbasePointsQ6", T(p(), { size: 6 })]
+    ["starbasePointsQ6", w(P2(), { size: 6 })]
   ]);
 }
-function Mm() {
+function Gm() {
   return d([
     ["seqId", M()],
-    ["councilRank", Cr()],
-    ["dailyXp", Cr()],
-    ["pilot", Cr()],
-    ["dataRunner", Cr()],
-    ["mining", Cr()],
-    ["building", Cr()],
-    ["crafting", Cr()],
-    ["combat", Cr()],
+    ["councilRank", br()],
+    ["dailyXp", br()],
+    ["pilot", br()],
+    ["dataRunner", br()],
+    ["mining", br()],
+    ["building", br()],
+    ["crafting", br()],
+    ["combat", br()],
     ["councilRankLevelCarry", M()],
-    ["progression", Yg()]
+    ["progression", nm()]
   ]);
 }
-function _m() {
+function jm() {
   return f([
     ["seqId", _()],
     ["councilRank", vr()],
@@ -43480,22 +43650,32 @@ function _m() {
     ["crafting", vr()],
     ["combat", vr()],
     ["councilRankLevelCarry", _()],
-    ["progression", Xg()]
+    ["progression", om()]
   ]);
 }
-function Ro() {
+function ho() {
   return f([
-    ["building", p()],
-    ["combat", p()],
-    ["councilRank", p()],
-    ["crafting", p()],
-    ["dailyXp", p()],
-    ["dataRunner", p()],
-    ["mining", p()],
-    ["pilot", p()]
+    ["building", P2()],
+    ["combat", P2()],
+    ["councilRank", P2()],
+    ["crafting", P2()],
+    ["dailyXp", P2()],
+    ["dataRunner", P2()],
+    ["mining", P2()],
+    ["pilot", P2()]
   ]);
 }
-var xm = new Uint8Array([
+var Ym = new Uint8Array([
+  252,
+  141,
+  58,
+  97,
+  236,
+  26,
+  108,
+  253
+]);
+var Jm = new Uint8Array([
   6,
   84,
   68,
@@ -43505,7 +43685,7 @@ var xm = new Uint8Array([
   54,
   46
 ]);
-var Lm = new Uint8Array([
+var e1 = new Uint8Array([
   142,
   98,
   134,
@@ -43515,7 +43695,17 @@ var Lm = new Uint8Array([
   106,
   147
 ]);
-var zm = new Uint8Array([
+var n1 = new Uint8Array([
+  93,
+  83,
+  92,
+  125,
+  62,
+  11,
+  184,
+  79
+]);
+var l1 = new Uint8Array([
   133,
   168,
   11,
@@ -43525,7 +43715,7 @@ var zm = new Uint8Array([
   253,
   162
 ]);
-var Ym = new Uint8Array([
+var f1 = new Uint8Array([
   202,
   183,
   49,
@@ -43535,7 +43725,7 @@ var Ym = new Uint8Array([
   28,
   31
 ]);
-var Jm = new Uint8Array([
+var A1 = new Uint8Array([
   182,
   164,
   35,
@@ -43545,7 +43735,7 @@ var Jm = new Uint8Array([
   234,
   214
 ]);
-var e1 = new Uint8Array([
+var b1 = new Uint8Array([
   215,
   221,
   58,
@@ -43555,7 +43745,7 @@ var e1 = new Uint8Array([
   233,
   135
 ]);
-var n1 = new Uint8Array([
+var I1 = new Uint8Array([
   32,
   132,
   80,
@@ -43565,7 +43755,7 @@ var n1 = new Uint8Array([
   153,
   91
 ]);
-var l1 = new Uint8Array([
+var T1 = new Uint8Array([
   57,
   155,
   254,
@@ -43575,7 +43765,7 @@ var l1 = new Uint8Array([
   21,
   28
 ]);
-var f1 = new Uint8Array([
+var M1 = new Uint8Array([
   91,
   194,
   154,
@@ -43585,7 +43775,7 @@ var f1 = new Uint8Array([
   55,
   172
 ]);
-var A1 = new Uint8Array([
+var O1 = new Uint8Array([
   32,
   26,
   247,
@@ -43595,7 +43785,7 @@ var A1 = new Uint8Array([
   108,
   248
 ]);
-var C1 = new Uint8Array([
+var U1 = new Uint8Array([
   248,
   247,
   117,
@@ -43605,7 +43795,7 @@ var C1 = new Uint8Array([
   31,
   146
 ]);
-var I1 = new Uint8Array([
+var G1 = new Uint8Array([
   185,
   37,
   29,
@@ -43615,20 +43805,24 @@ var I1 = new Uint8Array([
   142,
   109
 ]);
-function h1() {
+function j1() {
   return f([
     ["discriminator", S(I(), 8)],
-    ["version", P2()],
-    ["id", zt()],
+    ["version", p()],
+    ["id", Gt()],
     ["name", ce()],
     ["game", x()],
     ["system", x()],
-    ["systemSeqId", p()],
+    ["systemSeqId", P2()],
     ["lastSyncTimestamp", U()],
-    ["celestialBodyType", Zs()]
+    ["celestialBodyType", eu()],
+    [
+      "claimProductionPolicy",
+      w(p(), { size: "remainder" })
+    ]
   ]);
 }
-var Io = new Uint8Array([
+var Do = new Uint8Array([
   75,
   17,
   216,
@@ -43638,33 +43832,33 @@ var Io = new Uint8Array([
   107,
   219
 ]);
-function w1() {
+function $1() {
   return f([
     [
       "discriminator",
-      Je(S(I(), 8), (e5) => {
-        if (!e5.every(
-          (t, a) => t === Io[a]
+      Je(S(I(), 8), (e6) => {
+        if (!e6.every(
+          (t, a) => t === Do[a]
         ))
           throw new RangeError(
             "Incompatible character account layout discriminator"
           );
-        return e5;
+        return e6;
       })
     ],
-    ["version", P2()],
+    ["version", p()],
     ["playerProfile", x()],
     ["gameId", x()],
-    ["bump", P2()],
-    ["checkInInfo", lu()],
-    ["xpInfo", _m()],
-    ["atlas", p()],
-    ["counts", eu()],
-    ["pilotXpBudget", Bf()],
-    ["characterModifiers", nu()]
+    ["bump", p()],
+    ["checkInInfo", uu()],
+    ["xpInfo", jm()],
+    ["atlas", P2()],
+    ["counts", au()],
+    ["pilotXpBudget", Kf()],
+    ["characterModifiers", iu()]
   ]);
 }
-var E1 = new Uint8Array([
+var q1 = new Uint8Array([
   246,
   5,
   165,
@@ -43674,7 +43868,7 @@ var E1 = new Uint8Array([
   101,
   6
 ]);
-var O1 = new Uint8Array([
+var ry = new Uint8Array([
   200,
   38,
   62,
@@ -43684,29 +43878,29 @@ var O1 = new Uint8Array([
   40,
   163
 ]);
-function N1() {
+function ay() {
   return f([
     ["discriminator", S(I(), 8)],
-    ["version", P2()],
+    ["version", p()],
     ["owner", x()],
     ["gameId", x()],
     ["celestialBodyId", x()],
-    ["claimStakeDefinitionId", wr()],
+    ["claimStakeDefinitionId", Tr()],
     ["claimStakeDefinitionSeqId", _()],
     ["buildingDefinitionSeqId", _()],
-    ["systemSeqId", p()],
+    ["systemSeqId", P2()],
     ["lastRentClockTimestamp", U()],
     ["constructionRemaining", U()],
-    ["operationalXp", Pn()],
+    ["operationalXp", bn()],
     ["constructionProgressTimestamp", U()],
-    ["rentBalance", p()],
-    ["neededCrew", C()],
+    ["rentBalance", P2()],
+    ["neededCrew", b()],
     ["buildings", ee(ir(), _())],
-    ["state", co()],
-    ["productionCore", In()]
+    ["state", so()],
+    ["productionCore", Dn()]
   ]);
 }
-var L1 = new Uint8Array([
+var ny = new Uint8Array([
   66,
   191,
   15,
@@ -43716,7 +43910,7 @@ var L1 = new Uint8Array([
   190,
   173
 ]);
-var z1 = new Uint8Array([
+var ly = new Uint8Array([
   71,
   73,
   19,
@@ -43726,7 +43920,7 @@ var z1 = new Uint8Array([
   242,
   53
 ]);
-var Y1 = new Uint8Array([
+var fy = new Uint8Array([
   26,
   127,
   237,
@@ -43736,33 +43930,33 @@ var Y1 = new Uint8Array([
   51,
   31
 ]);
-function X1() {
+function gy() {
   return f([
     ["discriminator", S(I(), 8)],
-    ["version", P2()],
+    ["version", p()],
     ["owner", x()],
     ["gameId", x()],
     ["system", x()],
     ["craftingHabDefinitionId", qr()],
     ["craftingHabDefinitionSeqId", _()],
     ["buildingDefinitionSeqId", _()],
-    ["systemSeqId", p()],
+    ["systemSeqId", P2()],
     ["lastRentClockTimestamp", U()],
     ["constructionRemaining", U()],
-    ["operationalXp", Pn()],
+    ["operationalXp", bn()],
     ["constructionProgressTimestamp", U()],
-    ["rentBalance", p()],
-    ["neededCrew", C()],
-    ["craftingJobConcurrency", C()],
-    ["craftingJobs", C()],
-    ["craftingModifiers", Na()],
+    ["rentBalance", P2()],
+    ["neededCrew", b()],
+    ["craftingJobConcurrency", b()],
+    ["craftingJobs", b()],
+    ["craftingModifiers", La()],
     ["habBuildings", ee(ir(), _())],
     ["recipesUnlocked", Pe(pr())],
-    ["state", co()],
-    ["productionCore", In()]
+    ["state", so()],
+    ["productionCore", Dn()]
   ]);
 }
-var K1 = new Uint8Array([
+var yy = new Uint8Array([
   105,
   184,
   5,
@@ -43772,29 +43966,29 @@ var K1 = new Uint8Array([
   13,
   169
 ]);
-function J1() {
+function Ay() {
   return f([
     ["discriminator", S(I(), 8)],
-    ["version", P2()],
+    ["version", p()],
     ["recipe", x()],
     ["profile", x()],
     ["system", x()],
     ["starbasePlayer", x()],
-    ["starbaseSeqId", p()],
+    ["starbaseSeqId", P2()],
     ["craftingHab", x()],
-    ["quantity", p()],
+    ["quantity", P2()],
     ["numCrew", _()],
     ["startTime", U()],
     ["endTime", U()],
-    ["feeEscrow", p()],
+    ["feeEscrow", P2()],
     ["feeRecipient", ga()],
     ["feeGovernance", x()],
-    ["feeSnapshot", Sd()],
+    ["feeSnapshot", Dd()],
     ["inputs", Ir()],
-    ["completion", wu()]
+    ["completion", Mu()]
   ]);
 }
-var Z1 = new Uint8Array([
+var Py = new Uint8Array([
   55,
   198,
   43,
@@ -43804,7 +43998,7 @@ var Z1 = new Uint8Array([
   241,
   90
 ]);
-var ay = new Uint8Array([
+var Sy = new Uint8Array([
   231,
   203,
   142,
@@ -43814,7 +44008,7 @@ var ay = new Uint8Array([
   7,
   191
 ]);
-var iy = new Uint8Array([
+var Dy = new Uint8Array([
   204,
   180,
   192,
@@ -43824,7 +44018,7 @@ var iy = new Uint8Array([
   98,
   38
 ]);
-var uy = new Uint8Array([
+var Wy = new Uint8Array([
   23,
   85,
   6,
@@ -43834,7 +44028,7 @@ var uy = new Uint8Array([
   45,
   47
 ]);
-var my = new Uint8Array([
+var xy = new Uint8Array([
   123,
   17,
   116,
@@ -43844,7 +44038,7 @@ var my = new Uint8Array([
   80,
   12
 ]);
-var Py = new Uint8Array([
+var Ly = new Uint8Array([
   18,
   165,
   241,
@@ -43854,7 +44048,7 @@ var Py = new Uint8Array([
   254,
   248
 ]);
-var Sy = new Uint8Array([
+var zy = new Uint8Array([
   105,
   137,
   7,
@@ -43864,7 +44058,7 @@ var Sy = new Uint8Array([
   30,
   33
 ]);
-var Dy = new Uint8Array([
+var Yy = new Uint8Array([
   77,
   163,
   59,
@@ -43874,7 +44068,7 @@ var Dy = new Uint8Array([
   123,
   79
 ]);
-var Wy = new Uint8Array([
+var Jy = new Uint8Array([
   187,
   146,
   239,
@@ -43884,7 +44078,7 @@ var Wy = new Uint8Array([
   173,
   26
 ]);
-var xy = new Uint8Array([
+var eA = new Uint8Array([
   70,
   250,
   91,
@@ -43894,7 +44088,7 @@ var xy = new Uint8Array([
   102,
   180
 ]);
-var Ly = new Uint8Array([
+var nA = new Uint8Array([
   122,
   143,
   85,
@@ -43904,7 +44098,7 @@ var Ly = new Uint8Array([
   117,
   239
 ]);
-var zy = new Uint8Array([
+var lA = new Uint8Array([
   218,
   116,
   183,
@@ -43914,7 +44108,7 @@ var zy = new Uint8Array([
   56,
   14
 ]);
-var Yy = new Uint8Array([
+var fA = new Uint8Array([
   156,
   40,
   135,
@@ -43924,7 +44118,7 @@ var Yy = new Uint8Array([
   178,
   62
 ]);
-var Jy = new Uint8Array([
+var AA = new Uint8Array([
   144,
   26,
   143,
@@ -43934,7 +44128,7 @@ var Jy = new Uint8Array([
   135,
   133
 ]);
-var eA = new Uint8Array([
+var bA = new Uint8Array([
   71,
   225,
   34,
@@ -43944,7 +44138,7 @@ var eA = new Uint8Array([
   172,
   184
 ]);
-var nA = new Uint8Array([
+var IA = new Uint8Array([
   81,
   104,
   128,
@@ -43954,7 +44148,7 @@ var nA = new Uint8Array([
   98,
   171
 ]);
-var lA = new Uint8Array([
+var TA = new Uint8Array([
   140,
   39,
   208,
@@ -43964,7 +44158,27 @@ var lA = new Uint8Array([
   14,
   227
 ]);
-var fA = new Uint8Array([
+var MA = new Uint8Array([
+  143,
+  3,
+  37,
+  148,
+  185,
+  242,
+  164,
+  71
+]);
+var OA = new Uint8Array([
+  139,
+  24,
+  169,
+  107,
+  106,
+  99,
+  14,
+  156
+]);
+var UA = new Uint8Array([
   198,
   204,
   233,
@@ -43974,7 +44188,7 @@ var fA = new Uint8Array([
   149,
   234
 ]);
-var AA = new Uint8Array([
+var GA = new Uint8Array([
   48,
   66,
   68,
@@ -43984,7 +44198,7 @@ var AA = new Uint8Array([
   156,
   249
 ]);
-var CA = new Uint8Array([
+var $A = new Uint8Array([
   10,
   86,
   25,
@@ -43994,7 +44208,7 @@ var CA = new Uint8Array([
   119,
   112
 ]);
-var IA = new Uint8Array([
+var ZA = new Uint8Array([
   205,
   145,
   134,
@@ -44004,7 +44218,7 @@ var IA = new Uint8Array([
   236,
   68
 ]);
-var wA = new Uint8Array([
+var ap = new Uint8Array([
   84,
   187,
   171,
@@ -44014,7 +44228,7 @@ var wA = new Uint8Array([
   229,
   251
 ]);
-var MA = new Uint8Array([
+var ip = new Uint8Array([
   60,
   22,
   221,
@@ -44024,7 +44238,7 @@ var MA = new Uint8Array([
   182,
   148
 ]);
-var NA = new Uint8Array([
+var up = new Uint8Array([
   168,
   67,
   28,
@@ -44034,7 +44248,7 @@ var NA = new Uint8Array([
   131,
   114
 ]);
-var UA = new Uint8Array([
+var mp = new Uint8Array([
   6,
   199,
   201,
@@ -44044,7 +44258,7 @@ var UA = new Uint8Array([
   12,
   98
 ]);
-var GA = new Uint8Array([
+var Pp = new Uint8Array([
   4,
   107,
   245,
@@ -44054,7 +44268,7 @@ var GA = new Uint8Array([
   255,
   159
 ]);
-var $A = new Uint8Array([
+var Sp = new Uint8Array([
   36,
   73,
   142,
@@ -44064,7 +44278,7 @@ var $A = new Uint8Array([
   34,
   61
 ]);
-var ZA = new Uint8Array([
+var Dp = new Uint8Array([
   191,
   120,
   121,
@@ -44074,7 +44288,7 @@ var ZA = new Uint8Array([
   27,
   219
 ]);
-var ap = new Uint8Array([
+var Wp = new Uint8Array([
   217,
   200,
   82,
@@ -44084,7 +44298,7 @@ var ap = new Uint8Array([
   145,
   199
 ]);
-var ip = new Uint8Array([
+var xp = new Uint8Array([
   18,
   114,
   75,
@@ -44094,7 +44308,7 @@ var ip = new Uint8Array([
   197,
   111
 ]);
-var up = new Uint8Array([
+var Lp = new Uint8Array([
   83,
   108,
   137,
@@ -44104,7 +44318,7 @@ var up = new Uint8Array([
   168,
   166
 ]);
-var mp = new Uint8Array([
+var zp = new Uint8Array([
   24,
   3,
   230,
@@ -44114,7 +44328,7 @@ var mp = new Uint8Array([
   213,
   78
 ]);
-var Pp = new Uint8Array([
+var Yp = new Uint8Array([
   204,
   101,
   0,
@@ -44124,7 +44338,17 @@ var Pp = new Uint8Array([
   171,
   104
 ]);
-var Sp = new Uint8Array([
+var Jp = new Uint8Array([
+  136,
+  109,
+  143,
+  84,
+  113,
+  72,
+  129,
+  55
+]);
+var eP = new Uint8Array([
   15,
   192,
   165,
@@ -44134,7 +44358,7 @@ var Sp = new Uint8Array([
   213,
   180
 ]);
-var Dp = new Uint8Array([
+var nP = new Uint8Array([
   110,
   61,
   87,
@@ -44144,7 +44368,7 @@ var Dp = new Uint8Array([
   243,
   91
 ]);
-var Wp = new Uint8Array([
+var lP = new Uint8Array([
   163,
   11,
   19,
@@ -44154,7 +44378,7 @@ var Wp = new Uint8Array([
   165,
   213
 ]);
-var xp = new Uint8Array([
+var fP = new Uint8Array([
   50,
   203,
   177,
@@ -44164,7 +44388,7 @@ var xp = new Uint8Array([
   49,
   121
 ]);
-var Lp = new Uint8Array([
+var AP = new Uint8Array([
   193,
   212,
   9,
@@ -44174,7 +44398,7 @@ var Lp = new Uint8Array([
   40,
   160
 ]);
-var zp = new Uint8Array([
+var bP = new Uint8Array([
   241,
   110,
   50,
@@ -44184,7 +44408,7 @@ var zp = new Uint8Array([
   0,
   218
 ]);
-var Yp = new Uint8Array([
+var IP = new Uint8Array([
   33,
   94,
   192,
@@ -44194,7 +44418,7 @@ var Yp = new Uint8Array([
   243,
   113
 ]);
-var Jp = new Uint8Array([
+var TP = new Uint8Array([
   81,
   161,
   197,
@@ -44204,7 +44428,7 @@ var Jp = new Uint8Array([
   146,
   194
 ]);
-var eP = new Uint8Array([
+var MP = new Uint8Array([
   187,
   168,
   40,
@@ -44214,7 +44438,7 @@ var eP = new Uint8Array([
   217,
   193
 ]);
-var nP = new Uint8Array([
+var OP = new Uint8Array([
   206,
   35,
   249,
@@ -44224,7 +44448,7 @@ var nP = new Uint8Array([
   97,
   143
 ]);
-var lP = new Uint8Array([
+var UP = new Uint8Array([
   94,
   145,
   95,
@@ -44234,7 +44458,7 @@ var lP = new Uint8Array([
   184,
   7
 ]);
-var fP = new Uint8Array([
+var GP = new Uint8Array([
   52,
   12,
   254,
@@ -44244,7 +44468,7 @@ var fP = new Uint8Array([
   124,
   55
 ]);
-var AP = new Uint8Array([
+var $P = new Uint8Array([
   234,
   110,
   66,
@@ -44254,7 +44478,7 @@ var AP = new Uint8Array([
   136,
   227
 ]);
-var CP = new Uint8Array([
+var ZP = new Uint8Array([
   92,
   103,
   248,
@@ -44264,7 +44488,7 @@ var CP = new Uint8Array([
   83,
   32
 ]);
-var IP = new Uint8Array([
+var aC = new Uint8Array([
   161,
   70,
   46,
@@ -44274,30 +44498,30 @@ var IP = new Uint8Array([
   238,
   2
 ]);
-function hP() {
+function tC() {
   return f([
     ["discriminator", S(I(), 8)],
-    ["version", P2()],
-    ["bump", P2()],
+    ["version", p()],
+    ["bump", p()],
     ["gameId", x()],
     ["factionId", ne()],
     ["system", x()],
-    ["starbaseSeqId", p()],
-    ["status", Fr()],
-    ["minStandingBuy", De()],
-    ["minStandingSell", De()],
-    ["priceTierBps", T(C(), { size: 4 })],
-    ["authoredTargetQty", p()],
+    ["starbaseSeqId", P2()],
+    ["status", Br()],
+    ["minStandingBuy", Te()],
+    ["minStandingSell", Te()],
+    ["priceTierBps", w(b(), { size: 4 })],
+    ["authoredTargetQty", P2()],
     ["restockPeriodSecs", _()],
     ["lastRestockAt", U()],
-    ["atlasBurnBps", C()],
+    ["atlasBurnBps", b()],
     ["standingBps", _()],
-    ["faucetEnabled", P2()],
-    ["pad", T(P2(), { size: 4 })],
-    ["offers", T(da())]
+    ["faucetEnabled", p()],
+    ["pad", w(p(), { size: 4 })],
+    ["offers", w(da())]
   ]);
 }
-var wP = new Uint8Array([
+var iC = new Uint8Array([
   80,
   199,
   51,
@@ -44307,7 +44531,7 @@ var wP = new Uint8Array([
   99,
   227
 ]);
-var MP = new Uint8Array([
+var uC = new Uint8Array([
   7,
   233,
   28,
@@ -44317,7 +44541,7 @@ var MP = new Uint8Array([
   130,
   252
 ]);
-var NP = new Uint8Array([
+var mC = new Uint8Array([
   81,
   79,
   162,
@@ -44327,7 +44551,7 @@ var NP = new Uint8Array([
   119,
   133
 ]);
-var UP = new Uint8Array([
+var PC = new Uint8Array([
   65,
   117,
   44,
@@ -44337,7 +44561,7 @@ var UP = new Uint8Array([
   91,
   49
 ]);
-var ho = new Uint8Array([
+var wo = new Uint8Array([
   74,
   178,
   149,
@@ -44347,21 +44571,21 @@ var ho = new Uint8Array([
   120,
   94
 ]);
-function GP() {
+function SC() {
   return Je(
     f([
       [
         "discriminator",
-        Je(S(I(), 8), (e5) => {
-          if (!e5.every((t, a) => t === ho[a]))
+        Je(S(I(), 8), (e6) => {
+          if (!e6.every((t, a) => t === wo[a]))
             throw new RangeError(
               "Incompatible fleet account layout discriminator"
             );
-          return e5;
+          return e6;
         })
       ],
-      ["version", P2()],
-      ["bump", P2()],
+      ["version", p()],
+      ["bump", p()],
       ["gameId", x()],
       ["ownerProfile", x()],
       ["subProfile", x()],
@@ -44369,40 +44593,40 @@ function GP() {
       ["faction", ur()],
       ["npcFactionId", ne()],
       ["fleetLabel", ce()],
-      ["shipCounts", Fg()],
+      ["shipCounts", qg()],
       ["warpCooldownExpiresAt", U()],
       ["scanCooldownExpiresAt", U()],
-      ["stats", Qa()],
+      ["stats", rt()],
       ["fuelTank", Ra()],
       ["ammoBank", Ra()],
-      ["crewCount", C()],
-      ["rentedCrew", C()],
+      ["crewCount", b()],
+      ["rentedCrew", b()],
       ["shipDefinitionsSeqId", _()],
       ["ap", _()],
       ["sp", _()],
       ["hp", _()],
       ["pendingHp", _()],
-      ["stance", La()],
+      ["stance", Ua()],
       ["apReloadExpiresAt", U()],
       ["shieldBreakDelayExpiresAt", U()],
       ["lastCombatUpdate", U()],
-      ["location", T(Ce(), { size: 2 })],
+      ["location", w(be(), { size: 2 })],
       ["lastUpdateAt", U()],
-      ["fleetShips", ee(_e(), p())],
+      ["fleetShips", ee(Ee(), P2())],
       ["respawningCargo", Ir()],
       ["components", Ir()],
       ["cargoHold", Ir()],
       [
         "activeStimulants",
-        ee(Ma(), Kl())
+        ee(xa(), ql())
       ],
-      ["fundedNpcXp", P2()],
-      ["state", Pd()]
+      ["fundedNpcXp", p()],
+      ["state", Sd()]
     ]),
-    (e5) => (l6(e5.version), e5)
+    (e6) => (w4(e6.version), e6)
   );
 }
-var XP = new Uint8Array([
+var hC = new Uint8Array([
   203,
   64,
   149,
@@ -44412,7 +44636,7 @@ var XP = new Uint8Array([
   184,
   181
 ]);
-var Do = new Uint8Array([
+var To = new Uint8Array([
   182,
   167,
   78,
@@ -44422,39 +44646,39 @@ var Do = new Uint8Array([
   131,
   71
 ]);
-function qP() {
+function VC() {
   return Je(
     f([
       [
         "discriminator",
-        Je(S(I(), 8), (e5) => {
-          if (!e5.every((t, a) => t === Do[a]))
+        Je(S(I(), 8), (e6) => {
+          if (!e6.every((t, a) => t === To[a]))
             throw new RangeError(
               "Incompatible game account layout discriminator"
             );
-          return e5;
+          return e6;
         })
       ],
-      ["version", P2()],
+      ["version", p()],
       ["profile", x()],
-      ["resources", dg()],
-      ["currencies", nd()],
-      ["combat", Pu()],
+      ["resources", Rg()],
+      ["currencies", ld()],
+      ["combat", Su()],
       ["crewConfig", x()],
-      ["shipDefinitions", Bg()],
-      ["cargoDefinitions", zs()],
-      ["claimStakeDefinitions", fu()],
-      ["buildingDefinitions", Ms()],
-      ["craftingHabDefinitions", Mu()],
-      ["habBuildingDefinitions", Dd()],
-      ["xpDefinitions", Em()],
-      ["researchTreeDefinitions", sg()],
-      ["stimulantDefinitions", tm()]
+      ["shipDefinitions", Qg()],
+      ["cargoDefinitions", Gs()],
+      ["claimStakeDefinitions", Au()],
+      ["buildingDefinitions", xs()],
+      ["craftingHabDefinitions", Ou()],
+      ["habBuildingDefinitions", Wd()],
+      ["xpDefinitions", Hm()],
+      ["researchTreeDefinitions", vg()],
+      ["stimulantDefinitions", ym()]
     ]),
-    (e5) => (c6(e5.version), e5)
+    (e6) => (D4(e6.version), e6)
   );
 }
-var QP = new Uint8Array([
+var EC = new Uint8Array([
   80,
   237,
   110,
@@ -44464,7 +44688,7 @@ var QP = new Uint8Array([
   137,
   44
 ]);
-var tb = new Uint8Array([
+var NC = new Uint8Array([
   37,
   188,
   206,
@@ -44474,7 +44698,7 @@ var tb = new Uint8Array([
   52,
   244
 ]);
-var cb = new Uint8Array([
+var FC = new Uint8Array([
   112,
   149,
   16,
@@ -44484,7 +44708,7 @@ var cb = new Uint8Array([
   85,
   241
 ]);
-var db = new Uint8Array([
+var HC = new Uint8Array([
   71,
   179,
   161,
@@ -44494,7 +44718,7 @@ var db = new Uint8Array([
   49,
   216
 ]);
-var yb = new Uint8Array([
+var XC = new Uint8Array([
   244,
   250,
   107,
@@ -44504,7 +44728,7 @@ var yb = new Uint8Array([
   178,
   39
 ]);
-var bb = new Uint8Array([
+var qC = new Uint8Array([
   106,
   127,
   42,
@@ -44514,7 +44738,7 @@ var bb = new Uint8Array([
   246,
   254
 ]);
-var Rb = new Uint8Array([
+var rb = new Uint8Array([
   28,
   242,
   214,
@@ -44524,21 +44748,21 @@ var Rb = new Uint8Array([
   167,
   153
 ]);
-function Ib() {
+function ab() {
   return f([
     ["discriminator", S(I(), 8)],
-    ["version", P2()],
+    ["version", p()],
     ["system", x()],
-    ["starbaseSeqId", p()],
-    ["bump", P2()],
+    ["starbaseSeqId", P2()],
+    ["bump", p()],
     ["marketInitializer", x()],
     ["cargo", Ra()],
-    ["vault", p()],
-    ["bids", vt()],
-    ["asks", vt()]
+    ["vault", P2()],
+    ["bids", Rt()],
+    ["asks", Rt()]
   ]);
 }
-var Tb = new Uint8Array([
+var ob = new Uint8Array([
   151,
   225,
   207,
@@ -44548,7 +44772,7 @@ var Tb = new Uint8Array([
   64,
   159
 ]);
-var Wb = new Uint8Array([
+var lb = new Uint8Array([
   239,
   214,
   43,
@@ -44558,7 +44782,7 @@ var Wb = new Uint8Array([
   3,
   115
 ]);
-var xb = new Uint8Array([
+var fb = new Uint8Array([
   128,
   198,
   30,
@@ -44568,7 +44792,7 @@ var xb = new Uint8Array([
   148,
   162
 ]);
-var Lb = new Uint8Array([
+var Ab = new Uint8Array([
   17,
   80,
   238,
@@ -44578,7 +44802,7 @@ var Lb = new Uint8Array([
   171,
   115
 ]);
-var zb = new Uint8Array([
+var bb = new Uint8Array([
   81,
   38,
   83,
@@ -44588,7 +44812,7 @@ var zb = new Uint8Array([
   161,
   137
 ]);
-var jb = new Uint8Array([
+var Rb = new Uint8Array([
   86,
   39,
   130,
@@ -44598,7 +44822,7 @@ var jb = new Uint8Array([
   18,
   251
 ]);
-var Kb = new Uint8Array([
+var wb = new Uint8Array([
   230,
   116,
   138,
@@ -44608,7 +44832,7 @@ var Kb = new Uint8Array([
   77,
   120
 ]);
-var Qb = new Uint8Array([
+var Eb = new Uint8Array([
   19,
   104,
   160,
@@ -44618,7 +44842,7 @@ var Qb = new Uint8Array([
   253,
   173
 ]);
-var tC = new Uint8Array([
+var Nb = new Uint8Array([
   163,
   145,
   77,
@@ -44628,7 +44852,7 @@ var tC = new Uint8Array([
   132,
   218
 ]);
-var cC = new Uint8Array([
+var Fb = new Uint8Array([
   204,
   80,
   96,
@@ -44638,7 +44862,7 @@ var cC = new Uint8Array([
   161,
   47
 ]);
-var uC = new Uint8Array([
+var zb = new Uint8Array([
   10,
   162,
   156,
@@ -44648,33 +44872,33 @@ var uC = new Uint8Array([
   205,
   77
 ]);
-function dC() {
+function Hb() {
   return f([
     ["discriminator", S(I(), 8)],
-    ["version", P2()],
+    ["version", p()],
     ["recipeId", pr()],
     ["gameId", x()],
-    ["craftingDuration", p()],
-    ["minDuration", p()],
+    ["craftingDuration", P2()],
+    ["minDuration", P2()],
     ["name", ce()],
-    ["status", Xf()],
-    ["feeAmount", p()],
+    ["status", tg()],
+    ["feeAmount", P2()],
     ["feeRecipient", ga()],
     ["habRequired", fe()],
-    ["usageCount", p()],
-    ["usageLimit", p()],
-    ["value", p()],
+    ["usageCount", P2()],
+    ["usageLimit", P2()],
+    ["value", P2()],
     ["minStarbaseLevel", Fe()],
     ["craftingEfficiencyMinmax", tr()],
     ["craftingSpeedMinmax", tr()],
     ["craftingCrewCountMinmax", tr()],
     ["craftingFeeMinmax", tr()],
     ["researchRequirements", Pe(me())],
-    ["inputs", ee(K(), p())],
-    ["outputs", ee(K(), p())]
+    ["inputs", ee(K(), P2())],
+    ["outputs", ee(K(), P2())]
   ]);
 }
-var mC = new Uint8Array([
+var Yb = new Uint8Array([
   100,
   219,
   235,
@@ -44684,7 +44908,7 @@ var mC = new Uint8Array([
   106,
   205
 ]);
-var PC = new Uint8Array([
+var Jb = new Uint8Array([
   122,
   64,
   130,
@@ -44694,7 +44918,7 @@ var PC = new Uint8Array([
   235,
   69
 ]);
-var SC = new Uint8Array([
+var ev = new Uint8Array([
   179,
   52,
   120,
@@ -44704,7 +44928,7 @@ var SC = new Uint8Array([
   91,
   62
 ]);
-var DC = new Uint8Array([
+var nv = new Uint8Array([
   23,
   29,
   27,
@@ -44714,7 +44938,17 @@ var DC = new Uint8Array([
   0,
   225
 ]);
-var WC = new Uint8Array([
+var lv = new Uint8Array([
+  34,
+  59,
+  66,
+  34,
+  12,
+  236,
+  58,
+  184
+]);
+var fv = new Uint8Array([
   81,
   246,
   163,
@@ -44724,7 +44958,7 @@ var WC = new Uint8Array([
   92,
   112
 ]);
-var xC = new Uint8Array([
+var Av = new Uint8Array([
   70,
   65,
   49,
@@ -44734,7 +44968,7 @@ var xC = new Uint8Array([
   118,
   97
 ]);
-var LC = new Uint8Array([
+var bv = new Uint8Array([
   147,
   22,
   229,
@@ -44744,7 +44978,7 @@ var LC = new Uint8Array([
   184,
   21
 ]);
-var zC = new Uint8Array([
+var Iv = new Uint8Array([
   23,
   215,
   250,
@@ -44754,7 +44988,7 @@ var zC = new Uint8Array([
   59,
   91
 ]);
-var YC = new Uint8Array([
+var Tv = new Uint8Array([
   228,
   169,
   139,
@@ -44764,7 +44998,7 @@ var YC = new Uint8Array([
   130,
   246
 ]);
-var JC = new Uint8Array([
+var Mv = new Uint8Array([
   65,
   34,
   7,
@@ -44774,7 +45008,7 @@ var JC = new Uint8Array([
   137,
   238
 ]);
-var ev = new Uint8Array([
+var Ov = new Uint8Array([
   124,
   46,
   212,
@@ -44784,7 +45018,7 @@ var ev = new Uint8Array([
   99,
   188
 ]);
-var nv = new Uint8Array([
+var Uv = new Uint8Array([
   53,
   211,
   97,
@@ -44794,7 +45028,7 @@ var nv = new Uint8Array([
   46,
   55
 ]);
-var lv = new Uint8Array([
+var Gv = new Uint8Array([
   114,
   219,
   30,
@@ -44804,7 +45038,7 @@ var lv = new Uint8Array([
   58,
   70
 ]);
-var fv = new Uint8Array([
+var $v = new Uint8Array([
   73,
   104,
   134,
@@ -44814,7 +45048,7 @@ var fv = new Uint8Array([
   153,
   184
 ]);
-var Av = new Uint8Array([
+var Zv = new Uint8Array([
   152,
   164,
   77,
@@ -44824,7 +45058,17 @@ var Av = new Uint8Array([
   20,
   187
 ]);
-var Cv = new Uint8Array([
+var aS = new Uint8Array([
+  187,
+  84,
+  212,
+  171,
+  152,
+  160,
+  247,
+  44
+]);
+var iS = new Uint8Array([
   140,
   185,
   128,
@@ -44834,7 +45078,7 @@ var Cv = new Uint8Array([
   144,
   176
 ]);
-var Iv = new Uint8Array([
+var uS = new Uint8Array([
   117,
   109,
   179,
@@ -44844,7 +45088,7 @@ var Iv = new Uint8Array([
   65,
   56
 ]);
-var wv = new Uint8Array([
+var mS = new Uint8Array([
   72,
   237,
   20,
@@ -44854,7 +45098,7 @@ var wv = new Uint8Array([
   191,
   151
 ]);
-var Mv = new Uint8Array([
+var PS = new Uint8Array([
   17,
   195,
   13,
@@ -44864,7 +45108,7 @@ var Mv = new Uint8Array([
   22,
   180
 ]);
-var Nv = new Uint8Array([
+var SS = new Uint8Array([
   192,
   234,
   144,
@@ -44874,10 +45118,10 @@ var Nv = new Uint8Array([
   5,
   99
 ]);
-function kv() {
+function RS() {
   return f([
     ["discriminator", S(I(), 8)],
-    ["version", P2()],
+    ["version", p()],
     ["playerProfile", x()],
     ["faction", ur()],
     ["system", x()],
@@ -44885,17 +45129,17 @@ function kv() {
     ["totalCrew", _()],
     ["busyCrew", _()],
     ["respawningCrew", aa()],
-    ["seqId", p()],
+    ["seqId", P2()],
     ["cargoRespawnEndsAt", U()],
-    ["bump", P2()],
+    ["bump", p()],
     [
       "respawningShips",
-      ee(_e(), aa())
+      ee(Ee(), aa())
     ],
     [
       "respawningClaimStakes",
       ee(
-        wr(),
+        Tr(),
         aa()
       )
     ],
@@ -44907,11 +45151,11 @@ function kv() {
       )
     ],
     ["respawningCargo", Ir()],
-    ["shipsInEscrow", ee(_e(), p())],
+    ["shipsInEscrow", ee(Ee(), P2())],
     ["cargoPod", Ir()]
   ]);
 }
-var Uv = new Uint8Array([
+var DS = new Uint8Array([
   3,
   184,
   34,
@@ -44921,7 +45165,7 @@ var Uv = new Uint8Array([
   187,
   141
 ]);
-var Gv = new Uint8Array([
+var WS = new Uint8Array([
   243,
   137,
   76,
@@ -44931,22 +45175,22 @@ var Gv = new Uint8Array([
   175,
   134
 ]);
-function jv() {
+function ES() {
   return f([
     ["discriminator", S(I(), 8)],
-    ["version", P2()],
+    ["version", p()],
     ["profile", x()],
     ["system", x()],
     ["starbasePlayer", x()],
-    ["starbaseSeqId", p()],
+    ["starbaseSeqId", P2()],
     ["resourceId", K()],
-    ["quantity", p()],
-    ["numCrew", C()],
+    ["quantity", P2()],
+    ["numCrew", b()],
     ["startTime", U()],
     ["endTime", U()]
   ]);
 }
-var Xv = new Uint8Array([
+var _S = new Uint8Array([
   207,
   32,
   123,
@@ -44956,25 +45200,25 @@ var Xv = new Uint8Array([
   221,
   169
 ]);
-function $v() {
+function xS() {
   return f([
     ["discriminator", S(I(), 8)],
-    ["version", P2()],
+    ["version", p()],
     ["gameId", x()],
     ["systemId", lr()],
     ["name", ce()],
     ["region", z(te(), { noneValue: "zeroes" })],
-    ["coordinates", T(Ce(), { size: 2 })],
-    ["seqId", p()],
+    ["coordinates", w(be(), { size: 2 })],
+    ["seqId", P2()],
     [
       "connections",
-      ee(lr(), xa())
+      ee(lr(), Oa())
     ],
     ["celestialBodies", Pe(x())],
-    ["starbase", z(qg())]
+    ["starbase", z(sm())]
   ]);
 }
-var qv = new Uint8Array([
+var kS = new Uint8Array([
   124,
   165,
   4,
@@ -44984,7 +45228,7 @@ var qv = new Uint8Array([
   39,
   72
 ]);
-var rS = new Uint8Array([
+var BS = new Uint8Array([
   220,
   136,
   40,
@@ -44994,7 +45238,7 @@ var rS = new Uint8Array([
   87,
   133
 ]);
-var oS = new Uint8Array([
+var jS = new Uint8Array([
   183,
   189,
   211,
@@ -45004,7 +45248,7 @@ var oS = new Uint8Array([
   168,
   250
 ]);
-var sS = new Uint8Array([
+var KS = new Uint8Array([
   59,
   182,
   211,
@@ -45014,7 +45258,7 @@ var sS = new Uint8Array([
   43,
   65
 ]);
-var fS = new Uint8Array([
+var ZS = new Uint8Array([
   155,
   59,
   204,
@@ -45024,7 +45268,7 @@ var fS = new Uint8Array([
   60,
   140
 ]);
-var yS = new Uint8Array([
+var rR = new Uint8Array([
   181,
   104,
   135,
@@ -45034,7 +45278,7 @@ var yS = new Uint8Array([
   30,
   29
 ]);
-var PS = new Uint8Array([
+var nR = new Uint8Array([
   155,
   238,
   4,
@@ -45044,7 +45288,7 @@ var PS = new Uint8Array([
   150,
   242
 ]);
-var vS = new Uint8Array([
+var cR = new Uint8Array([
   33,
   250,
   139,
@@ -45054,7 +45298,7 @@ var vS = new Uint8Array([
   52,
   246
 ]);
-var IS = new Uint8Array([
+var uR = new Uint8Array([
   205,
   215,
   154,
@@ -45064,7 +45308,7 @@ var IS = new Uint8Array([
   231,
   35
 ]);
-var TS = new Uint8Array([
+var gR = new Uint8Array([
   81,
   113,
   62,
@@ -45074,7 +45318,7 @@ var TS = new Uint8Array([
   91,
   194
 ]);
-var WS = new Uint8Array([
+var AR = new Uint8Array([
   214,
   68,
   178,
@@ -45084,7 +45328,7 @@ var WS = new Uint8Array([
   154,
   152
 ]);
-var _S = new Uint8Array([
+var CR = new Uint8Array([
   208,
   131,
   166,
@@ -45094,7 +45338,7 @@ var _S = new Uint8Array([
   145,
   168
 ]);
-var NS = new Uint8Array([
+var SR = new Uint8Array([
   193,
   235,
   246,
@@ -45104,8 +45348,8 @@ var NS = new Uint8Array([
   16,
   187
 ]);
-var FS = new Uint8Array([82, 121, 246, 47, 26, 103, 236, 117]);
-var zS = new Uint8Array([
+var hR = new Uint8Array([82, 121, 246, 47, 26, 103, 236, 117]);
+var TR = new Uint8Array([
   39,
   179,
   114,
@@ -45115,7 +45359,7 @@ var zS = new Uint8Array([
   82,
   142
 ]);
-var GS = new Uint8Array([
+var WR = new Uint8Array([
   213,
   113,
   170,
@@ -45125,7 +45369,7 @@ var GS = new Uint8Array([
   28,
   115
 ]);
-var XS = new Uint8Array([
+var _R = new Uint8Array([
   186,
   19,
   218,
@@ -45135,7 +45379,7 @@ var XS = new Uint8Array([
   212,
   89
 ]);
-var KS = new Uint8Array([
+var NR = new Uint8Array([
   237,
   166,
   153,
@@ -45145,7 +45389,7 @@ var KS = new Uint8Array([
   220,
   78
 ]);
-var qS = new Uint8Array([
+var kR = new Uint8Array([
   208,
   222,
   135,
@@ -45155,7 +45399,7 @@ var qS = new Uint8Array([
   244,
   247
 ]);
-var eR = new Uint8Array([
+var UR = new Uint8Array([
   24,
   127,
   77,
@@ -45165,7 +45409,7 @@ var eR = new Uint8Array([
   215,
   89
 ]);
-var tR = new Uint8Array([
+var HR = new Uint8Array([
   209,
   163,
   62,
@@ -45175,7 +45419,7 @@ var tR = new Uint8Array([
   237,
   41
 ]);
-var iR = new Uint8Array([
+var YR = new Uint8Array([
   229,
   157,
   64,
@@ -45185,7 +45429,17 @@ var iR = new Uint8Array([
   121,
   79
 ]);
-var sR = new Uint8Array([
+var KR = new Uint8Array([
+  228,
+  199,
+  34,
+  16,
+  204,
+  209,
+  229,
+  153
+]);
+var ZR = new Uint8Array([
   80,
   211,
   97,
@@ -45195,7 +45449,7 @@ var sR = new Uint8Array([
   141,
   38
 ]);
-var dR = new Uint8Array([
+var eI = new Uint8Array([
   86,
   172,
   211,
@@ -45205,7 +45459,7 @@ var dR = new Uint8Array([
   59,
   178
 ]);
-var mR = new Uint8Array([
+var tI = new Uint8Array([
   34,
   168,
   44,
@@ -45215,7 +45469,7 @@ var mR = new Uint8Array([
   33,
   109
 ]);
-var pR = new Uint8Array([
+var iI = new Uint8Array([
   166,
   190,
   92,
@@ -45225,8 +45479,8 @@ var pR = new Uint8Array([
   242,
   153
 ]);
-var CR = new Uint8Array([141, 84, 251, 137, 175, 171, 141, 169]);
-var RR = new Uint8Array([
+var sI = new Uint8Array([141, 84, 251, 137, 175, 171, 141, 169]);
+var fI = new Uint8Array([
   65,
   160,
   77,
@@ -45236,7 +45490,7 @@ var RR = new Uint8Array([
   238,
   249
 ]);
-var hR = new Uint8Array([
+var mI = new Uint8Array([
   242,
   181,
   58,
@@ -45246,8 +45500,8 @@ var hR = new Uint8Array([
   209,
   58
 ]);
-var wR = new Uint8Array([237, 91, 204, 189, 199, 69, 224, 219]);
-var ER = new Uint8Array([
+var pI = new Uint8Array([237, 91, 204, 189, 199, 69, 224, 219]);
+var bI = new Uint8Array([
   210,
   137,
   148,
@@ -45257,8 +45511,8 @@ var ER = new Uint8Array([
   5,
   191
 ]);
-var xR = new Uint8Array([234, 136, 179, 50, 80, 14, 168, 171]);
-var kR = new Uint8Array([
+var RI = new Uint8Array([234, 136, 179, 50, 80, 14, 168, 171]);
+var DI = new Uint8Array([
   251,
   57,
   86,
@@ -45268,11 +45522,11 @@ var kR = new Uint8Array([
   111,
   17
 ]);
-var UR = new Uint8Array([132, 240, 80, 235, 147, 147, 201, 0]);
-var HR = new Uint8Array(
+var VI = new Uint8Array([132, 240, 80, 235, 147, 147, 201, 0]);
+var MI = new Uint8Array(
   [7, 123, 136, 144, 159, 223, 167, 198]
 );
-var YR = new Uint8Array([
+var NI = new Uint8Array([
   150,
   161,
   105,
@@ -45282,7 +45536,7 @@ var YR = new Uint8Array([
   164,
   89
 ]);
-var KR = new Uint8Array([
+var LI = new Uint8Array([
   171,
   89,
   149,
@@ -45292,7 +45546,7 @@ var KR = new Uint8Array([
   249,
   122
 ]);
-var ZR = new Uint8Array([
+var BI = new Uint8Array([
   89,
   173,
   5,
@@ -45302,7 +45556,7 @@ var ZR = new Uint8Array([
   236,
   217
 ]);
-var eI = new Uint8Array([
+var HI = new Uint8Array([
   82,
   235,
   15,
@@ -45312,7 +45566,7 @@ var eI = new Uint8Array([
   129,
   161
 ]);
-var aI = new Uint8Array([
+var jI = new Uint8Array([
   6,
   211,
   254,
@@ -45322,7 +45576,7 @@ var aI = new Uint8Array([
   67,
   222
 ]);
-var nI = new Uint8Array([
+var XI = new Uint8Array([
   71,
   101,
   188,
@@ -45332,7 +45586,7 @@ var nI = new Uint8Array([
   128,
   209
 ]);
-var cI = new Uint8Array([
+var JI = new Uint8Array([
   36,
   178,
   60,
@@ -45342,7 +45596,7 @@ var cI = new Uint8Array([
   100,
   170
 ]);
-var uI = new Uint8Array([
+var QI = new Uint8Array([
   183,
   4,
   87,
@@ -45352,7 +45606,7 @@ var uI = new Uint8Array([
   182,
   214
 ]);
-var gI = new Uint8Array([
+var ah = new Uint8Array([
   17,
   232,
   125,
@@ -45362,10 +45616,10 @@ var gI = new Uint8Array([
   130,
   42
 ]);
-var AI = new Uint8Array(
+var oh = new Uint8Array(
   [130, 27, 238, 182, 238, 145, 109, 52]
 );
-var bI = new Uint8Array([
+var lh = new Uint8Array([
   234,
   158,
   152,
@@ -45375,8 +45629,8 @@ var bI = new Uint8Array([
   185,
   104
 ]);
-var SI = new Uint8Array([165, 216, 224, 47, 224, 236, 170, 104]);
-var hI = new Uint8Array([
+var dh = new Uint8Array([165, 216, 224, 47, 224, 236, 170, 104]);
+var mh = new Uint8Array([
   126,
   92,
   230,
@@ -45386,7 +45640,7 @@ var hI = new Uint8Array([
   78,
   205
 ]);
-var wI = new Uint8Array([
+var ph = new Uint8Array([
   70,
   198,
   218,
@@ -45396,7 +45650,7 @@ var wI = new Uint8Array([
   124,
   224
 ]);
-var EI = new Uint8Array([
+var bh = new Uint8Array([
   184,
   3,
   35,
@@ -45406,7 +45660,7 @@ var EI = new Uint8Array([
   31,
   218
 ]);
-var xI = new Uint8Array([
+var Rh = new Uint8Array([
   105,
   229,
   103,
@@ -45416,7 +45670,7 @@ var xI = new Uint8Array([
   45,
   65
 ]);
-var kI = new Uint8Array([
+var Dh = new Uint8Array([
   53,
   52,
   99,
@@ -45426,7 +45680,7 @@ var kI = new Uint8Array([
   90,
   247
 ]);
-var UI = new Uint8Array([
+var Vh = new Uint8Array([
   198,
   108,
   146,
@@ -45436,7 +45690,17 @@ var UI = new Uint8Array([
   72,
   203
 ]);
-var HI = new Uint8Array([
+var Mh = new Uint8Array([
+  64,
+  69,
+  195,
+  216,
+  156,
+  144,
+  231,
+  21
+]);
+var Nh = new Uint8Array([
   181,
   171,
   118,
@@ -45446,7 +45710,7 @@ var HI = new Uint8Array([
   160,
   13
 ]);
-var jI = new Uint8Array([
+var kh = new Uint8Array([
   135,
   96,
   234,
@@ -45456,7 +45720,7 @@ var jI = new Uint8Array([
   231,
   191
 ]);
-var XI = new Uint8Array([
+var Fh = new Uint8Array([
   215,
   30,
   129,
@@ -45466,7 +45730,7 @@ var XI = new Uint8Array([
   249,
   78
 ]);
-var KI = new Uint8Array([
+var Bh = new Uint8Array([
   201,
   61,
   68,
@@ -45476,7 +45740,7 @@ var KI = new Uint8Array([
   147,
   241
 ]);
-var ZI = new Uint8Array([
+var Gh = new Uint8Array([
   107,
   145,
   194,
@@ -45486,7 +45750,7 @@ var ZI = new Uint8Array([
   1,
   129
 ]);
-var eh = new Uint8Array([
+var Yh = new Uint8Array([
   71,
   232,
   14,
@@ -45496,7 +45760,7 @@ var eh = new Uint8Array([
   216,
   221
 ]);
-var ah = new Uint8Array([
+var $h = new Uint8Array([
   204,
   232,
   50,
@@ -45506,7 +45770,7 @@ var ah = new Uint8Array([
   110,
   198
 ]);
-var oh = new Uint8Array([
+var qh = new Uint8Array([
   10,
   175,
   96,
@@ -45516,7 +45780,7 @@ var oh = new Uint8Array([
   195,
   51
 ]);
-var lh = new Uint8Array([
+var eD = new Uint8Array([
   9,
   186,
   34,
@@ -45526,7 +45790,7 @@ var lh = new Uint8Array([
   162,
   50
 ]);
-var dh = new Uint8Array([
+var tD = new Uint8Array([
   195,
   241,
   238,
@@ -45536,8 +45800,8 @@ var dh = new Uint8Array([
   109,
   176
 ]);
-var mh = new Uint8Array([73, 206, 46, 230, 144, 225, 238, 49]);
-var ph = new Uint8Array([
+var iD = new Uint8Array([73, 206, 46, 230, 144, 225, 238, 49]);
+var sD = new Uint8Array([
   50,
   230,
   189,
@@ -45547,8 +45811,8 @@ var ph = new Uint8Array([
   154,
   117
 ]);
-var Ch = new Uint8Array([212, 79, 231, 252, 241, 240, 209, 178]);
-var Rh = new Uint8Array([
+var fD = new Uint8Array([212, 79, 231, 252, 241, 240, 209, 178]);
+var yD = new Uint8Array([
   107,
   122,
   221,
@@ -45558,7 +45822,7 @@ var Rh = new Uint8Array([
   70,
   193
 ]);
-var Dh = new Uint8Array([
+var PD = new Uint8Array([
   107,
   181,
   102,
@@ -45568,7 +45832,7 @@ var Dh = new Uint8Array([
   251,
   24
 ]);
-var wh = new Uint8Array([
+var bD = new Uint8Array([
   212,
   201,
   149,
@@ -45578,7 +45842,7 @@ var wh = new Uint8Array([
   201,
   129
 ]);
-var Wh = new Uint8Array([
+var SD = new Uint8Array([
   115,
   103,
   140,
@@ -45588,7 +45852,7 @@ var Wh = new Uint8Array([
   142,
   96
 ]);
-var Mh = new Uint8Array([
+var ID = new Uint8Array([
   183,
   105,
   78,
@@ -45598,7 +45862,7 @@ var Mh = new Uint8Array([
   58,
   6
 ]);
-var xh = new Uint8Array([
+var DD = new Uint8Array([
   34,
   119,
   185,
@@ -45608,7 +45872,7 @@ var xh = new Uint8Array([
   184,
   154
 ]);
-var Nh = new Uint8Array([
+var TD = new Uint8Array([
   71,
   61,
   100,
@@ -45618,7 +45882,7 @@ var Nh = new Uint8Array([
   139,
   177
 ]);
-var Lh = new Uint8Array([
+var WD = new Uint8Array([
   174,
   247,
   149,
@@ -45628,7 +45892,7 @@ var Lh = new Uint8Array([
   20,
   102
 ]);
-var Uh = new Uint8Array([
+var MD = new Uint8Array([
   87,
   18,
   111,
@@ -45638,7 +45902,7 @@ var Uh = new Uint8Array([
   71,
   46
 ]);
-var Hh = new Uint8Array([
+var ND = new Uint8Array([
   236,
   131,
   187,
@@ -45648,7 +45912,7 @@ var Hh = new Uint8Array([
   125,
   108
 ]);
-var jh = new Uint8Array([
+var kD = new Uint8Array([
   148,
   247,
   250,
@@ -45658,7 +45922,7 @@ var jh = new Uint8Array([
   252,
   124
 ]);
-var $h = new Uint8Array([
+var UD = new Uint8Array([
   18,
   216,
   248,
@@ -45668,7 +45932,7 @@ var $h = new Uint8Array([
   197,
   102
 ]);
-var qh = new Uint8Array([
+var HD = new Uint8Array([
   220,
   146,
   128,
@@ -45678,8 +45942,8 @@ var qh = new Uint8Array([
   210,
   137
 ]);
-var Qh = new Uint8Array([7, 40, 157, 248, 127, 105, 145, 198]);
-var aD = new Uint8Array([
+var jD = new Uint8Array([7, 40, 157, 248, 127, 105, 145, 198]);
+var $D = new Uint8Array([
   116,
   128,
   134,
@@ -45689,7 +45953,7 @@ var aD = new Uint8Array([
   4,
   202
 ]);
-var oD = new Uint8Array([
+var qD = new Uint8Array([
   249,
   111,
   52,
@@ -45699,8 +45963,8 @@ var oD = new Uint8Array([
   231,
   4
 ]);
-var lD = new Uint8Array([229, 109, 179, 179, 35, 149, 88, 151]);
-var dD = new Uint8Array([
+var ew = new Uint8Array([229, 109, 179, 179, 35, 149, 88, 151]);
+var tw = new Uint8Array([
   174,
   32,
   119,
@@ -45710,7 +45974,7 @@ var dD = new Uint8Array([
   181,
   83
 ]);
-var gD = new Uint8Array([
+var ow = new Uint8Array([
   13,
   150,
   20,
@@ -45720,7 +45984,7 @@ var gD = new Uint8Array([
   37,
   212
 ]);
-var AD = new Uint8Array([
+var lw = new Uint8Array([
   9,
   68,
   127,
@@ -45730,8 +45994,8 @@ var AD = new Uint8Array([
   172,
   212
 ]);
-var PD = new Uint8Array([208, 220, 157, 95, 213, 20, 90, 56]);
-var vD = new Uint8Array([
+var uw = new Uint8Array([208, 220, 157, 95, 213, 20, 90, 56]);
+var gw = new Uint8Array([
   114,
   110,
   173,
@@ -45741,7 +46005,7 @@ var vD = new Uint8Array([
   94,
   59
 ]);
-var ID = new Uint8Array([
+var Aw = new Uint8Array([
   34,
   45,
   223,
@@ -45751,7 +46015,7 @@ var ID = new Uint8Array([
   112,
   3
 ]);
-var TD = new Uint8Array([
+var Cw = new Uint8Array([
   85,
   76,
   118,
@@ -45761,7 +46025,7 @@ var TD = new Uint8Array([
   70,
   172
 ]);
-var WD = new Uint8Array([
+var Sw = new Uint8Array([
   118,
   40,
   4,
@@ -45771,7 +46035,7 @@ var WD = new Uint8Array([
   196,
   103
 ]);
-var _D = new Uint8Array([
+var hw = new Uint8Array([
   234,
   180,
   216,
@@ -45781,7 +46045,7 @@ var _D = new Uint8Array([
   81,
   29
 ]);
-var ND = new Uint8Array([
+var Tw = new Uint8Array([
   31,
   156,
   74,
@@ -45791,7 +46055,7 @@ var ND = new Uint8Array([
   87,
   203
 ]);
-var LD = new Uint8Array([
+var Ww = new Uint8Array([
   59,
   1,
   100,
@@ -45801,11 +46065,11 @@ var LD = new Uint8Array([
   216,
   192
 ]);
-var BD = new Uint8Array([143, 175, 10, 148, 97, 30, 16, 109]);
-var GD = new Uint8Array(
+var _w = new Uint8Array([143, 175, 10, 148, 97, 30, 16, 109]);
+var Ow = new Uint8Array(
   [88, 15, 115, 9, 46, 117, 125, 64]
 );
-var XD = new Uint8Array([
+var Fw = new Uint8Array([
   97,
   222,
   149,
@@ -45815,7 +46079,7 @@ var XD = new Uint8Array([
   197,
   26
 ]);
-var JD = new Uint8Array([
+var zw = new Uint8Array([
   96,
   34,
   101,
@@ -45825,7 +46089,7 @@ var JD = new Uint8Array([
   150,
   61
 ]);
-var QD = new Uint8Array([
+var jw = new Uint8Array([
   37,
   221,
   40,
@@ -45835,7 +46099,7 @@ var QD = new Uint8Array([
   74,
   59
 ]);
-var aT = new Uint8Array([
+var $w = new Uint8Array([
   156,
   50,
   202,
@@ -45845,7 +46109,7 @@ var aT = new Uint8Array([
   99,
   62
 ]);
-var oT = new Uint8Array([
+var qw = new Uint8Array([
   174,
   79,
   251,
@@ -45855,7 +46119,7 @@ var oT = new Uint8Array([
   203,
   56
 ]);
-var cT = new Uint8Array([
+var Qw = new Uint8Array([
   137,
   37,
   41,
@@ -45865,7 +46129,7 @@ var cT = new Uint8Array([
   199,
   239
 ]);
-var sT = new Uint8Array([
+var rT = new Uint8Array([
   253,
   172,
   172,
@@ -45875,7 +46139,7 @@ var sT = new Uint8Array([
   228,
   49
 ]);
-var fT = new Uint8Array([
+var nT = new Uint8Array([
   125,
   135,
   52,
@@ -45885,7 +46149,7 @@ var fT = new Uint8Array([
   222,
   140
 ]);
-var yT = new Uint8Array([
+var cT = new Uint8Array([
   74,
   50,
   244,
@@ -45895,7 +46159,7 @@ var yT = new Uint8Array([
   19,
   67
 ]);
-var pT = new Uint8Array([
+var sT = new Uint8Array([
   211,
   123,
   143,
@@ -45905,7 +46169,7 @@ var pT = new Uint8Array([
   214,
   21
 ]);
-var bT = new Uint8Array([
+var dT = new Uint8Array([
   234,
   64,
   158,
@@ -45915,7 +46179,7 @@ var bT = new Uint8Array([
   0,
   182
 ]);
-var vT = new Uint8Array([
+var gT = new Uint8Array([
   188,
   83,
   195,
@@ -45925,7 +46189,7 @@ var vT = new Uint8Array([
   238,
   177
 ]);
-var IT = new Uint8Array([
+var AT = new Uint8Array([
   175,
   36,
   166,
@@ -45935,7 +46199,7 @@ var IT = new Uint8Array([
   110,
   60
 ]);
-var TT = new Uint8Array([
+var CT = new Uint8Array([
   192,
   162,
   214,
@@ -45945,7 +46209,7 @@ var TT = new Uint8Array([
   255,
   210
 ]);
-var WT = new Uint8Array([
+var ST = new Uint8Array([
   14,
   153,
   186,
@@ -45955,7 +46219,7 @@ var WT = new Uint8Array([
   165,
   56
 ]);
-var _T = new Uint8Array([
+var hT = new Uint8Array([
   214,
   154,
   80,
@@ -45965,7 +46229,7 @@ var _T = new Uint8Array([
   46,
   221
 ]);
-var NT = new Uint8Array([
+var TT = new Uint8Array([
   243,
   165,
   188,
@@ -45975,7 +46239,7 @@ var NT = new Uint8Array([
   251,
   14
 ]);
-var FT = new Uint8Array([
+var ET = new Uint8Array([
   72,
   130,
   61,
@@ -45985,7 +46249,7 @@ var FT = new Uint8Array([
   223,
   240
 ]);
-var zT = new Uint8Array([
+var xT = new Uint8Array([
   180,
   118,
   200,
@@ -45995,7 +46259,7 @@ var zT = new Uint8Array([
   27,
   69
 ]);
-var jT = new Uint8Array([
+var kT = new Uint8Array([
   76,
   123,
   81,
@@ -46005,7 +46269,7 @@ var jT = new Uint8Array([
   156,
   203
 ]);
-var XT = new Uint8Array([
+var FT = new Uint8Array([
   19,
   246,
   183,
@@ -46015,7 +46279,7 @@ var XT = new Uint8Array([
   73,
   19
 ]);
-var JT = new Uint8Array([
+var zT = new Uint8Array([
   109,
   129,
   151,
@@ -46025,7 +46289,7 @@ var JT = new Uint8Array([
   157,
   210
 ]);
-var QT = new Uint8Array([
+var jT = new Uint8Array([
   172,
   211,
   4,
@@ -46035,7 +46299,7 @@ var QT = new Uint8Array([
   116,
   157
 ]);
-var aw = new Uint8Array([
+var $T = new Uint8Array([
   64,
   139,
   143,
@@ -46045,7 +46309,7 @@ var aw = new Uint8Array([
   15,
   56
 ]);
-var ow = new Uint8Array([
+var qT = new Uint8Array([
   108,
   252,
   183,
@@ -46055,7 +46319,7 @@ var ow = new Uint8Array([
   84,
   66
 ]);
-var lw = new Uint8Array([
+var e0 = new Uint8Array([
   164,
   135,
   15,
@@ -46065,7 +46329,7 @@ var lw = new Uint8Array([
   2,
   7
 ]);
-var dw = new Uint8Array([
+var t0 = new Uint8Array([
   1,
   106,
   196,
@@ -46075,7 +46339,7 @@ var dw = new Uint8Array([
   118,
   39
 ]);
-var mw = new Uint8Array([
+var i0 = new Uint8Array([
   146,
   87,
   139,
@@ -46085,7 +46349,7 @@ var mw = new Uint8Array([
   247,
   7
 ]);
-var pw = new Uint8Array([
+var s0 = new Uint8Array([
   7,
   227,
   227,
@@ -46095,7 +46359,7 @@ var pw = new Uint8Array([
   33,
   253
 ]);
-var Cw = new Uint8Array([
+var f0 = new Uint8Array([
   59,
   209,
   220,
@@ -46105,7 +46369,7 @@ var Cw = new Uint8Array([
   251,
   82
 ]);
-var Rw = new Uint8Array([
+var y0 = new Uint8Array([
   233,
   216,
   204,
@@ -46115,7 +46379,7 @@ var Rw = new Uint8Array([
   27,
   158
 ]);
-var Dw = new Uint8Array([
+var P0 = new Uint8Array([
   7,
   249,
   90,
@@ -46125,7 +46389,7 @@ var Dw = new Uint8Array([
   254,
   197
 ]);
-var Vw = new Uint8Array([
+var v0 = new Uint8Array([
   6,
   165,
   180,
@@ -46135,7 +46399,7 @@ var Vw = new Uint8Array([
   78,
   206
 ]);
-var Mw = new Uint8Array([
+var I0 = new Uint8Array([
   90,
   4,
   68,
@@ -46145,7 +46409,7 @@ var Mw = new Uint8Array([
   145,
   192
 ]);
-var Ow = new Uint8Array([
+var w0 = new Uint8Array([
   98,
   111,
   198,
@@ -46155,7 +46419,7 @@ var Ow = new Uint8Array([
   67,
   98
 ]);
-var kw = new Uint8Array([
+var V0 = new Uint8Array([
   174,
   24,
   1,
@@ -46165,7 +46429,7 @@ var kw = new Uint8Array([
   186,
   153
 ]);
-var Uw = new Uint8Array([
+var M0 = new Uint8Array([
   158,
   237,
   215,
@@ -46175,7 +46439,7 @@ var Uw = new Uint8Array([
   248,
   221
 ]);
-var Hw = new Uint8Array([
+var N0 = new Uint8Array([
   42,
   98,
   221,
@@ -46185,7 +46449,7 @@ var Hw = new Uint8Array([
   77,
   39
 ]);
-var Yw = new Uint8Array([
+var L0 = new Uint8Array([
   178,
   113,
   183,
@@ -46195,7 +46459,7 @@ var Yw = new Uint8Array([
   45,
   3
 ]);
-var $w = new Uint8Array([
+var U0 = new Uint8Array([
   94,
   22,
   156,
@@ -46205,7 +46469,7 @@ var $w = new Uint8Array([
   228,
   36
 ]);
-var Jw = new Uint8Array([
+var z0 = new Uint8Array([
   93,
   61,
   229,
@@ -46215,7 +46479,7 @@ var Jw = new Uint8Array([
   199,
   102
 ]);
-var Qw = new Uint8Array([
+var j0 = new Uint8Array([
   87,
   78,
   51,
@@ -46225,7 +46489,7 @@ var Qw = new Uint8Array([
   68,
   222
 ]);
-var r0 = new Uint8Array([
+var X0 = new Uint8Array([
   87,
   49,
   117,
@@ -46235,7 +46499,7 @@ var r0 = new Uint8Array([
   176,
   18
 ]);
-var t0 = new Uint8Array([
+var K0 = new Uint8Array([
   26,
   194,
   137,
@@ -46245,7 +46509,7 @@ var t0 = new Uint8Array([
   93,
   98
 ]);
-var i0 = new Uint8Array([
+var Z0 = new Uint8Array([
   145,
   86,
   239,
@@ -46255,7 +46519,7 @@ var i0 = new Uint8Array([
   226,
   250
 ]);
-var l0 = new Uint8Array([
+var e8 = new Uint8Array([
   5,
   143,
   194,
@@ -46265,7 +46529,7 @@ var l0 = new Uint8Array([
   137,
   46
 ]);
-var u0 = new Uint8Array([
+var a8 = new Uint8Array([
   250,
   78,
   36,
@@ -46275,8 +46539,8 @@ var u0 = new Uint8Array([
   9,
   144
 ]);
-var g0 = new Uint8Array([77, 155, 47, 127, 235, 61, 7, 65]);
-var A0 = new Uint8Array([
+var o8 = new Uint8Array([77, 155, 47, 127, 235, 61, 7, 65]);
+var l8 = new Uint8Array([
   174,
   184,
   35,
@@ -46286,7 +46550,7 @@ var A0 = new Uint8Array([
   189,
   164
 ]);
-var P0 = new Uint8Array([
+var u8 = new Uint8Array([
   80,
   244,
   41,
@@ -46296,7 +46560,7 @@ var P0 = new Uint8Array([
   26,
   207
 ]);
-var v0 = new Uint8Array([
+var g8 = new Uint8Array([
   103,
   13,
   77,
@@ -46306,7 +46570,7 @@ var v0 = new Uint8Array([
   142,
   69
 ]);
-var I0 = new Uint8Array([
+var A8 = new Uint8Array([
   19,
   23,
   175,
@@ -46316,7 +46580,7 @@ var I0 = new Uint8Array([
   90,
   209
 ]);
-var T0 = new Uint8Array([
+var C8 = new Uint8Array([
   173,
   151,
   101,
@@ -46326,7 +46590,7 @@ var T0 = new Uint8Array([
   255,
   120
 ]);
-var W0 = new Uint8Array([
+var S8 = new Uint8Array([
   30,
   102,
   130,
@@ -46336,7 +46600,7 @@ var W0 = new Uint8Array([
   76,
   145
 ]);
-var M0 = new Uint8Array([
+var I8 = new Uint8Array([
   39,
   139,
   14,
@@ -46346,7 +46610,7 @@ var M0 = new Uint8Array([
   215,
   152
 ]);
-var x0 = new Uint8Array([
+var D8 = new Uint8Array([
   20,
   5,
   193,
@@ -46356,7 +46620,7 @@ var x0 = new Uint8Array([
   81,
   188
 ]);
-var k0 = new Uint8Array([
+var V8 = new Uint8Array([
   123,
   42,
   204,
@@ -46366,7 +46630,7 @@ var k0 = new Uint8Array([
   248,
   123
 ]);
-var F0 = new Uint8Array([
+var E8 = new Uint8Array([
   121,
   28,
   22,
@@ -46376,7 +46640,27 @@ var F0 = new Uint8Array([
   3,
   143
 ]);
-var z0 = new Uint8Array([
+var x8 = new Uint8Array([
+  29,
+  177,
+  188,
+  215,
+  23,
+  37,
+  174,
+  49
+]);
+var k8 = new Uint8Array([
+  26,
+  254,
+  212,
+  28,
+  17,
+  174,
+  162,
+  30
+]);
+var U8 = new Uint8Array([
   29,
   132,
   59,
@@ -46386,7 +46670,7 @@ var z0 = new Uint8Array([
   167,
   111
 ]);
-var G0 = new Uint8Array([
+var z8 = new Uint8Array([
   214,
   113,
   185,
@@ -46396,7 +46680,7 @@ var G0 = new Uint8Array([
   13,
   152
 ]);
-var Y0 = new Uint8Array([
+var G8 = new Uint8Array([
   115,
   121,
   17,
@@ -46406,7 +46690,7 @@ var Y0 = new Uint8Array([
   250,
   11
 ]);
-var $0 = new Uint8Array([
+var Y8 = new Uint8Array([
   145,
   12,
   245,
@@ -46416,7 +46700,7 @@ var $0 = new Uint8Array([
   68,
   188
 ]);
-var J0 = new Uint8Array([
+var $8 = new Uint8Array([
   14,
   229,
   95,
@@ -46426,7 +46710,7 @@ var J0 = new Uint8Array([
   175,
   76
 ]);
-var Q0 = new Uint8Array([
+var q8 = new Uint8Array([
   134,
   221,
   22,
@@ -46436,7 +46720,7 @@ var Q0 = new Uint8Array([
   169,
   103
 ]);
-var r8 = new Uint8Array([
+var Q8 = new Uint8Array([
   252,
   70,
   147,
@@ -46446,7 +46730,7 @@ var r8 = new Uint8Array([
   85,
   145
 ]);
-var n8 = new Uint8Array([
+var aV = new Uint8Array([
   124,
   106,
   163,
@@ -46456,7 +46740,7 @@ var n8 = new Uint8Array([
   160,
   157
 ]);
-var i8 = new Uint8Array([
+var nV = new Uint8Array([
   159,
   217,
   112,
@@ -46466,7 +46750,17 @@ var i8 = new Uint8Array([
   1,
   223
 ]);
-var s8 = new Uint8Array([
+var cV = new Uint8Array([
+  184,
+  25,
+  69,
+  71,
+  70,
+  177,
+  93,
+  249
+]);
+var uV = new Uint8Array([
   18,
   245,
   53,
@@ -46476,8 +46770,8 @@ var s8 = new Uint8Array([
   1,
   78
 ]);
-var d8 = new Uint8Array([249, 214, 127, 208, 159, 31, 179, 240]);
-var m8 = new Uint8Array([
+var fV = new Uint8Array([249, 214, 127, 208, 159, 31, 179, 240]);
+var yV = new Uint8Array([
   252,
   181,
   51,
@@ -46487,7 +46781,7 @@ var m8 = new Uint8Array([
   146,
   41
 ]);
-var p8 = new Uint8Array([
+var PV = new Uint8Array([
   69,
   106,
   188,
@@ -46497,7 +46791,7 @@ var p8 = new Uint8Array([
   240,
   48
 ]);
-var C8 = new Uint8Array([
+var vV = new Uint8Array([
   248,
   196,
   44,
@@ -46507,7 +46801,7 @@ var C8 = new Uint8Array([
   93,
   140
 ]);
-var R8 = new Uint8Array([
+var IV = new Uint8Array([
   51,
   86,
   56,
@@ -46517,7 +46811,7 @@ var R8 = new Uint8Array([
   132,
   129
 ]);
-var D8 = new Uint8Array([
+var wV = new Uint8Array([
   111,
   118,
   36,
@@ -46527,7 +46821,7 @@ var D8 = new Uint8Array([
   103,
   231
 ]);
-var V8 = new Uint8Array([
+var WV = new Uint8Array([
   6,
   48,
   172,
@@ -46537,7 +46831,7 @@ var V8 = new Uint8Array([
   200,
   160
 ]);
-var E8 = new Uint8Array([
+var MV = new Uint8Array([
   213,
   96,
   169,
@@ -46547,7 +46841,7 @@ var E8 = new Uint8Array([
   175,
   28
 ]);
-var _8 = new Uint8Array([
+var xV = new Uint8Array([
   203,
   116,
   164,
@@ -46557,7 +46851,7 @@ var _8 = new Uint8Array([
   145,
   68
 ]);
-var N8 = new Uint8Array([
+var kV = new Uint8Array([
   90,
   155,
   85,
@@ -46567,7 +46861,7 @@ var N8 = new Uint8Array([
   44,
   232
 ]);
-var F8 = new Uint8Array([
+var UV = new Uint8Array([
   223,
   147,
   25,
@@ -46577,7 +46871,7 @@ var F8 = new Uint8Array([
   124,
   213
 ]);
-var B8 = new Uint8Array([
+var zV = new Uint8Array([
   80,
   240,
   6,
@@ -46587,7 +46881,7 @@ var B8 = new Uint8Array([
   37,
   147
 ]);
-var G8 = new Uint8Array([
+var jV = new Uint8Array([
   235,
   207,
   200,
@@ -46597,8 +46891,8 @@ var G8 = new Uint8Array([
   91,
   168
 ]);
-var Y8 = new Uint8Array([66, 225, 181, 120, 200, 49, 182, 232]);
-var K8 = new Uint8Array([
+var XV = new Uint8Array([66, 225, 181, 120, 200, 49, 182, 232]);
+var JV = new Uint8Array([
   227,
   142,
   60,
@@ -46608,7 +46902,7 @@ var K8 = new Uint8Array([
   37,
   246
 ]);
-var q8 = new Uint8Array([
+var ZV = new Uint8Array([
   46,
   58,
   56,
@@ -46618,7 +46912,17 @@ var q8 = new Uint8Array([
   244,
   158
 ]);
-var eV = new Uint8Array([
+var rW = new Uint8Array([
+  188,
+  0,
+  163,
+  138,
+  10,
+  42,
+  189,
+  20
+]);
+var nW = new Uint8Array([
   126,
   41,
   19,
@@ -46628,7 +46932,7 @@ var eV = new Uint8Array([
   149,
   238
 ]);
-var tV = new Uint8Array([
+var cW = new Uint8Array([
   138,
   96,
   207,
@@ -46638,7 +46942,7 @@ var tV = new Uint8Array([
   128,
   193
 ]);
-var iV = new Uint8Array([
+var uW = new Uint8Array([
   134,
   201,
   175,
@@ -46648,7 +46952,7 @@ var iV = new Uint8Array([
   216,
   206
 ]);
-var sV = new Uint8Array([
+var gW = new Uint8Array([
   63,
   22,
   141,
@@ -46658,7 +46962,7 @@ var sV = new Uint8Array([
   237,
   25
 ]);
-var fV = new Uint8Array([
+var AW = new Uint8Array([
   165,
   78,
   165,
@@ -46668,7 +46972,7 @@ var fV = new Uint8Array([
   219,
   187
 ]);
-var yV = new Uint8Array([
+var CW = new Uint8Array([
   161,
   109,
   53,
@@ -46678,7 +46982,7 @@ var yV = new Uint8Array([
   45,
   2
 ]);
-var PV = new Uint8Array([
+var SW = new Uint8Array([
   115,
   138,
   168,
@@ -46688,7 +46992,7 @@ var PV = new Uint8Array([
   75,
   181
 ]);
-var vV = new Uint8Array([
+var hW = new Uint8Array([
   143,
   113,
   41,
@@ -46698,7 +47002,7 @@ var vV = new Uint8Array([
   54,
   214
 ]);
-var IV = new Uint8Array([
+var TW = new Uint8Array([
   37,
   193,
   134,
@@ -46708,7 +47012,7 @@ var IV = new Uint8Array([
   211,
   239
 ]);
-var TV = new Uint8Array([
+var EW = new Uint8Array([
   72,
   115,
   98,
@@ -46718,7 +47022,7 @@ var TV = new Uint8Array([
   116,
   14
 ]);
-var WV = new Uint8Array([
+var xW = new Uint8Array([
   3,
   176,
   217,
@@ -46728,7 +47032,7 @@ var WV = new Uint8Array([
   80,
   234
 ]);
-var _V = new Uint8Array([
+var kW = new Uint8Array([
   174,
   115,
   82,
@@ -46738,7 +47042,7 @@ var _V = new Uint8Array([
   234,
   92
 ]);
-var NV = new Uint8Array([
+var UW = new Uint8Array([
   134,
   75,
   32,
@@ -46748,7 +47052,8 @@ var NV = new Uint8Array([
   168,
   108
 ]);
-var FV = new Uint8Array([
+var HW = new Uint8Array([211, 104, 197, 228, 74, 67, 200, 180]);
+var YW = new Uint8Array([
   186,
   31,
   152,
@@ -46758,8 +47063,8 @@ var FV = new Uint8Array([
   87,
   84
 ]);
-var zV = new Uint8Array([83, 93, 121, 200, 169, 255, 17, 119]);
-var jV = new Uint8Array([
+var KW = new Uint8Array([83, 93, 121, 200, 169, 255, 17, 119]);
+var ZW = new Uint8Array([
   249,
   149,
   165,
@@ -46769,7 +47074,7 @@ var jV = new Uint8Array([
   109,
   173
 ]);
-var $V = new Uint8Array([
+var rE = new Uint8Array([
   245,
   5,
   20,
@@ -46779,7 +47084,7 @@ var $V = new Uint8Array([
   67,
   57
 ]);
-var qV = new Uint8Array([
+var nE = new Uint8Array([
   61,
   242,
   207,
@@ -46789,7 +47094,7 @@ var qV = new Uint8Array([
   93,
   63
 ]);
-var eW = new Uint8Array([
+var cE = new Uint8Array([
   230,
   27,
   72,
@@ -46799,7 +47104,7 @@ var eW = new Uint8Array([
   3,
   75
 ]);
-var tW = new Uint8Array([
+var uE = new Uint8Array([
   191,
   16,
   25,
@@ -46809,7 +47114,7 @@ var tW = new Uint8Array([
   122,
   233
 ]);
-var iW = new Uint8Array([
+var gE = new Uint8Array([
   133,
   3,
   187,
@@ -46819,7 +47124,7 @@ var iW = new Uint8Array([
   85,
   197
 ]);
-var sW = new Uint8Array([
+var AE = new Uint8Array([
   59,
   234,
   59,
@@ -46829,7 +47134,7 @@ var sW = new Uint8Array([
   149,
   155
 ]);
-var fW = new Uint8Array([
+var CE = new Uint8Array([
   251,
   46,
   12,
@@ -46839,7 +47144,7 @@ var fW = new Uint8Array([
   157,
   73
 ]);
-var yW = new Uint8Array([
+var SE = new Uint8Array([
   139,
   144,
   151,
@@ -46849,7 +47154,7 @@ var yW = new Uint8Array([
   121,
   193
 ]);
-var PW = new Uint8Array([
+var hE = new Uint8Array([
   53,
   182,
   243,
@@ -46859,7 +47164,7 @@ var PW = new Uint8Array([
   137,
   216
 ]);
-var vW = new Uint8Array([
+var TE = new Uint8Array([
   79,
   53,
   82,
@@ -46869,7 +47174,7 @@ var vW = new Uint8Array([
   164,
   79
 ]);
-var IW = new Uint8Array([
+var EE = new Uint8Array([
   112,
   99,
   251,
@@ -46879,7 +47184,7 @@ var IW = new Uint8Array([
   222,
   183
 ]);
-var TW = new Uint8Array([
+var xE = new Uint8Array([
   193,
   238,
   98,
@@ -46889,7 +47194,7 @@ var TW = new Uint8Array([
   242,
   8
 ]);
-var WW = new Uint8Array([
+var kE = new Uint8Array([
   119,
   252,
   142,
@@ -46899,7 +47204,7 @@ var WW = new Uint8Array([
   229,
   35
 ]);
-var _W = new Uint8Array([
+var UE = new Uint8Array([
   226,
   216,
   159,
@@ -46909,7 +47214,7 @@ var _W = new Uint8Array([
   124,
   218
 ]);
-var NW = new Uint8Array([
+var HE = new Uint8Array([
   141,
   37,
   254,
@@ -46919,7 +47224,7 @@ var NW = new Uint8Array([
   210,
   199
 ]);
-var LW = new Uint8Array([
+var jE = new Uint8Array([
   68,
   101,
   73,
@@ -46929,7 +47234,7 @@ var LW = new Uint8Array([
   98,
   26
 ]);
-var UW = new Uint8Array([
+var XE = new Uint8Array([
   23,
   195,
   44,
@@ -46939,10 +47244,10 @@ var UW = new Uint8Array([
   250,
   87
 ]);
-var HW = new Uint8Array(
+var JE = new Uint8Array(
   [209, 82, 217, 174, 114, 6, 186, 204]
 );
-var YW = new Uint8Array([
+var QE = new Uint8Array([
   152,
   176,
   99,
@@ -46952,7 +47257,7 @@ var YW = new Uint8Array([
   163,
   111
 ]);
-var KW = new Uint8Array([
+var aM = new Uint8Array([
   180,
   183,
   106,
@@ -46962,7 +47267,7 @@ var KW = new Uint8Array([
   232,
   178
 ]);
-var ZW = new Uint8Array([
+var oM = new Uint8Array([
   77,
   244,
   14,
@@ -46972,7 +47277,7 @@ var ZW = new Uint8Array([
   85,
   214
 ]);
-var rE = new Uint8Array([
+var lM = new Uint8Array([
   61,
   115,
   30,
@@ -46982,7 +47287,7 @@ var rE = new Uint8Array([
   27,
   254
 ]);
-var tE = new Uint8Array([
+var uM = new Uint8Array([
   122,
   148,
   216,
@@ -46992,7 +47297,7 @@ var tE = new Uint8Array([
   238,
   126
 ]);
-var iE = new Uint8Array([
+var gM = new Uint8Array([
   39,
   9,
   212,
@@ -47002,7 +47307,7 @@ var iE = new Uint8Array([
   137,
   208
 ]);
-var sE = new Uint8Array([
+var AM = new Uint8Array([
   226,
   64,
   151,
@@ -47012,7 +47317,7 @@ var sE = new Uint8Array([
   221,
   205
 ]);
-var dE = new Uint8Array([
+var PM = new Uint8Array([
   47,
   127,
   19,
@@ -47022,7 +47327,7 @@ var dE = new Uint8Array([
   235,
   218
 ]);
-var mE = new Uint8Array([
+var vM = new Uint8Array([
   118,
   172,
   60,
@@ -47032,7 +47337,7 @@ var mE = new Uint8Array([
   142,
   207
 ]);
-var pE = new Uint8Array([
+var IM = new Uint8Array([
   107,
   249,
   4,
@@ -47042,7 +47347,7 @@ var pE = new Uint8Array([
   204,
   154
 ]);
-var bE = new Uint8Array([
+var DM = new Uint8Array([
   248,
   13,
   173,
@@ -47052,7 +47357,17 @@ var bE = new Uint8Array([
   184,
   219
 ]);
-var SE = new Uint8Array([
+var VM = new Uint8Array([
+  139,
+  64,
+  175,
+  36,
+  32,
+  174,
+  90,
+  240
+]);
+var MM = new Uint8Array([
   208,
   63,
   135,
@@ -47062,7 +47377,7 @@ var SE = new Uint8Array([
   36,
   0
 ]);
-var IE = new Uint8Array([
+var xM = new Uint8Array([
   36,
   59,
   8,
@@ -47072,7 +47387,7 @@ var IE = new Uint8Array([
   98,
   205
 ]);
-var TE = new Uint8Array([
+var kM = new Uint8Array([
   70,
   84,
   99,
@@ -47082,7 +47397,7 @@ var TE = new Uint8Array([
   69,
   66
 ]);
-var VE = new Uint8Array([
+var FM = new Uint8Array([
   38,
   28,
   79,
@@ -47092,7 +47407,7 @@ var VE = new Uint8Array([
   116,
   161
 ]);
-var EE = new Uint8Array([
+var BM = new Uint8Array([
   120,
   237,
   170,
@@ -47102,7 +47417,7 @@ var EE = new Uint8Array([
   137,
   161
 ]);
-var _E2 = new Uint8Array([
+var HM = new Uint8Array([
   98,
   205,
   72,
@@ -47112,7 +47427,7 @@ var _E2 = new Uint8Array([
   221,
   12
 ]);
-var OE = new Uint8Array([
+var jM = new Uint8Array([
   217,
   164,
   25,
@@ -47122,7 +47437,7 @@ var OE = new Uint8Array([
   253,
   237
 ]);
-var kE = new Uint8Array([
+var XM = new Uint8Array([
   196,
   236,
   61,
@@ -47132,7 +47447,7 @@ var kE = new Uint8Array([
   234,
   30
 ]);
-var FE = new Uint8Array([
+var KM = new Uint8Array([
   8,
   184,
   146,
@@ -47142,10 +47457,10 @@ var FE = new Uint8Array([
   138,
   67
 ]);
-var BE = new Uint8Array(
+var qM = new Uint8Array(
   [163, 133, 121, 104, 144, 226, 60, 199]
 );
-var HE = new Uint8Array([
+var QM = new Uint8Array([
   62,
   161,
   15,
@@ -47155,7 +47470,7 @@ var HE = new Uint8Array([
   3,
   26
 ]);
-var jE = new Uint8Array([
+var r_ = new Uint8Array([
   227,
   220,
   186,
@@ -47165,7 +47480,7 @@ var jE = new Uint8Array([
   35,
   58
 ]);
-var XE = new Uint8Array([
+var t_ = new Uint8Array([
   227,
   92,
   109,
@@ -47175,7 +47490,7 @@ var XE = new Uint8Array([
   203,
   218
 ]);
-var KE = new Uint8Array([
+var o_ = new Uint8Array([
   111,
   207,
   42,
@@ -47185,7 +47500,7 @@ var KE = new Uint8Array([
   201,
   174
 ]);
-var ZE = new Uint8Array([
+var l_ = new Uint8Array([
   163,
   96,
   34,
@@ -47195,7 +47510,7 @@ var ZE = new Uint8Array([
   210,
   17
 ]);
-var rM = new Uint8Array([
+var d_ = new Uint8Array([
   62,
   158,
   50,
@@ -47205,7 +47520,7 @@ var rM = new Uint8Array([
   127,
   5
 ]);
-var nM = new Uint8Array([
+var m_ = new Uint8Array([
   186,
   120,
   54,
@@ -47215,7 +47530,7 @@ var nM = new Uint8Array([
   80,
   86
 ]);
-var cM = new Uint8Array([
+var p_ = new Uint8Array([
   146,
   232,
   95,
@@ -47225,7 +47540,7 @@ var cM = new Uint8Array([
   228,
   135
 ]);
-var uM = new Uint8Array([
+var b_ = new Uint8Array([
   197,
   117,
   98,
@@ -47235,7 +47550,7 @@ var uM = new Uint8Array([
   127,
   70
 ]);
-var gM = new Uint8Array([
+var R_ = new Uint8Array([
   78,
   95,
   242,
@@ -47245,7 +47560,7 @@ var gM = new Uint8Array([
   64,
   14
 ]);
-var yM = new Uint8Array([
+var h_ = new Uint8Array([
   131,
   57,
   245,
@@ -47255,7 +47570,7 @@ var yM = new Uint8Array([
   137,
   19
 ]);
-var PM = new Uint8Array([
+var T_ = new Uint8Array([
   80,
   122,
   130,
@@ -47265,10 +47580,10 @@ var PM = new Uint8Array([
   93,
   115
 ]);
-var vM = new Uint8Array(
+var E_ = new Uint8Array(
   [151, 50, 217, 219, 211, 103, 227, 104]
 );
-var IM = new Uint8Array([
+var x_ = new Uint8Array([
   228,
   26,
   75,
@@ -47278,7 +47593,7 @@ var IM = new Uint8Array([
   74,
   177
 ]);
-var TM = new Uint8Array([
+var k_ = new Uint8Array([
   130,
   65,
   225,
@@ -47288,7 +47603,7 @@ var TM = new Uint8Array([
   114,
   233
 ]);
-var VM = new Uint8Array([
+var F_ = new Uint8Array([
   49,
   244,
   80,
@@ -47298,8 +47613,8 @@ var VM = new Uint8Array([
   154,
   100
 ]);
-var EM = new Uint8Array([161, 116, 108, 91, 239, 30, 92, 42]);
-var _M = new Uint8Array([
+var B_ = new Uint8Array([161, 116, 108, 91, 239, 30, 92, 42]);
+var H_ = new Uint8Array([
   247,
   231,
   146,
@@ -47309,7 +47624,7 @@ var _M = new Uint8Array([
   111,
   212
 ]);
-var NM = new Uint8Array([
+var Y_ = new Uint8Array([
   191,
   18,
   66,
@@ -47319,7 +47634,7 @@ var NM = new Uint8Array([
   124,
   213
 ]);
-var FM = new Uint8Array([
+var K_ = new Uint8Array([
   208,
   244,
   202,
@@ -47329,7 +47644,7 @@ var FM = new Uint8Array([
   250,
   26
 ]);
-var zM = new Uint8Array([
+var Z_ = new Uint8Array([
   105,
   33,
   36,
@@ -47339,7 +47654,7 @@ var zM = new Uint8Array([
   51,
   57
 ]);
-var jM = new Uint8Array([
+var rx = new Uint8Array([
   60,
   18,
   158,
@@ -47349,7 +47664,7 @@ var jM = new Uint8Array([
   83,
   226
 ]);
-var $M = new Uint8Array([
+var nx = new Uint8Array([
   211,
   211,
   1,
@@ -47359,9 +47674,9 @@ var $M = new Uint8Array([
   59,
   93
 ]);
-var qM = new Uint8Array([241, 204, 113, 241, 12, 125, 94, 34]);
-var e_ = new Uint8Array([71, 34, 120, 2, 228, 105, 209, 34]);
-var t_ = new Uint8Array([
+var cx = new Uint8Array([241, 204, 113, 241, 12, 125, 94, 34]);
+var ux = new Uint8Array([71, 34, 120, 2, 228, 105, 209, 34]);
+var gx = new Uint8Array([
   118,
   238,
   153,
@@ -47371,7 +47686,7 @@ var t_ = new Uint8Array([
   34,
   69
 ]);
-var i_ = new Uint8Array([
+var Ax = new Uint8Array([
   242,
   139,
   76,
@@ -47381,7 +47696,7 @@ var i_ = new Uint8Array([
   100,
   117
 ]);
-var l_ = new Uint8Array([
+var Px = new Uint8Array([
   166,
   246,
   124,
@@ -47391,7 +47706,7 @@ var l_ = new Uint8Array([
   70,
   33
 ]);
-var d_ = new Uint8Array([
+var vx = new Uint8Array([
   232,
   237,
   196,
@@ -47401,7 +47716,7 @@ var d_ = new Uint8Array([
   148,
   27
 ]);
-var m_ = new Uint8Array([
+var Ix = new Uint8Array([
   213,
   18,
   200,
@@ -47411,7 +47726,7 @@ var m_ = new Uint8Array([
   54,
   99
 ]);
-var p_ = new Uint8Array([
+var wx = new Uint8Array([
   149,
   133,
   23,
@@ -47421,7 +47736,7 @@ var p_ = new Uint8Array([
   44,
   16
 ]);
-var C_ = new Uint8Array([
+var Wx = new Uint8Array([
   228,
   186,
   177,
@@ -47431,7 +47746,7 @@ var C_ = new Uint8Array([
   202,
   48
 ]);
-var R_ = new Uint8Array([
+var _x = new Uint8Array([
   67,
   4,
   108,
@@ -47441,7 +47756,7 @@ var R_ = new Uint8Array([
   125,
   52
 ]);
-var h_ = new Uint8Array([
+var Nx = new Uint8Array([
   10,
   109,
   218,
@@ -47451,7 +47766,7 @@ var h_ = new Uint8Array([
   85,
   203
 ]);
-var w_ = new Uint8Array([
+var Lx = new Uint8Array([
   219,
   159,
   171,
@@ -47461,7 +47776,7 @@ var w_ = new Uint8Array([
   61,
   189
 ]);
-var E_ = new Uint8Array([
+var Bx = new Uint8Array([
   139,
   96,
   58,
@@ -47471,7 +47786,7 @@ var E_ = new Uint8Array([
   163,
   78
 ]);
-var x_ = new Uint8Array([
+var Gx = new Uint8Array([
   127,
   229,
   233,
@@ -47481,7 +47796,17 @@ var x_ = new Uint8Array([
   229,
   236
 ]);
-var k_ = new Uint8Array([
+var Xx = new Uint8Array([
+  235,
+  207,
+  34,
+  233,
+  223,
+  110,
+  251,
+  10
+]);
+var Jx = new Uint8Array([
   124,
   74,
   59,
@@ -47491,7 +47816,7 @@ var k_ = new Uint8Array([
   84,
   239
 ]);
-var U_ = new Uint8Array([
+var Qx = new Uint8Array([
   96,
   45,
   125,
@@ -47501,7 +47826,7 @@ var U_ = new Uint8Array([
   76,
   14
 ]);
-var H_ = new Uint8Array([
+var aN = new Uint8Array([
   43,
   173,
   10,
@@ -47511,7 +47836,7 @@ var H_ = new Uint8Array([
   19,
   96
 ]);
-var j_ = new Uint8Array([
+var nN = new Uint8Array([
   70,
   1,
   43,
@@ -47521,7 +47846,7 @@ var j_ = new Uint8Array([
   67,
   58
 ]);
-var X_ = new Uint8Array([
+var iN = new Uint8Array([
   99,
   69,
   237,
@@ -47531,7 +47856,7 @@ var X_ = new Uint8Array([
   239,
   190
 ]);
-var J_ = new Uint8Array([
+var sN = new Uint8Array([
   152,
   78,
   72,
@@ -47541,7 +47866,7 @@ var J_ = new Uint8Array([
   117,
   2
 ]);
-var Z_ = new Uint8Array([
+var dN = new Uint8Array([
   4,
   181,
   224,
@@ -47551,7 +47876,7 @@ var Z_ = new Uint8Array([
   195,
   197
 ]);
-var rx = new Uint8Array([
+var mN = new Uint8Array([
   76,
   48,
   128,
@@ -47561,7 +47886,7 @@ var rx = new Uint8Array([
   130,
   139
 ]);
-var nx = new Uint8Array([
+var pN = new Uint8Array([
   79,
   36,
   179,
@@ -47571,7 +47896,7 @@ var nx = new Uint8Array([
   92,
   176
 ]);
-var cx = new Uint8Array([
+var bN = new Uint8Array([
   76,
   150,
   185,
@@ -47581,7 +47906,7 @@ var cx = new Uint8Array([
   252,
   35
 ]);
-var ux = new Uint8Array([
+var RN = new Uint8Array([
   206,
   223,
   93,
@@ -47591,7 +47916,7 @@ var ux = new Uint8Array([
   253,
   149
 ]);
-var gx = new Uint8Array([
+var DN = new Uint8Array([
   233,
   160,
   123,
@@ -47601,7 +47926,7 @@ var gx = new Uint8Array([
   214,
   45
 ]);
-var Ax = new Uint8Array([
+var VN = new Uint8Array([
   4,
   67,
   180,
@@ -47611,7 +47936,7 @@ var Ax = new Uint8Array([
   96,
   101
 ]);
-var Px = new Uint8Array([
+var EN = new Uint8Array([
   42,
   60,
   240,
@@ -47621,7 +47946,7 @@ var Px = new Uint8Array([
   155,
   53
 ]);
-var vx = new Uint8Array([
+var xN = new Uint8Array([
   133,
   46,
   125,
@@ -47631,7 +47956,7 @@ var vx = new Uint8Array([
   164,
   72
 ]);
-var Rx = new Uint8Array([
+var ON = new Uint8Array([
   128,
   119,
   227,
@@ -47641,8 +47966,8 @@ var Rx = new Uint8Array([
   4,
   160
 ]);
-var Dx = new Uint8Array([22, 160, 154, 153, 145, 180, 218, 27]);
-var Vx = new Uint8Array([
+var FN = new Uint8Array([22, 160, 154, 153, 145, 180, 218, 27]);
+var zN = new Uint8Array([
   175,
   57,
   245,
@@ -47652,7 +47977,7 @@ var Vx = new Uint8Array([
   108,
   237
 ]);
-var Mx = new Uint8Array([
+var jN = new Uint8Array([
   163,
   174,
   57,
@@ -47662,7 +47987,7 @@ var Mx = new Uint8Array([
   28,
   48
 ]);
-var Ox = new Uint8Array([
+var $N = new Uint8Array([
   177,
   199,
   174,
@@ -47672,7 +47997,7 @@ var Ox = new Uint8Array([
   220,
   72
 ]);
-var kx = new Uint8Array([
+var JN = new Uint8Array([
   228,
   204,
   46,
@@ -47682,7 +48007,7 @@ var kx = new Uint8Array([
   60,
   22
 ]);
-var Ux = new Uint8Array([
+var QN = new Uint8Array([
   22,
   105,
   28,
@@ -47692,7 +48017,7 @@ var Ux = new Uint8Array([
   121,
   194
 ]);
-var Hx = new Uint8Array([
+var aO = new Uint8Array([
   142,
   59,
   122,
@@ -47702,7 +48027,7 @@ var Hx = new Uint8Array([
   141,
   102
 ]);
-var Yx = new Uint8Array([
+var oO = new Uint8Array([
   254,
   218,
   254,
@@ -47712,7 +48037,7 @@ var Yx = new Uint8Array([
   228,
   159
 ]);
-var Kx = new Uint8Array([
+var lO = new Uint8Array([
   86,
   213,
   70,
@@ -47722,7 +48047,7 @@ var Kx = new Uint8Array([
   84,
   68
 ]);
-var Zx = new Uint8Array([
+var dO = new Uint8Array([
   43,
   128,
   255,
@@ -47732,7 +48057,7 @@ var Zx = new Uint8Array([
   37,
   246
 ]);
-var rO = new Uint8Array([
+var mO = new Uint8Array([
   177,
   226,
   22,
@@ -47742,7 +48067,7 @@ var rO = new Uint8Array([
   132,
   129
 ]);
-var nO = new Uint8Array([
+var pO = new Uint8Array([
   129,
   64,
   124,
@@ -47752,7 +48077,7 @@ var nO = new Uint8Array([
   228,
   29
 ]);
-var cO = new Uint8Array([
+var bO = new Uint8Array([
   172,
   197,
   157,
@@ -47762,7 +48087,7 @@ var cO = new Uint8Array([
   8,
   191
 ]);
-var uO = new Uint8Array([
+var RO = new Uint8Array([
   241,
   164,
   121,
@@ -47772,7 +48097,7 @@ var uO = new Uint8Array([
   17,
   157
 ]);
-var gO = new Uint8Array([
+var DO = new Uint8Array([
   158,
   153,
   82,
@@ -47782,7 +48107,7 @@ var gO = new Uint8Array([
   76,
   237
 ]);
-var AO = new Uint8Array([
+var VO = new Uint8Array([
   71,
   66,
   11,
@@ -47792,7 +48117,7 @@ var AO = new Uint8Array([
   29,
   81
 ]);
-var bO = new Uint8Array([
+var MO = new Uint8Array([
   130,
   224,
   92,
@@ -47802,7 +48127,7 @@ var bO = new Uint8Array([
   59,
   145
 ]);
-var SO = new Uint8Array([
+var NO = new Uint8Array([
   233,
   61,
   200,
@@ -47812,7 +48137,7 @@ var SO = new Uint8Array([
   169,
   148
 ]);
-var hO = new Uint8Array([
+var LO = new Uint8Array([
   171,
   88,
   84,
@@ -47822,7 +48147,7 @@ var hO = new Uint8Array([
   18,
   19
 ]);
-var wO = new Uint8Array([
+var BO = new Uint8Array([
   12,
   169,
   4,
@@ -47832,7 +48157,7 @@ var wO = new Uint8Array([
   173,
   254
 ]);
-var EO = new Uint8Array([
+var GO = new Uint8Array([
   85,
   235,
   157,
@@ -47842,7 +48167,7 @@ var EO = new Uint8Array([
   230,
   97
 ]);
-var xO = new Uint8Array([
+var XO = new Uint8Array([
   60,
   67,
   192,
@@ -47852,7 +48177,7 @@ var xO = new Uint8Array([
   31,
   89
 ]);
-var NO = new Uint8Array([
+var KO = new Uint8Array([
   19,
   246,
   24,
@@ -47862,7 +48187,7 @@ var NO = new Uint8Array([
   35,
   237
 ]);
-var FO = new Uint8Array([
+var ZO = new Uint8Array([
   134,
   25,
   92,
@@ -47872,7 +48197,7 @@ var FO = new Uint8Array([
   110,
   77
 ]);
-var BO = new Uint8Array([
+var e22 = new Uint8Array([
   235,
   104,
   190,
@@ -47882,7 +48207,7 @@ var BO = new Uint8Array([
   107,
   241
 ]);
-var GO = new Uint8Array([
+var t2 = new Uint8Array([
   22,
   214,
   151,
@@ -47892,7 +48217,7 @@ var GO = new Uint8Array([
   125,
   29
 ]);
-var YO = new Uint8Array([
+var o2 = new Uint8Array([
   42,
   160,
   190,
@@ -47902,7 +48227,7 @@ var YO = new Uint8Array([
   98,
   14
 ]);
-var KO = new Uint8Array([
+var l2 = new Uint8Array([
   211,
   246,
   217,
@@ -47912,7 +48237,7 @@ var KO = new Uint8Array([
   128,
   35
 ]);
-var ZO = new Uint8Array([
+var d2 = new Uint8Array([
   30,
   200,
   4,
@@ -47922,11 +48247,11 @@ var ZO = new Uint8Array([
   212,
   59
 ]);
-var rN = new Uint8Array([99, 8, 227, 218, 113, 152, 51, 141]);
-var nN = new Uint8Array(
+var m2 = new Uint8Array([99, 8, 227, 218, 113, 152, 51, 141]);
+var p2 = new Uint8Array(
   [215, 171, 15, 195, 34, 152, 237, 225]
 );
-var cN = new Uint8Array([
+var b2 = new Uint8Array([
   138,
   2,
   241,
@@ -47936,7 +48261,7 @@ var cN = new Uint8Array([
   25,
   109
 ]);
-var uN = new Uint8Array([
+var R2 = new Uint8Array([
   173,
   117,
   234,
@@ -47946,7 +48271,7 @@ var uN = new Uint8Array([
   114,
   20
 ]);
-var gN = new Uint8Array([
+var D22 = new Uint8Array([
   117,
   130,
   21,
@@ -47956,7 +48281,7 @@ var gN = new Uint8Array([
   185,
   33
 ]);
-var AN = new Uint8Array([
+var V2 = new Uint8Array([
   218,
   245,
   159,
@@ -47966,7 +48291,7 @@ var AN = new Uint8Array([
   76,
   164
 ]);
-var bN = new Uint8Array([
+var M2 = new Uint8Array([
   226,
   10,
   120,
@@ -47976,7 +48301,7 @@ var bN = new Uint8Array([
   160,
   69
 ]);
-var vN = new Uint8Array([
+var x2 = new Uint8Array([
   64,
   108,
   109,
@@ -47986,7 +48311,7 @@ var vN = new Uint8Array([
   138,
   246
 ]);
-var RN = new Uint8Array([
+var O2 = new Uint8Array([
   186,
   215,
   80,
@@ -47996,7 +48321,7 @@ var RN = new Uint8Array([
   211,
   33
 ]);
-var hN = new Uint8Array([
+var L2 = new Uint8Array([
   220,
   224,
   41,
@@ -48006,7 +48331,7 @@ var hN = new Uint8Array([
   254,
   157
 ]);
-var TN = new Uint8Array([
+var U2 = new Uint8Array([
   212,
   181,
   79,
@@ -48016,7 +48341,7 @@ var TN = new Uint8Array([
   13,
   105
 ]);
-var WN = new Uint8Array([
+var H2 = new Uint8Array([
   20,
   218,
   211,
@@ -48026,10 +48351,10 @@ var WN = new Uint8Array([
   20,
   87
 ]);
-var _N = new Uint8Array(
+var Y2 = new Uint8Array(
   [5, 166, 187, 117, 1, 178, 185, 90]
 );
-var NN = new Uint8Array([
+var K2 = new Uint8Array([
   253,
   36,
   109,
@@ -48039,7 +48364,7 @@ var NN = new Uint8Array([
   168,
   152
 ]);
-var FN = new Uint8Array([
+var Z2 = new Uint8Array([
   192,
   104,
   197,
@@ -48049,7 +48374,7 @@ var FN = new Uint8Array([
   155,
   48
 ]);
-var BN = new Uint8Array([
+var e32 = new Uint8Array([
   78,
   174,
   172,
@@ -48059,7 +48384,7 @@ var BN = new Uint8Array([
   14,
   158
 ]);
-var GN = new Uint8Array([
+var t3 = new Uint8Array([
   181,
   77,
   45,
@@ -48069,7 +48394,7 @@ var GN = new Uint8Array([
   211,
   81
 ]);
-var YN = new Uint8Array([
+var o3 = new Uint8Array([
   150,
   58,
   3,
@@ -48079,7 +48404,7 @@ var YN = new Uint8Array([
   119,
   46
 ]);
-var $N = new Uint8Array([
+var c3 = new Uint8Array([
   21,
   97,
   186,
@@ -48089,7 +48414,7 @@ var $N = new Uint8Array([
   249,
   248
 ]);
-var JN = new Uint8Array([
+var s3 = new Uint8Array([
   128,
   207,
   120,
@@ -48099,7 +48424,7 @@ var JN = new Uint8Array([
   42,
   161
 ]);
-var QN = new Uint8Array([
+var f3 = new Uint8Array([
   166,
   255,
   19,
@@ -48109,7 +48434,7 @@ var QN = new Uint8Array([
   180,
   31
 ]);
-var a2 = new Uint8Array([
+var y3 = new Uint8Array([
   33,
   58,
   217,
@@ -48119,7 +48444,7 @@ var a2 = new Uint8Array([
   183,
   126
 ]);
-var o2 = new Uint8Array([
+var P3 = new Uint8Array([
   28,
   220,
   61,
@@ -48129,7 +48454,7 @@ var o2 = new Uint8Array([
   212,
   67
 ]);
-var l2 = new Uint8Array([
+var v3 = new Uint8Array([
   127,
   70,
   167,
@@ -48139,7 +48464,7 @@ var l2 = new Uint8Array([
   47,
   15
 ]);
-var d2 = new Uint8Array([
+var I3 = new Uint8Array([
   142,
   28,
   28,
@@ -48149,7 +48474,7 @@ var d2 = new Uint8Array([
   130,
   134
 ]);
-var m2 = new Uint8Array([
+var w3 = new Uint8Array([
   125,
   138,
   71,
@@ -48159,7 +48484,7 @@ var m2 = new Uint8Array([
   239,
   228
 ]);
-var p2 = new Uint8Array([
+var W3 = new Uint8Array([
   114,
   77,
   252,
@@ -48169,7 +48494,7 @@ var p2 = new Uint8Array([
   2,
   156
 ]);
-var C2 = new Uint8Array([
+var _3 = new Uint8Array([
   55,
   127,
   211,
@@ -48179,7 +48504,7 @@ var C2 = new Uint8Array([
   101,
   140
 ]);
-var S2 = new Uint8Array([
+var N3 = new Uint8Array([
   8,
   232,
   172,
@@ -48189,7 +48514,7 @@ var S2 = new Uint8Array([
   150,
   30
 ]);
-var I2 = new Uint8Array([
+var k3 = new Uint8Array([
   127,
   29,
   53,
@@ -48199,7 +48524,7 @@ var I2 = new Uint8Array([
   99,
   14
 ]);
-var D22 = new Uint8Array([
+var F3 = new Uint8Array([
   201,
   109,
   41,
@@ -48209,7 +48534,7 @@ var D22 = new Uint8Array([
   180,
   23
 ]);
-var V2 = new Uint8Array([
+var z3 = new Uint8Array([
   125,
   162,
   202,
@@ -48219,7 +48544,7 @@ var V2 = new Uint8Array([
   210,
   206
 ]);
-var M2 = new Uint8Array([
+var j3 = new Uint8Array([
   19,
   119,
   138,
@@ -48229,7 +48554,7 @@ var M2 = new Uint8Array([
   92,
   146
 ]);
-var x2 = new Uint8Array([
+var X3 = new Uint8Array([
   58,
   33,
   246,
@@ -48239,7 +48564,7 @@ var x2 = new Uint8Array([
   61,
   226
 ]);
-var N2 = new Uint8Array([
+var K3 = new Uint8Array([
   103,
   95,
   42,
@@ -48249,7 +48574,7 @@ var N2 = new Uint8Array([
   71,
   32
 ]);
-var F2 = new Uint8Array([
+var Z3 = new Uint8Array([
   80,
   163,
   186,
@@ -48259,7 +48584,7 @@ var F2 = new Uint8Array([
   131,
   75
 ]);
-var B2 = new Uint8Array([
+var e9 = new Uint8Array([
   227,
   136,
   205,
@@ -48269,7 +48594,7 @@ var B2 = new Uint8Array([
   52,
   49
 ]);
-var H2 = new Uint8Array([
+var a9 = new Uint8Array([
   244,
   47,
   131,
@@ -48279,7 +48604,7 @@ var H2 = new Uint8Array([
   94,
   38
 ]);
-var j2 = new Uint8Array([
+var n9 = new Uint8Array([
   20,
   84,
   206,
@@ -48289,7 +48614,17 @@ var j2 = new Uint8Array([
   224,
   195
 ]);
-var $2 = new Uint8Array([
+var c9 = new Uint8Array([
+  59,
+  222,
+  164,
+  120,
+  90,
+  242,
+  114,
+  174
+]);
+var u9 = new Uint8Array([
   85,
   214,
   190,
@@ -48299,7 +48634,7 @@ var $2 = new Uint8Array([
   217,
   206
 ]);
-var q2 = new Uint8Array([
+var g9 = new Uint8Array([
   165,
   77,
   93,
@@ -48309,7 +48644,7 @@ var q2 = new Uint8Array([
   5,
   52
 ]);
-var e32 = new Uint8Array([
+var A9 = new Uint8Array([
   231,
   34,
   98,
@@ -48319,7 +48654,7 @@ var e32 = new Uint8Array([
   81,
   170
 ]);
-var t3 = new Uint8Array([
+var C9 = new Uint8Array([
   36,
   32,
   46,
@@ -48329,7 +48664,7 @@ var t3 = new Uint8Array([
   254,
   144
 ]);
-var i3 = new Uint8Array([
+var S9 = new Uint8Array([
   64,
   69,
   26,
@@ -48339,7 +48674,7 @@ var i3 = new Uint8Array([
   10,
   111
 ]);
-var s3 = new Uint8Array([
+var h9 = new Uint8Array([
   105,
   232,
   50,
@@ -48349,8 +48684,8 @@ var s3 = new Uint8Array([
   144,
   204
 ]);
-var f3 = new Uint8Array([236, 58, 20, 209, 45, 152, 92, 48]);
-var y3 = new Uint8Array([
+var T9 = new Uint8Array([236, 58, 20, 209, 45, 152, 92, 48]);
+var E9 = new Uint8Array([
   72,
   69,
   113,
@@ -48360,7 +48695,7 @@ var y3 = new Uint8Array([
   205,
   242
 ]);
-var P3 = new Uint8Array([
+var x9 = new Uint8Array([
   104,
   169,
   177,
@@ -48370,7 +48705,7 @@ var P3 = new Uint8Array([
   252,
   213
 ]);
-var v3 = new Uint8Array([
+var k9 = new Uint8Array([
   81,
   255,
   211,
@@ -48380,8 +48715,8 @@ var v3 = new Uint8Array([
   143,
   153
 ]);
-var I3 = new Uint8Array([107, 237, 169, 234, 251, 43, 134, 233]);
-var T3 = new Uint8Array([
+var U9 = new Uint8Array([107, 237, 169, 234, 251, 43, 134, 233]);
+var H9 = new Uint8Array([
   170,
   251,
   243,
@@ -48391,7 +48726,7 @@ var T3 = new Uint8Array([
   55,
   20
 ]);
-var W3 = new Uint8Array([
+var Y9 = new Uint8Array([
   159,
   61,
   132,
@@ -48401,7 +48736,7 @@ var W3 = new Uint8Array([
   209,
   220
 ]);
-var _3 = new Uint8Array([
+var K9 = new Uint8Array([
   194,
   72,
   231,
@@ -48411,7 +48746,7 @@ var _3 = new Uint8Array([
   170,
   30
 ]);
-var N3 = new Uint8Array([
+var Z9 = new Uint8Array([
   253,
   168,
   44,
@@ -48421,8 +48756,8 @@ var N3 = new Uint8Array([
   222,
   84
 ]);
-var F3 = new Uint8Array([68, 20, 180, 149, 47, 25, 162, 54]);
-var z3 = new Uint8Array([
+var r6 = new Uint8Array([68, 20, 180, 149, 47, 25, 162, 54]);
+var n6 = new Uint8Array([
   79,
   118,
   143,
@@ -48432,7 +48767,7 @@ var z3 = new Uint8Array([
   242,
   15
 ]);
-var j3 = new Uint8Array([
+var c6 = new Uint8Array([
   50,
   154,
   61,
@@ -48442,7 +48777,7 @@ var j3 = new Uint8Array([
   92,
   20
 ]);
-var $3 = new Uint8Array([
+var u6 = new Uint8Array([
   88,
   74,
   198,
@@ -48452,7 +48787,8 @@ var $3 = new Uint8Array([
   255,
   89
 ]);
-var q3 = new Uint8Array([
+var g6 = new Uint8Array([162, 174, 217, 1, 64, 197, 123, 165]);
+var A6 = new Uint8Array([
   227,
   165,
   202,
@@ -48462,7 +48798,7 @@ var q3 = new Uint8Array([
   138,
   141
 ]);
-var e9 = new Uint8Array([
+var C6 = new Uint8Array([
   184,
   234,
   165,
@@ -48472,7 +48808,7 @@ var e9 = new Uint8Array([
   228,
   223
 ]);
-var t9 = new Uint8Array([
+var S6 = new Uint8Array([
   66,
   153,
   145,
@@ -48482,7 +48818,7 @@ var t9 = new Uint8Array([
   218,
   208
 ]);
-var i9 = new Uint8Array([
+var h6 = new Uint8Array([
   42,
   218,
   132,
@@ -48492,7 +48828,7 @@ var i9 = new Uint8Array([
   162,
   50
 ]);
-var s9 = new Uint8Array([
+var T6 = new Uint8Array([
   226,
   75,
   190,
@@ -48502,7 +48838,7 @@ var s9 = new Uint8Array([
   2,
   48
 ]);
-var f9 = new Uint8Array([
+var E6 = new Uint8Array([
   63,
   230,
   234,
@@ -48512,7 +48848,7 @@ var f9 = new Uint8Array([
   198,
   233
 ]);
-var y9 = new Uint8Array([
+var x6 = new Uint8Array([
   80,
   192,
   57,
@@ -48522,7 +48858,7 @@ var y9 = new Uint8Array([
   141,
   192
 ]);
-var P9 = new Uint8Array([
+var k6 = new Uint8Array([
   78,
   146,
   104,
@@ -48532,7 +48868,7 @@ var P9 = new Uint8Array([
   95,
   28
 ]);
-var v9 = new Uint8Array([
+var U6 = new Uint8Array([
   70,
   7,
   75,
@@ -48542,7 +48878,7 @@ var v9 = new Uint8Array([
   86,
   107
 ]);
-var R9 = new Uint8Array([
+var z6 = new Uint8Array([
   101,
   242,
   87,
@@ -48552,7 +48888,7 @@ var R9 = new Uint8Array([
   193,
   89
 ]);
-var D9 = new Uint8Array([
+var j6 = new Uint8Array([
   152,
   218,
   134,
@@ -48562,7 +48898,7 @@ var D9 = new Uint8Array([
   111,
   24
 ]);
-var V9 = new Uint8Array([
+var $6 = new Uint8Array([
   103,
   117,
   88,
@@ -48572,7 +48908,7 @@ var V9 = new Uint8Array([
   241,
   194
 ]);
-var M9 = new Uint8Array([
+var q6 = new Uint8Array([
   51,
   236,
   56,
@@ -48582,7 +48918,7 @@ var M9 = new Uint8Array([
   191,
   15
 ]);
-var O9 = new Uint8Array([
+var e4 = new Uint8Array([
   159,
   129,
   136,
@@ -48592,7 +48928,7 @@ var O9 = new Uint8Array([
   127,
   155
 ]);
-var L9 = new Uint8Array([
+var t4 = new Uint8Array([
   175,
   104,
   6,
@@ -48602,7 +48938,7 @@ var L9 = new Uint8Array([
   177,
   29
 ]);
-var B9 = new Uint8Array([
+var i4 = new Uint8Array([
   49,
   42,
   134,
@@ -48612,7 +48948,7 @@ var B9 = new Uint8Array([
   138,
   130
 ]);
-var G9 = new Uint8Array([
+var s4 = new Uint8Array([
   136,
   218,
   34,
@@ -48622,7 +48958,7 @@ var G9 = new Uint8Array([
   20,
   237
 ]);
-var $9 = new Uint8Array([
+var g4 = new Uint8Array([
   232,
   188,
   195,
@@ -48632,7 +48968,7 @@ var $9 = new Uint8Array([
   231,
   243
 ]);
-var J9 = new Uint8Array([
+var y4 = new Uint8Array([
   87,
   60,
   50,
@@ -48642,7 +48978,7 @@ var J9 = new Uint8Array([
   77,
   23
 ]);
-var Z9 = new Uint8Array([
+var p4 = new Uint8Array([
   85,
   126,
   184,
@@ -48652,7 +48988,7 @@ var Z9 = new Uint8Array([
   89,
   89
 ]);
-var e6 = new Uint8Array([
+var C4 = new Uint8Array([
   102,
   218,
   88,
@@ -48662,310 +48998,314 @@ var e6 = new Uint8Array([
   24,
   62
 ]);
-var Gye = 1367932928;
-var jye = 1367932929;
-var Yye = 1367932930;
-var Xye = 1367932931;
-var $ye = 1367932932;
-var Kye = 1367932933;
-var Jye = 1367932934;
-var qye = 1367932935;
-var Zye = 1367932936;
-var Qye = 1367932937;
-var eAe = 1367932938;
-var rAe = 1367932939;
-var aAe = 1367932940;
-var tAe = 1367932941;
-var nAe = 1367932942;
-var oAe = 1367932943;
-var iAe = 1367932944;
-var cAe = 1367932945;
-var lAe = 1367932946;
-var sAe = 1367932947;
-var uAe = 1367932948;
-var dAe = 1367932949;
-var fAe = 1367932950;
-var gAe = 1367932951;
-var mAe = 1367932952;
-var yAe = 1367932953;
-var AAe = 1367932954;
-var pAe = 1367932955;
-var PAe = 1367932956;
-var bAe = 1367932957;
-var CAe = 1367932958;
-var vAe = 1367932959;
-var SAe = 1367932960;
-var RAe = 1367932961;
-var IAe = 1367932962;
-var hAe = 1367932963;
-var DAe = 1367932964;
-var TAe = 1367932965;
-var wAe = 1367932966;
-var VAe = 1367932967;
-var WAe = 1367932968;
-var EAe = 1367932969;
-var MAe = 1367932970;
-var _Ae = 1367932971;
-var xAe = 1367932972;
-var OAe = 1367932973;
-var NAe = 1367932974;
-var kAe = 1367932975;
-var LAe = 1367932976;
-var FAe = 1367932977;
-var UAe = 1367932978;
-var BAe = 1367932979;
-var zAe = 1367932980;
-var HAe = 1367932981;
-var GAe = 1367932982;
-var jAe = 1367932983;
-var YAe = 1367932984;
-var XAe = 1367932985;
-var $Ae = 1367932986;
-var KAe = 1367932987;
-var JAe = 1367932988;
-var qAe = 1367932989;
-var ZAe = 1367932990;
-var QAe = 1367932991;
-var epe = 1367932992;
-var rpe = 1367932993;
-var ape = 1367932994;
-var tpe = 1367932995;
-var npe = 1367932996;
-var ope = 1367932997;
-var ipe = 1367932998;
-var cpe = 1367932999;
-var lpe = 1367933e3;
-var spe = 1367933001;
-var upe = 1367933002;
-var dpe = 1367933003;
-var fpe = 1367933004;
-var gpe = 1367933005;
-var mpe = 1367933006;
-var ype = 1367933007;
-var Ape = 1367933008;
-var ppe = 1367933009;
-var Ppe = 1367933010;
-var bpe = 1367933011;
-var Cpe = 1367933012;
-var vpe = 1367933013;
-var Spe = 1367933014;
-var Rpe = 1367933015;
-var Ipe = 1367933016;
-var hpe = 1367933017;
-var Dpe = 1367933018;
-var Tpe = 1367933019;
-var wpe = 1367933020;
-var Vpe = 1367933021;
-var Wpe = 1367933022;
-var Epe = 1367933023;
-var Mpe = 1367933024;
-var _pe = 1367933025;
-var xpe = 1367933026;
-var Ope = 1367933027;
-var Npe = 1367933028;
-var kpe = 1367933029;
-var Lpe = 1367933030;
-var Fpe = 1367933031;
-var Upe = 1367933032;
-var Bpe = 1367933033;
-var zpe = 1367933034;
-var Hpe = 1367933035;
-var Gpe = 1367933036;
-var jpe = 1367933037;
-var Ype = 1367933038;
-var Xpe = 1367933039;
-var $pe = 1367933040;
-var Kpe = 1367933041;
-var Jpe = 1367933042;
-var qpe = 1367933043;
-var Zpe = 1367933044;
-var Qpe = 1367933045;
-var ePe = 1367933046;
-var rPe = 1367933047;
-var aPe = 1367933048;
-var tPe = 1367933049;
-var nPe = 1367933050;
-var oPe = 1367933051;
-var iPe = 1367933052;
-var cPe = 1367933053;
-var lPe = 1367933054;
-var sPe = 1367933055;
-var uPe = 1367933056;
-var dPe = 1367933057;
-var fPe = 1367933058;
-var gPe = 1367933059;
-var mPe = 1367933060;
-var yPe = 1367933061;
-var APe = 1367933062;
-var pPe = 1367933063;
-var PPe = 1367933064;
-var t6;
-process.env.NODE_ENV !== "production" && (t6 = {
-  [fPe]: "Achievement already claimed",
-  [APe]: "Achievement definition invalid",
-  [uPe]: "Achievement disabled",
-  [yPe]: "Achievement metric unsupported",
-  [sPe]: "Achievement not found",
-  [gPe]: "Achievement prerequisite not met",
-  [mPe]: "Achievement requirement not met",
-  [pPe]: "Achievement revision mismatch",
-  [dPe]: "Achievement tier invalid",
-  [PPe]: "Achievement title unavailable",
-  [yAe]: "Already exists",
-  [_Ae]: "Bounding box failed",
-  [sAe]: "Capacity exceeded",
-  [_pe]: "Career XP budget required",
-  [Ope]: "Career XP budget not reconciled",
-  [Spe]: "Ceasefire cooldown active",
-  [vpe]: "Ceasefire too short",
-  [Jye]: "Celestial body type mismatch",
-  [Wpe]: "Character research sync required",
-  [iPe]: "Claim stake not operable",
-  [ZAe]: "Outlaw commitment window still active",
-  [dAe]: "Cooldown active",
-  [Qye]: "Crafting hab not evicted",
-  [gAe]: "Crafting job limit reached",
-  [jAe]: "Crew already bound",
-  [LAe]: "Crew asset mismatch",
-  [KAe]: "Crew authority mismatch",
-  [BAe]: "Crew bad status",
-  [zAe]: "Crew busy",
-  [FAe]: "Crew feature disabled",
-  [UAe]: "Crew record not found",
-  [$Ae]: "Crew roster owner mismatch",
-  [YAe]: "Crew XP award too large",
-  [cPe]: "Defender crew witness invalid",
-  [AAe]: "Duplicate resource",
-  [wAe]: "Epoch division error",
-  [IAe]: "Escrow underflow",
-  [eAe]: "Eviction not delinquent",
-  [mpe]: "Faction is allied",
-  [tpe]: "Faction bridge inconsistent",
-  [Vpe]: "Faction capture rate limited",
-  [ype]: "Faction ceasefire active",
-  [Dpe]: "Faction directive rate limited",
-  [qAe]: "Faction drain blocked: own-faction opposition requires an outlaw declaration",
-  [rpe]: "Faction flag not permitted",
-  [wpe]: "Faction fleet cap exceeded",
-  [oPe]: "Faction market not draft",
-  [upe]: "Faction market PDA mismatch",
-  [dpe]: "Faction market treasury mismatch",
-  [oAe]: "Faction mismatch",
-  [gpe]: "Faction market not active",
-  [Ape]: "Faction is not a combatant",
-  [Rpe]: "Faction ownership mismatch",
-  [fpe]: "Faction reserve floor",
-  [JAe]: "Fleet crew page conflict",
-  [Tpe]: "Fleet not owned by faction",
-  [tAe]: "Game mismatch",
-  [GAe]: "Gear slot occupied",
-  [bAe]: "Global ceasefire active",
-  [mAe]: "Multiple hubs placed",
-  [aAe]: "Id mismatch",
-  [Zye]: "Claim stake status mismatch",
-  [SAe]: "Instance deactivated",
-  [hAe]: "Insufficient amount",
-  [Ppe]: "Invalid faction",
-  [epe]: "Invalid faction flags",
-  [ape]: "Invalid faction status transition",
-  [hpe]: "Invalid fleet directive",
-  [Yye]: "Invalid fleet size",
-  [$ye]: "Invalid input",
-  [MAe]: "Invalid path",
-  [Cpe]: "Invalid relation argument",
-  [VAe]: "Invalid timestamp",
-  [xAe]: "Invariant violation",
-  [bpe]: "Max allies exceeded",
-  [jye]: "Must be only instruction",
-  [pAe]: "Not At Central Space Station",
-  [Xye]: "Not found",
-  [PAe]: "Not within range",
-  [RAe]: "Numeric overflow",
-  [HAe]: "Perk offer gate",
-  [nAe]: "Profile mismatch",
-  [Gye]: "Program mismatch",
-  [EAe]: "Region invalid",
-  [WAe]: "Region not found",
-  [qpe]: "Rent baseline inconsistent",
-  [Jpe]: "Rent budget stale",
-  [aPe]: "Rent cancel refused",
-  [Gpe]: "Rent catalog state mismatch",
-  [NAe]: "Fleet is rented",
-  [ePe]: "Rent evaluation conflict",
-  [Kpe]: "Rent evaluation incomplete",
-  [rPe]: "Rent evaluation stale",
-  [Hpe]: "Rent field retired: use SetPlanetRentGrid",
-  [Ype]: "Rent hint invalid",
-  [Bpe]: "Rent history invalid",
-  [jpe]: "Rent history missing",
-  [Qpe]: "Rent nothing to settle",
-  [$pe]: "Rent numeric domain",
-  [Xpe]: "Rent selector invalid",
-  [tPe]: "Rent settlement required",
-  [Zpe]: "Rent stake evictable",
-  [nPe]: "Rent stake not invalidated",
-  [zpe]: "Rent write version mismatch",
-  [uAe]: "Requirements not met",
-  [QAe]: "Reserved faction id",
-  [kAe]: "Crew roster page mismatch",
-  [ppe]: "Self relation",
-  [OAe]: "Sequence ids do not match",
-  [XAe]: "Set perk definitions unsupported",
-  [spe]: "Standing account required",
-  [cpe]: "Standing epoch cap exceeded",
-  [ope]: "Standing faction mismatch",
-  [ipe]: "Standing PDA mismatch",
-  [npe]: "Standing profile mismatch",
-  [lpe]: "Standing too low",
-  [Ipe]: "Starbase contested",
-  [cAe]: "Starbase destroyed",
-  [lAe]: "Starbase not destroyed",
-  [rAe]: "State mismatch",
-  [qye]: "Status mismatch",
-  [Upe]: "Structure XP accrual ledger required",
-  [iAe]: "System mismatch",
-  [Kye]: "Type mismatch",
-  [CAe]: "Unauthorized",
-  [vAe]: "Under construction",
-  [lPe]: "Unsupported claim stake plot row",
-  [fAe]: "Usage limit exceeded",
-  [DAe]: "Withdrawal limit exceeded",
-  [TAe]: "Withdraw disabled",
-  [xpe]: "XP budget config required",
-  [Npe]: "XP budget not active for this game",
-  [kpe]: "XP migration digest mismatch",
-  [Fpe]: "XP migration incomplete",
-  [Epe]: "XP migration in progress",
-  [Lpe]: "XP migration manifest mismatch",
-  [Mpe]: "XP migration phase mismatch"
+var fPe = 1367932928;
+var gPe = 1367932929;
+var mPe = 1367932930;
+var yPe = 1367932931;
+var APe = 1367932932;
+var pPe = 1367932933;
+var PPe = 1367932934;
+var CPe = 1367932935;
+var bPe = 1367932936;
+var vPe = 1367932937;
+var SPe = 1367932938;
+var RPe = 1367932939;
+var IPe = 1367932940;
+var hPe = 1367932941;
+var DPe = 1367932942;
+var wPe = 1367932943;
+var TPe = 1367932944;
+var VPe = 1367932945;
+var WPe = 1367932946;
+var EPe = 1367932947;
+var MPe = 1367932948;
+var _Pe = 1367932949;
+var xPe = 1367932950;
+var NPe = 1367932951;
+var OPe = 1367932952;
+var kPe = 1367932953;
+var LPe = 1367932954;
+var FPe = 1367932955;
+var UPe = 1367932956;
+var BPe = 1367932957;
+var zPe = 1367932958;
+var HPe = 1367932959;
+var GPe = 1367932960;
+var jPe = 1367932961;
+var YPe = 1367932962;
+var XPe = 1367932963;
+var $Pe = 1367932964;
+var KPe = 1367932965;
+var JPe = 1367932966;
+var qPe = 1367932967;
+var ZPe = 1367932968;
+var QPe = 1367932969;
+var eCe = 1367932970;
+var rCe = 1367932971;
+var aCe = 1367932972;
+var tCe = 1367932973;
+var nCe = 1367932974;
+var oCe = 1367932975;
+var iCe = 1367932976;
+var cCe = 1367932977;
+var lCe = 1367932978;
+var sCe = 1367932979;
+var uCe = 1367932980;
+var dCe = 1367932981;
+var fCe = 1367932982;
+var gCe = 1367932983;
+var mCe = 1367932984;
+var yCe = 1367932985;
+var ACe = 1367932986;
+var pCe = 1367932987;
+var PCe = 1367932988;
+var CCe = 1367932989;
+var bCe = 1367932990;
+var vCe = 1367932991;
+var SCe = 1367932992;
+var RCe = 1367932993;
+var ICe = 1367932994;
+var hCe = 1367932995;
+var DCe = 1367932996;
+var wCe = 1367932997;
+var TCe = 1367932998;
+var VCe = 1367932999;
+var WCe = 1367933e3;
+var ECe = 1367933001;
+var MCe = 1367933002;
+var _Ce = 1367933003;
+var xCe = 1367933004;
+var NCe = 1367933005;
+var OCe = 1367933006;
+var kCe = 1367933007;
+var LCe = 1367933008;
+var FCe = 1367933009;
+var UCe = 1367933010;
+var BCe = 1367933011;
+var zCe = 1367933012;
+var HCe = 1367933013;
+var GCe = 1367933014;
+var jCe = 1367933015;
+var YCe = 1367933016;
+var XCe = 1367933017;
+var $Ce = 1367933018;
+var KCe = 1367933019;
+var JCe = 1367933020;
+var qCe = 1367933021;
+var ZCe = 1367933022;
+var QCe = 1367933023;
+var ebe = 1367933024;
+var rbe = 1367933025;
+var abe = 1367933026;
+var tbe = 1367933027;
+var nbe = 1367933028;
+var obe = 1367933029;
+var ibe = 1367933030;
+var cbe = 1367933031;
+var lbe = 1367933032;
+var sbe = 1367933033;
+var ube = 1367933034;
+var dbe = 1367933035;
+var fbe = 1367933036;
+var gbe = 1367933037;
+var mbe = 1367933038;
+var ybe = 1367933039;
+var Abe = 1367933040;
+var pbe = 1367933041;
+var Pbe = 1367933042;
+var Cbe = 1367933043;
+var bbe = 1367933044;
+var vbe = 1367933045;
+var Sbe = 1367933046;
+var Rbe = 1367933047;
+var Ibe = 1367933048;
+var hbe = 1367933049;
+var Dbe = 1367933050;
+var wbe = 1367933051;
+var Tbe = 1367933052;
+var Vbe = 1367933053;
+var Wbe = 1367933054;
+var Ebe = 1367933055;
+var Mbe = 1367933056;
+var _be = 1367933057;
+var xbe = 1367933058;
+var Nbe = 1367933059;
+var Obe = 1367933060;
+var kbe = 1367933061;
+var Lbe = 1367933062;
+var Fbe = 1367933063;
+var Ube = 1367933064;
+var Bbe = 1367933065;
+var zbe = 1367933066;
+var S4;
+process.env.NODE_ENV !== "production" && (S4 = {
+  [xbe]: "Achievement already claimed",
+  [Bbe]: "Achievement counters required",
+  [Lbe]: "Achievement definition invalid",
+  [Mbe]: "Achievement disabled",
+  [kbe]: "Achievement metric unsupported",
+  [Ebe]: "Achievement not found",
+  [Nbe]: "Achievement prerequisite not met",
+  [Obe]: "Achievement requirement not met",
+  [Fbe]: "Achievement revision mismatch",
+  [zbe]: "Achievement rules invalid",
+  [_be]: "Achievement tier invalid",
+  [Ube]: "Achievement title unavailable",
+  [kPe]: "Already exists",
+  [rCe]: "Bounding box failed",
+  [EPe]: "Capacity exceeded",
+  [rbe]: "Career XP budget required",
+  [tbe]: "Career XP budget not reconciled",
+  [GCe]: "Ceasefire cooldown active",
+  [HCe]: "Ceasefire too short",
+  [PPe]: "Celestial body type mismatch",
+  [ZCe]: "Character research sync required",
+  [Tbe]: "Claim stake not operable",
+  [bCe]: "Outlaw commitment window still active",
+  [_Pe]: "Cooldown active",
+  [vPe]: "Crafting hab not evicted",
+  [NPe]: "Crafting job limit reached",
+  [gCe]: "Crew already bound",
+  [iCe]: "Crew asset mismatch",
+  [pCe]: "Crew authority mismatch",
+  [sCe]: "Crew bad status",
+  [uCe]: "Crew busy",
+  [cCe]: "Crew feature disabled",
+  [lCe]: "Crew record not found",
+  [ACe]: "Crew roster owner mismatch",
+  [mCe]: "Crew XP award too large",
+  [Vbe]: "Defender crew witness invalid",
+  [LPe]: "Duplicate resource",
+  [JPe]: "Epoch division error",
+  [YPe]: "Escrow underflow",
+  [SPe]: "Eviction not delinquent",
+  [OCe]: "Faction is allied",
+  [hCe]: "Faction bridge inconsistent",
+  [qCe]: "Faction capture rate limited",
+  [kCe]: "Faction ceasefire active",
+  [$Ce]: "Faction directive rate limited",
+  [CCe]: "Faction drain blocked: own-faction opposition requires an outlaw declaration",
+  [RCe]: "Faction flag not permitted",
+  [JCe]: "Faction fleet cap exceeded",
+  [wbe]: "Faction market not draft",
+  [MCe]: "Faction market PDA mismatch",
+  [_Ce]: "Faction market treasury mismatch",
+  [wPe]: "Faction mismatch",
+  [NCe]: "Faction market not active",
+  [LCe]: "Faction is not a combatant",
+  [jCe]: "Faction ownership mismatch",
+  [xCe]: "Faction reserve floor",
+  [PCe]: "Fleet crew page conflict",
+  [KCe]: "Fleet not owned by faction",
+  [hPe]: "Game mismatch",
+  [fCe]: "Gear slot occupied",
+  [BPe]: "Global ceasefire active",
+  [OPe]: "Multiple hubs placed",
+  [IPe]: "Id mismatch",
+  [bPe]: "Claim stake status mismatch",
+  [GPe]: "Instance deactivated",
+  [XPe]: "Insufficient amount",
+  [UCe]: "Invalid faction",
+  [SCe]: "Invalid faction flags",
+  [ICe]: "Invalid faction status transition",
+  [XCe]: "Invalid fleet directive",
+  [mPe]: "Invalid fleet size",
+  [APe]: "Invalid input",
+  [eCe]: "Invalid path",
+  [zCe]: "Invalid relation argument",
+  [qPe]: "Invalid timestamp",
+  [aCe]: "Invariant violation",
+  [BCe]: "Max allies exceeded",
+  [gPe]: "Must be only instruction",
+  [FPe]: "Not At Central Space Station",
+  [yPe]: "Not found",
+  [UPe]: "Not within range",
+  [jPe]: "Numeric overflow",
+  [dCe]: "Perk offer gate",
+  [DPe]: "Profile mismatch",
+  [fPe]: "Program mismatch",
+  [QPe]: "Region invalid",
+  [ZPe]: "Region not found",
+  [Cbe]: "Rent baseline inconsistent",
+  [Pbe]: "Rent budget stale",
+  [Ibe]: "Rent cancel refused",
+  [fbe]: "Rent catalog state mismatch",
+  [nCe]: "Fleet is rented",
+  [Sbe]: "Rent evaluation conflict",
+  [pbe]: "Rent evaluation incomplete",
+  [Rbe]: "Rent evaluation stale",
+  [dbe]: "Rent field retired: use SetPlanetRentGrid",
+  [mbe]: "Rent hint invalid",
+  [sbe]: "Rent history invalid",
+  [gbe]: "Rent history missing",
+  [vbe]: "Rent nothing to settle",
+  [Abe]: "Rent numeric domain",
+  [ybe]: "Rent selector invalid",
+  [hbe]: "Rent settlement required",
+  [bbe]: "Rent stake evictable",
+  [Dbe]: "Rent stake not invalidated",
+  [ube]: "Rent write version mismatch",
+  [MPe]: "Requirements not met",
+  [vCe]: "Reserved faction id",
+  [oCe]: "Crew roster page mismatch",
+  [FCe]: "Self relation",
+  [tCe]: "Sequence ids do not match",
+  [yCe]: "Set perk definitions unsupported",
+  [ECe]: "Standing account required",
+  [VCe]: "Standing epoch cap exceeded",
+  [wCe]: "Standing faction mismatch",
+  [TCe]: "Standing PDA mismatch",
+  [DCe]: "Standing profile mismatch",
+  [WCe]: "Standing too low",
+  [YCe]: "Starbase contested",
+  [VPe]: "Starbase destroyed",
+  [WPe]: "Starbase not destroyed",
+  [RPe]: "State mismatch",
+  [CPe]: "Status mismatch",
+  [lbe]: "Structure XP accrual ledger required",
+  [TPe]: "System mismatch",
+  [pPe]: "Type mismatch",
+  [zPe]: "Unauthorized",
+  [HPe]: "Under construction",
+  [Wbe]: "Unsupported claim stake plot row",
+  [xPe]: "Usage limit exceeded",
+  [$Pe]: "Withdrawal limit exceeded",
+  [KPe]: "Withdraw disabled",
+  [abe]: "XP budget config required",
+  [nbe]: "XP budget not active for this game",
+  [obe]: "XP migration digest mismatch",
+  [cbe]: "XP migration incomplete",
+  [QCe]: "XP migration in progress",
+  [ibe]: "XP migration manifest mismatch",
+  [ebe]: "XP migration phase mismatch"
 });
-var bPe = 1367932928;
-var CPe = 1367932929;
-var vPe = 1367932930;
-var SPe = 1367932931;
-var RPe = 1367932932;
-var IPe = 1367932933;
-var hPe = 1367932934;
-var DPe = 1367932935;
-var TPe = 1367932936;
-var wPe = 1367932937;
-var VPe = 1367932938;
-var WPe = 1367932939;
-var EPe = 1367932940;
-var MPe = 1367932941;
-var _Pe = 1367932942;
-var xPe = 1367932943;
-var OPe = 1367932944;
-var NPe = 1367932945;
-var kPe = 1367932946;
-var LPe = 1367932947;
-var FPe = 1367932948;
-var UPe = 1367932949;
-var BPe = 1367932950;
-var zPe = 1367932951;
-var HPe = 1367932952;
-process.env.NODE_ENV !== "production" && (TPe + "", wPe + "", FPe + "", LPe + "", NPe + "", VPe + "", HPe + "", OPe + "", BPe + "", IPe + "", CPe + "", bPe + "", SPe + "", hPe + "", UPe + "", DPe + "", vPe + "", WPe + "", xPe + "", _Pe + "", MPe + "", EPe + "", RPe + "", kPe + "", zPe + "");
-var GPe = {
+var Hbe = 1367932928;
+var Gbe = 1367932929;
+var jbe = 1367932930;
+var Ybe = 1367932931;
+var Xbe = 1367932932;
+var $be = 1367932933;
+var Kbe = 1367932934;
+var Jbe = 1367932935;
+var qbe = 1367932936;
+var Zbe = 1367932937;
+var Qbe = 1367932938;
+var eve = 1367932939;
+var rve = 1367932940;
+var ave = 1367932941;
+var tve = 1367932942;
+var nve = 1367932943;
+var ove = 1367932944;
+var ive = 1367932945;
+var cve = 1367932946;
+var lve = 1367932947;
+var sve = 1367932948;
+var uve = 1367932949;
+var dve = 1367932950;
+var fve = 1367932951;
+var gve = 1367932952;
+process.env.NODE_ENV !== "production" && (qbe + "", Zbe + "", sve + "", lve + "", ive + "", Qbe + "", gve + "", ove + "", dve + "", $be + "", Gbe + "", Hbe + "", Ybe + "", Kbe + "", uve + "", Jbe + "", jbe + "", eve + "", nve + "", tve + "", ave + "", rve + "", Xbe + "", cve + "", fve + "");
+var mve = {
   MANAGE_GAME: 1n << 0n,
   MANAGE_SYSTEM: 1n << 1n,
   MANAGE_STAR: 1n << 2n,
@@ -49216,19 +49556,19 @@ function cargoInventory(value) {
 }
 
 // node_modules/@aephia/atlas-kit/dist/internal/c4/discriminators.js
-var CELESTIAL_BODY_DISCRIMINATOR = /* @__PURE__ */ immutableBytes(I1);
-var CHARACTER_DISCRIMINATOR = /* @__PURE__ */ immutableBytes(Io);
-var CLAIM_STAKE_INSTANCE_DISCRIMINATOR = /* @__PURE__ */ immutableBytes(O1);
-var CRAFTING_HAB_INSTANCE_DISCRIMINATOR = /* @__PURE__ */ immutableBytes(Y1);
-var CRAFTING_PROCESS_DISCRIMINATOR = /* @__PURE__ */ immutableBytes(K1);
-var FACTION_MARKET_DISCRIMINATOR = /* @__PURE__ */ immutableBytes(IP);
-var FLEET_DISCRIMINATOR2 = /* @__PURE__ */ immutableBytes(ho);
-var GAME_DISCRIMINATOR = /* @__PURE__ */ immutableBytes(Do);
-var LOCAL_MARKET_DISCRIMINATOR = /* @__PURE__ */ immutableBytes(Rb);
-var RECIPE_DISCRIMINATOR = /* @__PURE__ */ immutableBytes(uC);
-var STARBASE_PLAYER_DISCRIMINATOR = /* @__PURE__ */ immutableBytes(Nv);
-var STARBASE_UPGRADE_PROCESS_DISCRIMINATOR = /* @__PURE__ */ immutableBytes(Gv);
-var STAR_SYSTEM_DISCRIMINATOR = /* @__PURE__ */ immutableBytes(Xv);
+var CELESTIAL_BODY_DISCRIMINATOR = /* @__PURE__ */ immutableBytes(G1);
+var CHARACTER_DISCRIMINATOR = /* @__PURE__ */ immutableBytes(Do);
+var CLAIM_STAKE_INSTANCE_DISCRIMINATOR = /* @__PURE__ */ immutableBytes(ry);
+var CRAFTING_HAB_INSTANCE_DISCRIMINATOR = /* @__PURE__ */ immutableBytes(fy);
+var CRAFTING_PROCESS_DISCRIMINATOR = /* @__PURE__ */ immutableBytes(yy);
+var FACTION_MARKET_DISCRIMINATOR = /* @__PURE__ */ immutableBytes(aC);
+var FLEET_DISCRIMINATOR2 = /* @__PURE__ */ immutableBytes(wo);
+var GAME_DISCRIMINATOR = /* @__PURE__ */ immutableBytes(To);
+var LOCAL_MARKET_DISCRIMINATOR = /* @__PURE__ */ immutableBytes(rb);
+var RECIPE_DISCRIMINATOR = /* @__PURE__ */ immutableBytes(zb);
+var STARBASE_PLAYER_DISCRIMINATOR = /* @__PURE__ */ immutableBytes(SS);
+var STARBASE_UPGRADE_PROCESS_DISCRIMINATOR = /* @__PURE__ */ immutableBytes(WS);
+var STAR_SYSTEM_DISCRIMINATOR = /* @__PURE__ */ immutableBytes(_S);
 
 // node_modules/@aephia/atlas-kit/dist/internal/c4/pda.js
 var textEncoder = /* @__PURE__ */ new TextEncoder();
@@ -49282,6 +49622,8 @@ var FLEET_MINIMUM_DATA_LENGTH = 686;
 var FLEET_LABEL_OFFSET2 = 141;
 var FLEET_LABEL_LENGTH = 64;
 var FLEET_LABEL_SEED_PART_LENGTH = 32;
+var FLEET_VARIABLE_FIELDS_OFFSET = 634;
+var LAST_KNOWN_FLEET_STATE_VARIANT = 8;
 var FLEET_FILTER_OFFSETS = /* @__PURE__ */ Object.freeze({
   discriminator: 0,
   game: 10,
@@ -49300,11 +49642,11 @@ function cargoPod(pod) {
 }
 function ammoUsage(value) {
   switch (value) {
-    case Ot.None:
+    case Ft.None:
       return "none";
-    case Ot.Light:
+    case Ft.Light:
       return "light";
-    case Ot.Heavy:
+    case Ft.Heavy:
       return "heavy";
     /* v8 ignore next -- generated enum decoding and compile-time exhaustiveness guard this branch. */
     default:
@@ -49349,12 +49691,35 @@ function translateState(state2) {
         resourceIds: [...value.resources]
       };
     }
+    case "MiningSession": {
+      const value = state2.fields[0];
+      return {
+        asteroid: value.asteroid,
+        cargoCapacity: value.cargoCapacity,
+        carries: {
+          prepaidAmmoRaw: value.ammoCredit,
+          prepaidFoodRaw: value.foodCredit,
+          resources: value.resources.map((resource2) => ({
+            cargoId: resource2.cargoId,
+            legacyXpRaw: resource2.legacyXpCarry,
+            productionRaw: resource2.productionCarry
+          }))
+        },
+        exitFuelCeiling: value.exitFuelCeiling,
+        kind: "mining",
+        minedStorageUnits: value.minedStorageUnits,
+        regionXpModifier: value.regionXpModifier.toNumber(),
+        regionXpModifierRaw: value.regionXpModifier.raw,
+        resourceIds: value.resources.map(({ cargoId }) => cargoId)
+      };
+    }
     case "MoveWarp": {
       const value = state2.fields[0];
       return {
         arrivesAtUnixSeconds: value.warpFinish,
         departsAtUnixSeconds: value.warpStart,
         kind: "warp",
+        lane: value.isLane !== 0,
         to: coordinates(value.to)
       };
     }
@@ -49391,7 +49756,45 @@ function translateState(state2) {
     }
   }
 }
-function translateFleet(fleet, fleetLabelSeed) {
+function fleetStateOffset(bytes, offset) {
+  return getStructDecoder([
+    ["fleetShips", getMapDecoder(Ee(), getU64Decoder())],
+    ["respawningCargo", Ir()],
+    ["components", Ir()],
+    ["cargoHold", Ir()],
+    [
+      "activeStimulants",
+      getMapDecoder(xa(), ql())
+    ],
+    ["fundedNpcXp", getU8Decoder()]
+  ]).read(bytes, offset + FLEET_VARIABLE_FIELDS_OFFSET)[1];
+}
+function getFleetAccountDecoder() {
+  const decoder = SC();
+  return {
+    read(bytes, offset) {
+      try {
+        const [fleet, end] = decoder.read(bytes, offset);
+        return [{ fleet }, end];
+      } catch (error2) {
+        let at2;
+        try {
+          at2 = fleetStateOffset(bytes, offset);
+        } catch {
+          throw error2;
+        }
+        const variant = bytes[at2];
+        if (variant === void 0 || variant <= LAST_KNOWN_FLEET_STATE_VARIANT)
+          throw error2;
+        const known = new Uint8Array(at2 - offset + 1);
+        known.set(bytes.subarray(offset, at2));
+        const [fleet] = decoder.read(known, 0);
+        return [{ fleet, unrecognizedState: variant }, bytes.length];
+      }
+    }
+  };
+}
+function translateFleet(fleet, fleetLabelSeed, unrecognizedState) {
   const translated = {
     activeStimulants: [...fleet.activeStimulants].map(([key, stimulant]) => ({
       chargesRemaining: stimulant.chargesRemaining,
@@ -49429,7 +49832,7 @@ function translateFleet(fleet, fleetLabelSeed) {
     shipDefinitionsSeqId: fleet.shipDefinitionsSeqId,
     sp: fleet.sp,
     stance: { ammoUsage: ammoUsage(fleet.stance.ammoUsage) },
-    state: translateState(fleet.state),
+    state: unrecognizedState === void 0 ? translateState(fleet.state) : { kind: "unrecognized", variant: unrecognizedState },
     stats: translateShipStats(fleet.stats),
     subProfile: fleet.subProfile,
     subProfileInvalidator: fleet.subProfileInvalidator,
@@ -49466,7 +49869,7 @@ var fleetAccountDefinition = /* @__PURE__ */ defineAccount({
   program: "sage",
   discriminator: FLEET_DISCRIMINATOR2,
   length: FLEET_MINIMUM_DATA_LENGTH
-}, GP, (fleet, account) => translateFleet(fleet, immutableBytes(account.data.slice(FLEET_LABEL_OFFSET2, FLEET_LABEL_OFFSET2 + FLEET_LABEL_LENGTH))));
+}, getFleetAccountDecoder, ({ fleet, unrecognizedState }, account) => translateFleet(fleet, immutableBytes(account.data.slice(FLEET_LABEL_OFFSET2, FLEET_LABEL_OFFSET2 + FLEET_LABEL_LENGTH)), unrecognizedState));
 function buildFleetGameDiscoveryFilters(game) {
   return Object.freeze([
     {
@@ -49855,15 +50258,15 @@ function hydrateShipStats(value) {
 // node_modules/@aephia/atlas-kit/dist/internal/c4/claim-stake-definitions.js
 function tier2(value) {
   switch (value) {
-    case lo.One:
+    case uo.One:
       return "one";
-    case lo.Two:
+    case uo.Two:
       return "two";
-    case lo.Three:
+    case uo.Three:
       return "three";
-    case lo.Four:
+    case uo.Four:
       return "four";
-    case lo.Five:
+    case uo.Five:
       return "five";
     /* v8 ignore next -- the generated enum decoder rejects unknown values. */
     default:
@@ -49902,17 +50305,17 @@ function habBuildingDefinitionByteLength(row) {
 // node_modules/@aephia/atlas-kit/dist/internal/c4/character-modifier.js
 function optionalTier(tier3) {
   switch (tier3) {
-    case bn.None:
+    case vn.None:
       return void 0;
-    case bn.One:
+    case vn.One:
       return 1;
-    case bn.Two:
+    case vn.Two:
       return 2;
-    case bn.Three:
+    case vn.Three:
       return 3;
-    case bn.Four:
+    case vn.Four:
       return 4;
-    case bn.Five:
+    case vn.Five:
       return 5;
     /* v8 ignore next -- the generated enum decoder rejects unknown values. */
     default:
@@ -49921,11 +50324,11 @@ function optionalTier(tier3) {
 }
 function riskZone(zone) {
   switch (zone) {
-    case xn.LowRiskZone:
+    case On.LowRiskZone:
       return "low";
-    case xn.MediumRiskZone:
+    case On.MediumRiskZone:
       return "medium";
-    case xn.HighRiskZone:
+    case On.HighRiskZone:
       return "high";
     /* v8 ignore next -- the generated enum decoder rejects unknown values. */
     default:
@@ -49934,21 +50337,21 @@ function riskZone(zone) {
 }
 function shipSize(size) {
   switch (size) {
-    case eo.XxSmall:
+    case ao.XxSmall:
       return "xx-small";
-    case eo.Xsmall:
+    case ao.Xsmall:
       return "x-small";
-    case eo.Small:
+    case ao.Small:
       return "small";
-    case eo.Medium:
+    case ao.Medium:
       return "medium";
-    case eo.Large:
+    case ao.Large:
       return "large";
-    case eo.Capital:
+    case ao.Capital:
       return "capital";
-    case eo.Commander:
+    case ao.Commander:
       return "commander";
-    case eo.Titan:
+    case ao.Titan:
       return "titan";
     /* v8 ignore next -- the generated enum decoder rejects unknown values. */
     default:
@@ -50012,7 +50415,7 @@ function decodeExactly(account, scope) {
   if (shared)
     return shared;
   try {
-    const [decoded, offset] = qP().read(account.data, 0);
+    const [decoded, offset] = VC().read(account.data, 0);
     if (offset !== account.data.length) {
       throw new RangeError(`Decoded ${offset} of ${account.data.length} Game account bytes; trailing bytes are not accepted.`);
     }
@@ -50027,21 +50430,21 @@ var GAME_FRESH_PENDING_VERSION = 7;
 var SUPPORTED_GAME_RUNTIME_VERSIONS = [5, 6];
 function shipSize2(sizeClass) {
   switch (sizeClass) {
-    case eo.XxSmall:
+    case ao.XxSmall:
       return "xx-small";
-    case eo.Xsmall:
+    case ao.Xsmall:
       return "x-small";
-    case eo.Small:
+    case ao.Small:
       return "small";
-    case eo.Medium:
+    case ao.Medium:
       return "medium";
-    case eo.Large:
+    case ao.Large:
       return "large";
-    case eo.Capital:
+    case ao.Capital:
       return "capital";
-    case eo.Commander:
+    case ao.Commander:
       return "commander";
-    case eo.Titan:
+    case ao.Titan:
       return "titan";
     /* v8 ignore next -- the generated enum decoder rejects unknown values. */
     default:
@@ -50159,14 +50562,14 @@ function translateHabBuildingsSection(game) {
   };
 }
 var XP_CATEGORIES = [
-  [po.CouncilRank, "council-rank"],
-  [po.DailyXp, "daily"],
-  [po.Pilot, "pilot"],
-  [po.DataRunner, "data-runner"],
-  [po.Mining, "mining"],
-  [po.Building, "building"],
-  [po.Crafting, "crafting"],
-  [po.Combat, "combat"]
+  [Co.CouncilRank, "council-rank"],
+  [Co.DailyXp, "daily"],
+  [Co.Pilot, "pilot"],
+  [Co.DataRunner, "data-runner"],
+  [Co.Mining, "mining"],
+  [Co.Building, "building"],
+  [Co.Crafting, "crafting"],
+  [Co.Combat, "combat"]
 ];
 function decodeRegistryGame(programs, account) {
   validateGameAccount(account, programs);
@@ -50712,12 +51115,24 @@ function translateClaimStake(value) {
     version: value.version
   };
 }
+var MINING_XP_EXTENSION_MARKER = /* @__PURE__ */ new TextEncoder().encode("SAGEMXP");
+var MINING_XP_EXTENSION_LENGTH = 24;
+function getClaimStakeAccountDecoder() {
+  const decoder = ay();
+  return {
+    read(bytes, offset) {
+      const [stake, end] = decoder.read(bytes, offset);
+      const extension = bytes.subarray(end);
+      return extension.length === MINING_XP_EXTENSION_LENGTH && MINING_XP_EXTENSION_MARKER.every((byte, index) => extension[index] === byte) ? [stake, bytes.length] : [stake, end];
+    }
+  };
+}
 var claimStakeAccountDefinition = /* @__PURE__ */ defineAccount({
   type: "claimStakeInstance",
   program: "sage",
   discriminator: CLAIM_STAKE_INSTANCE_DISCRIMINATOR,
   length: CLAIM_STAKE_MINIMUM_DATA_LENGTH
-}, N1, translateClaimStake);
+}, getClaimStakeAccountDecoder, translateClaimStake);
 function buildClaimStakeGameDiscoveryFilters(game) {
   return Object.freeze([
     {
@@ -50845,7 +51260,7 @@ function readCompatibleCraftingProcess(bytes, offset) {
   const version2 = bytes[offset + 8];
   if (!CRAFTING_PROCESS_VERSIONS.includes(version2))
     throw new RangeError(`Unsupported CraftingProcess version ${String(version2)}. Pre-governance processes must be migrated by the game before they can be read; verify the account and the pinned binding version before retrying.`);
-  const [value, end] = J1().read(bytes, offset);
+  const [value, end] = Ay().read(bytes, offset);
   return [value, end];
 }
 
@@ -50894,9 +51309,9 @@ function cargoPod3(value) {
 }
 function recipeStatus(value) {
   switch (value) {
-    case Dn.Active:
+    case Tn.Active:
       return "active";
-    case Dn.Deactivated:
+    case Tn.Deactivated:
       return "deactivated";
     /* v8 ignore next -- the generated enum decoder rejects unknown values. */
     default:
@@ -50905,9 +51320,9 @@ function recipeStatus(value) {
 }
 function feeRecipient(value) {
   switch (value) {
-    case hn.Atlas:
+    case wn.Atlas:
       return "atlas";
-    case hn.Daoatlas:
+    case wn.Daoatlas:
       return "dao-atlas";
     /* v8 ignore next -- the generated enum decoder rejects unknown values. */
     default:
@@ -50916,19 +51331,19 @@ function feeRecipient(value) {
 }
 function starbaseLevel(value) {
   switch (value) {
-    case ro.Level0:
+    case to.Level0:
       return "level-0";
-    case ro.Level1:
+    case to.Level1:
       return "level-1";
-    case ro.Level2:
+    case to.Level2:
       return "level-2";
-    case ro.Level3:
+    case to.Level3:
       return "level-3";
-    case ro.Level4:
+    case to.Level4:
       return "level-4";
-    case ro.Level5:
+    case to.Level5:
       return "level-5";
-    case ro.Css:
+    case to.Css:
       return "css";
     /* v8 ignore next -- the generated enum decoder rejects unknown values. */
     default:
@@ -51062,13 +51477,13 @@ var RECIPE_RULE = {
   discriminator: RECIPE_DISCRIMINATOR,
   length: RECIPE_MINIMUM_DATA_LENGTH
 };
-var recipeAccountDefinition = /* @__PURE__ */ defineAccount(RECIPE_RULE, dC, translateRecipe);
+var recipeAccountDefinition = /* @__PURE__ */ defineAccount(RECIPE_RULE, Hb, translateRecipe);
 var craftingHabAccountDefinition = /* @__PURE__ */ defineAccount({
   type: "craftingHabInstance",
   program: "sage",
   discriminator: CRAFTING_HAB_INSTANCE_DISCRIMINATOR,
   length: CRAFTING_HAB_MINIMUM_DATA_LENGTH
-}, X1, translateHab);
+}, gy, translateHab);
 var craftingProcessAccountDefinition = /* @__PURE__ */ defineAccount({
   type: "craftingProcess",
   program: "sage",
@@ -51150,8 +51565,8 @@ var CHARACTER_IDENTITY_BYTES = 74;
 var CHARACTER_MODIFIERS_MINIMUM_BYTES = 125;
 var CHARACTER_MODIFIERS_OFFSET = /* @__PURE__ */ characterModifiersOffset();
 function characterModifiersOffset() {
-  return CHARACTER_IDENTITY_BYTES + cu().fixedSize + Mm().fixedSize + 8 + // ATLAS balance
-  Qs().fixedSize + Uf().fixedSize;
+  return CHARACTER_IDENTITY_BYTES + su().fixedSize + Gm().fixedSize + 8 + // ATLAS balance
+  ru().fixedSize + $f().fixedSize;
 }
 var CHARACTER_MINIMUM_DATA_LENGTH = CHARACTER_MODIFIERS_OFFSET + CHARACTER_MODIFIERS_MINIMUM_BYTES;
 function translateCharacter(character) {
@@ -51181,8 +51596,8 @@ function translateCharacter(character) {
     },
     playerProfile: character.playerProfile,
     version: character.version,
-    // Each field is mapped explicitly, so new generated fields (such as
-    // career mastery progression) never leak into the public XP shape.
+    // Each field is mapped explicitly, so new generated fields never leak
+    // into the public XP shape.
     xp: {
       building: xpCategory(character.xpInfo.building),
       combat: xpCategory(character.xpInfo.combat),
@@ -51193,7 +51608,49 @@ function translateCharacter(character) {
       dataRunner: xpCategory(character.xpInfo.dataRunner),
       mining: xpCategory(character.xpInfo.mining),
       pilot: xpCategory(character.xpInfo.pilot),
+      progression: translateProgression(character.xpInfo.progression),
       seqId: character.xpInfo.seqId
+    }
+  };
+}
+var PROGRESSION_CAREERS = [
+  "pilot",
+  "dataRunner",
+  "mining",
+  "building",
+  "crafting",
+  "combat"
+];
+function focus(value, unlocked, label) {
+  if (value === 0)
+    return "finite";
+  if (value === 1)
+    return unlocked;
+  throw new RangeError(`Unsupported ${label} focus ${String(value)}.`);
+}
+function byCareer(values) {
+  return Object.fromEntries(PROGRESSION_CAREERS.map((career, index) => [career, values[index]]));
+}
+function translateProgression(value) {
+  return {
+    careers: byCareer(value.careers.map((career) => ({
+      earnedPoints: career.earned,
+      focus: focus(career.focus, "mastery", "Mastery"),
+      masteryXp: career.xp,
+      pendingXp: career.pending,
+      rank: career.rank,
+      spentPoints: career.spent,
+      unlocked: career.unlockedVersion !== 0,
+      unlockedVersion: career.unlockedVersion
+    }))),
+    legacy: {
+      earnedPoints: value.legacyEarned,
+      focus: focus(value.legacyFocus, "legacy", "Legacy"),
+      pendingPoints: value.legacyPending,
+      ranks: byCareer(value.legacyRanks),
+      spentPoints: value.legacySpent,
+      unlocked: value.legacyUnlockedVersion !== 0,
+      unlockedVersion: value.legacyUnlockedVersion
     }
   };
 }
@@ -51205,7 +51662,7 @@ var characterAccountDefinition = /* @__PURE__ */ defineAccount({
   program: "sage",
   discriminator: CHARACTER_DISCRIMINATOR,
   length: CHARACTER_MINIMUM_DATA_LENGTH
-}, w1, translateCharacter);
+}, $1, translateCharacter);
 function deriveCharacterPda(programs, playerProfile, game) {
   return deriveSagePda(programs, "Character", addressSeed(playerProfile), addressSeed(game));
 }
@@ -51282,13 +51739,13 @@ var starbasePlayerAccountDefinition = /* @__PURE__ */ defineAccount({
   program: "sage",
   discriminator: STARBASE_PLAYER_DISCRIMINATOR,
   length: STARBASE_PLAYER_MINIMUM_DATA_LENGTH
-}, kv, translatePlayer);
+}, RS, translatePlayer);
 var starbaseUpgradeProcessAccountDefinition = /* @__PURE__ */ defineAccount({
   type: "starbaseUpgradeProcess",
   program: "sage",
   discriminator: STARBASE_UPGRADE_PROCESS_DISCRIMINATOR,
   length: STARBASE_UPGRADE_MINIMUM_DATA_LENGTH
-}, jv, translateUpgrade);
+}, ES, translateUpgrade);
 async function deriveStarbasePlayerAddress(programs, system, character) {
   return deriveSageAddress(programs, "StarbasePlayer", addressSeed(system), addressSeed(character));
 }
@@ -51655,6 +52112,7 @@ async function resolveState(context, state2, location) {
     case "warp":
     case "subwarp":
     case "respawn":
+    case "unrecognized":
       return state2;
     /* v8 ignore next -- assigning a new FleetStateData variant fails compilation here. */
     default: {
@@ -51795,19 +52253,19 @@ function fixedGrid(grid) {
 }
 function starbaseLevel2(value) {
   switch (value) {
-    case ro.Level0:
+    case to.Level0:
       return "level-0";
-    case ro.Level1:
+    case to.Level1:
       return "level-1";
-    case ro.Level2:
+    case to.Level2:
       return "level-2";
-    case ro.Level3:
+    case to.Level3:
       return "level-3";
-    case ro.Level4:
+    case to.Level4:
       return "level-4";
-    case ro.Level5:
+    case to.Level5:
       return "level-5";
-    case ro.Css:
+    case to.Css:
       return "css";
     /* v8 ignore next -- the generated enum decoder rejects unknown values. */
     default:
@@ -52110,22 +52568,13 @@ var starSystemAccountDefinition = /* @__PURE__ */ defineAccount({
   program: "sage",
   discriminator: STAR_SYSTEM_DISCRIMINATOR,
   length: STAR_SYSTEM_MINIMUM_DATA_LENGTH
-}, $v, translateStarSystem);
-function celestialBodyWithOptionalTail() {
-  const decoder = h1();
-  return {
-    read(bytes, offset) {
-      const [value] = decoder.read(bytes, offset);
-      return [value, bytes.length];
-    }
-  };
-}
+}, xS, translateStarSystem);
 var celestialBodyAccountDefinition = /* @__PURE__ */ defineAccount({
   type: "celestialBody",
   program: "sage",
   discriminator: CELESTIAL_BODY_DISCRIMINATOR,
   length: CELESTIAL_BODY_MINIMUM_DATA_LENGTH
-}, celestialBodyWithOptionalTail, translateCelestialBody);
+}, j1, translateCelestialBody);
 function assertStarSystemRegionId(regionId) {
   if (!Number.isInteger(regionId) || regionId < 0 || regionId > 65535) {
     throw new SageSdkError("INVALID_ENTITY_ID", "The StarSystem region id is invalid. Use a finite integer from 0 through 65535 before discovering Star Systems.", { accountType: "starSystem" });
@@ -52369,11 +52818,11 @@ function translateLocal(value) {
 }
 function status(value) {
   switch (value) {
-    case Yn.Draft:
+    case $n.Draft:
       return "draft";
-    case Yn.Active:
+    case $n.Active:
       return "active";
-    case Yn.Removed:
+    case $n.Removed:
       return "removed";
     /* v8 ignore next -- the generated enum decoder rejects unknown values. */
     default:
@@ -52414,14 +52863,14 @@ var localMarketAccountDefinition = /* @__PURE__ */ defineAccount({
   program: "sage",
   discriminator: LOCAL_MARKET_DISCRIMINATOR,
   length: LOCAL_MARKET_MINIMUM_DATA_LENGTH
-}, Ib, translateLocal);
+}, ab, translateLocal);
 var factionMarketAccountDefinition = /* @__PURE__ */ defineAccount({
   type: "market",
   label: "Faction Market",
   program: "sage",
   discriminator: FACTION_MARKET_DISCRIMINATOR,
   length: FACTION_MARKET_MINIMUM_DATA_LENGTH
-}, hP, translateFaction2);
+}, tC, translateFaction2);
 async function deriveLocalMarketAddress(programs, system, cargoId, starbaseSequenceId) {
   validateCargoId(cargoId);
   validateStarbaseSequenceId(starbaseSequenceId);
@@ -52584,17 +53033,17 @@ async function getFactionMarketForSystem(context, system, starbaseSequenceId, op
 }
 
 // node_modules/@staratlas/dev-player-profile/dist/dist.es.js
-var Pn2 = 1;
+var Pn = 1;
 var Un = 2;
-var wn = 3;
-var xn2 = 4;
+var wn2 = 3;
+var xn = 4;
 var Fn = 5;
-var $n = 6;
+var $n2 = 6;
 var Bn = 7;
 var Gn = 8;
 var Vn = 9;
 var zn = 10;
-var Yn2 = 11;
+var Yn = 11;
 var kn = 12;
 var Wn = -32700;
 var Hn = -32603;
@@ -52604,7 +53053,7 @@ var jn = -32600;
 var Jn = -32019;
 var Zn = -32018;
 var qn = -32017;
-var Qn2 = -32016;
+var Qn = -32016;
 var er2 = -32015;
 var tr2 = -32014;
 var nr = -32013;
@@ -52623,19 +53072,19 @@ var lr2 = -32001;
 var Pe2 = 28e5;
 var Ue = 2800001;
 var Er = 2800002;
-var Or2 = 2800003;
-var Nr = 2800004;
+var Or = 2800003;
+var Nr2 = 2800004;
 var Sr2 = 2800005;
-var we2 = 2800006;
+var we = 2800006;
 var xe = 2800007;
-var Ee = 2800008;
+var Ee2 = 2800008;
 var Fe2 = 2800009;
 var mr = 2800010;
 var Ir2 = 2800011;
 var $e = 323e4;
 var Be2 = 32300001;
 var Ge = 3230002;
-var Tr = 3230003;
+var Tr2 = 3230003;
 var fr2 = 3230004;
 var Ve = 361e4;
 var ze = 3610001;
@@ -52651,7 +53100,7 @@ var yr2 = 3704001;
 var Mr2 = 3704002;
 var Pr2 = 3704003;
 var Ur = 3704004;
-var wr2 = 3704005;
+var wr = 3704005;
 var xr = 3704006;
 var Fr2 = 3712e3;
 var Ye = 4128e3;
@@ -52660,11 +53109,11 @@ var Br2 = 4128002;
 var ue2 = 4615e3;
 var Gr2 = 4615001;
 var Vr = 4615002;
-var zr2 = 4615003;
+var zr = 4615003;
 var Yr2 = 4615004;
 var kr2 = 4615005;
 var Wr2 = 4615006;
-var Hr = 4615007;
+var Hr2 = 4615007;
 var Kr2 = 4615008;
 var Xr2 = 4615009;
 var jr = 4615010;
@@ -52689,12 +53138,12 @@ var ua = 4615028;
 var da2 = 4615029;
 var la = 4615030;
 var Ea = 4615031;
-var Oa = 4615032;
-var Na2 = 4615033;
+var Oa2 = 4615032;
+var Na = 4615033;
 var Sa = 4615034;
 var ma = 4615035;
 var Ia2 = 4615036;
-var Ta2 = 4615037;
+var Ta = 4615037;
 var fa = 4615038;
 var ga2 = 4615039;
 var La2 = 4615040;
@@ -52708,17 +53157,17 @@ var ya2 = 4615047;
 var Ma2 = 4615048;
 var Pa = 4615049;
 var Ua2 = 4615050;
-var wa = 4615051;
+var wa2 = 4615051;
 var xa2 = 4615052;
 var Fa = 4615053;
 var $a = 4615054;
 var Ba = 5508e3;
 var Ga = 5508001;
-var Va = 5508002;
-var za = 5508003;
+var Va2 = 5508002;
+var za2 = 5508003;
 var Ya = 5508004;
 var ka = 5508005;
-var Wa2 = 5508006;
+var Wa = 5508006;
 var Ha = 5508007;
 var Ka = 5508008;
 var Xa = 5508009;
@@ -52726,42 +53175,42 @@ var ja = 5508010;
 var Ja = 5508011;
 var Za = 5508012;
 var qa = 5607e3;
-var Qa2 = 5607001;
-var eo2 = 5607002;
-var to = 5607003;
+var Qa = 5607001;
+var eo = 5607002;
+var to2 = 5607003;
 var no = 5607004;
 var ro2 = 5607005;
-var ao = 5607006;
-var oo2 = 5607007;
-var so = 5607008;
+var ao2 = 5607006;
+var oo = 5607007;
+var so2 = 5607008;
 var co2 = 5607009;
 var io = 5607010;
 var _o = 5607011;
-var Ro2 = 5607012;
+var Ro = 5607012;
 var Ao = 5607013;
-var uo = 5607014;
-var lo2 = 5607015;
+var uo2 = 5607014;
+var lo = 5607015;
 var Eo = 5607016;
 var Oo = 5607017;
 var No = 5663e3;
 var So = 5663001;
 var mo = 5663002;
-var Io2 = 5663003;
-var To = 5663004;
+var Io = 5663003;
+var To2 = 5663004;
 var fo = 5663005;
 var go = 5663006;
 var Lo = 5663007;
-var Co = 5663008;
+var Co2 = 5663008;
 var ho2 = 5663009;
-var po2 = 5663010;
-var vo = 5663011;
-var bo2 = 5663012;
+var po = 5663010;
+var vo2 = 5663011;
+var bo = 5663012;
 var Do2 = 5663013;
 var yo = 5663014;
 var Mo = 5663015;
 var Po = 5663016;
 var Uo = 5663017;
-var wo = 5663018;
+var wo2 = 5663018;
 var xo = 5663019;
 var Fo = 5663020;
 var $o = 5663021;
@@ -52783,8 +53232,8 @@ var Qo = 705e4;
 var es = 7050001;
 var ts2 = 7050002;
 var ns2 = 7050003;
-var rs2 = 7050004;
-var as2 = 7050005;
+var rs = 7050004;
+var as = 7050005;
 var os2 = 7050006;
 var ss2 = 7050007;
 var cs2 = 7050008;
@@ -52800,32 +53249,32 @@ var Os = 7050017;
 var Ns = 7050018;
 var Ss2 = 7050019;
 var ms2 = 7050020;
-var Is = 7050021;
+var Is2 = 7050021;
 var Ts = 7050022;
 var fs2 = 7050023;
 var gs2 = 7050024;
 var Ls = 7050025;
-var Cs2 = 7050026;
+var Cs = 7050026;
 var hs = 7050027;
-var ps = 7050028;
+var ps2 = 7050028;
 var vs = 7050029;
-var bs = 7050030;
+var bs2 = 7050030;
 var Ds = 7050031;
 var ys2 = 7050032;
 var Ms2 = 7050033;
 var Ps2 = 7050034;
-var Us2 = 7050035;
+var Us = 7050035;
 var ws = 7050036;
-var xs = 7618e3;
-var Fs2 = 7618001;
-var $s = 7618002;
-var Bs = 7618003;
+var xs2 = 7618e3;
+var Fs = 7618001;
+var $s2 = 7618002;
+var Bs2 = 7618003;
 var Gs2 = 7618004;
 var Vs = 7618005;
 var zs2 = 7618006;
 var Ys2 = 7618007;
 var ks = 7618008;
-var Ws2 = 7618009;
+var Ws = 7618009;
 var We = 8078e3;
 var He2 = 8078001;
 var Hs = 8078002;
@@ -52841,9 +53290,9 @@ var Qe2 = 8078011;
 var te2 = 8078012;
 var js = 8078013;
 var Js = 8078014;
-var Zs2 = 8078015;
+var Zs = 8078015;
 var qs = 8078016;
-var Qs2 = 8078017;
+var Qs = 8078017;
 var ec = 8078018;
 var tc = 8078019;
 var nc = 8078020;
@@ -52860,9 +53309,9 @@ var Ac = 8090004;
 var uc = 8090005;
 var dc = 8090006;
 var lc = 8090007;
-var Ec = 8090008;
-var Oc2 = 8090009;
-var Nc2 = 8090010;
+var Ec2 = 8090008;
+var Oc = 8090009;
+var Nc = 8090010;
 var Sc = 8090011;
 var mc = 8090012;
 var Ic = 81e5;
@@ -52891,48 +53340,48 @@ var Fc2 = 9900003;
 var $c2 = 9900004;
 var Bc2 = 9900005;
 var Gc2 = 9900006;
-function at(e5) {
-  return Array.isArray(e5) ? "%5B" + e5.map(at).join(
+function at(e6) {
+  return Array.isArray(e6) ? "%5B" + e6.map(at).join(
     "%2C%20"
     /* ", " */
   ) + /* "]" */
-  "%5D" : typeof e5 == "bigint" ? `${e5}n` : encodeURIComponent(
+  "%5D" : typeof e6 == "bigint" ? `${e6}n` : encodeURIComponent(
     String(
-      e5 != null && Object.getPrototypeOf(e5) === null ? (
+      e6 != null && Object.getPrototypeOf(e6) === null ? (
         // Plain objects with no prototype don't have a `toString` method.
         // Convert them before stringifying them.
-        { ...e5 }
-      ) : e5
+        { ...e6 }
+      ) : e6
     )
   );
 }
-function Vc2([e5, t]) {
-  return `${e5}=${at(t)}`;
+function Vc([e6, t]) {
+  return `${e6}=${at(t)}`;
 }
-function zc2(e5) {
-  const t = Object.entries(e5).map(Vc2).join("&");
+function zc2(e6) {
+  const t = Object.entries(e6).map(Vc).join("&");
   return btoa(t);
 }
 var Yc2 = {
   [$e]: "Account not found at address: $address",
   [fr2]: "Not all accounts were decoded. Encoded accounts found at addresses: $addresses.",
-  [Tr]: "Expected decoded account at address: $address",
+  [Tr2]: "Expected decoded account at address: $address",
   [Ge]: "Failed to decode account data at address: $address",
   [Be2]: "Accounts not found at addresses: $addresses",
   [Fe2]: "Unable to find a viable program address bump seed.",
   [Er]: "$putativeAddress is not a base58-encoded address.",
   [Pe2]: "Expected base58 encoded address to decode to a byte array of length 32. Actual length: $actualLength.",
-  [Or2]: "The `CryptoKey` must be an `Ed25519` public key.",
+  [Or]: "The `CryptoKey` must be an `Ed25519` public key.",
   [Ir2]: "$putativeOffCurveAddress is not a base58-encoded off-curve address.",
-  [Ee]: "Invalid seeds; point must fall off the Ed25519 curve.",
-  [Nr]: "Expected given program derived address to have the following format: [Address, ProgramDerivedAddressBump].",
-  [we2]: "A maximum of $maxSeeds seeds, including the bump seed, may be supplied when creating an address. Received: $actual.",
+  [Ee2]: "Invalid seeds; point must fall off the Ed25519 curve.",
+  [Nr2]: "Expected given program derived address to have the following format: [Address, ProgramDerivedAddressBump].",
+  [we]: "A maximum of $maxSeeds seeds, including the bump seed, may be supplied when creating an address. Received: $actual.",
   [xe]: "The seed at index $index with length $actual exceeds the maximum length of $maxSeedLength bytes.",
   [Sr2]: "Expected program derived address bump to be in the range [0, 255], got: $bump.",
   [mr]: "Program address cannot end with PDA marker.",
   [Ue]: "Expected base58-encoded address string of length in the range [32, 44]. Actual length: $actualLength.",
-  [xn2]: "Expected base58-encoded blockhash string of length in the range [32, 44]. Actual length: $actualLength.",
-  [Pn2]: "The network has progressed past the last block for which this transaction could have been committed.",
+  [xn]: "Expected base58-encoded blockhash string of length in the range [32, 44]. Actual length: $actualLength.",
+  [Pn]: "The network has progressed past the last block for which this transaction could have been committed.",
   [We]: "Codec [$codecDescription] cannot decode empty byte arrays.",
   [Oe]: "Enum codec cannot use lexical values [$stringValues] as discriminators. Either remove all lexical values or set `useValuesAsDiscriminators` to `false`.",
   [nc]: "Sentinel [$hexSentinel] must not be present in encoded bytes [$hexEncodedBytes].",
@@ -52948,22 +53397,22 @@ var Yc2 = {
   [ec]: "Expected byte array constant [$hexConstant] to be present in data [$hexData] at offset [$offset].",
   [Xs]: "Invalid discriminated union variant. Expected one of [$variants], got $value.",
   [qe2]: "Invalid enum variant. Expected one of [$stringValues] or a number in [$formattedNumericalValues], got $variant.",
-  [Zs2]: "Invalid literal union variant. Expected one of [$variants], got $value.",
+  [Zs]: "Invalid literal union variant. Expected one of [$variants], got $value.",
   [Je2]: "Expected [$codecDescription] to have $expected items, got $actual.",
   [te2]: "Invalid value $value for base $base with alphabet $alphabet.",
   [qs]: "Literal union discriminator out of range. Expected a number between $minRange and $maxRange, got $discriminator.",
   [Qe2]: "Codec [$codecDescription] expected number to be in the range [$min, $max], got $value.",
   [Js]: "Codec [$codecDescription] expected offset to be in the range [0, $bytesLength], got $offset.",
   [rc]: "Expected sentinel [$hexSentinel] to be present in decoded bytes [$hexDecodedBytes].",
-  [Qs2]: "Union variant out of range. Expected an index between $minRange and $maxRange, got $variant.",
+  [Qs]: "Union variant out of range. Expected an index between $minRange and $maxRange, got $variant.",
   [ac]: "This decoder expected a byte array of exactly $expectedLength bytes, but $numExcessBytes unexpected excess bytes remained after decoding. Are you sure that you have chosen the correct decoder for this data?",
   [oc]: "Invalid pattern match value. The provided value does not match any of the specified patterns.",
   [sc]: "Invalid pattern match bytes. The provided byte array does not match any of the specified patterns.",
   [br2]: "No random values implementation could be found.",
-  [Yn2]: "Failed to send transaction$causeMessage",
+  [Yn]: "Failed to send transaction$causeMessage",
   [kn]: "Failed to send transactions$causeMessages",
   [lc]: "Fixed-point operation `$operation` of kind `$kind` overflowed. Expected a raw bigint in [$min, $max], got $result.",
-  [Oc2]: "Fixed-point division by zero for value of kind `$kind` ($signedness, $totalBits bits).",
+  [Oc]: "Fixed-point division by zero for value of kind `$kind` ($signedness, $totalBits bits).",
   [Rc]: "`fractionalBits` ($fractionalBits) must not exceed `totalBits` ($totalBits).",
   [_c]: "Invalid `decimals`. Expected a non-negative integer, got $decimals.",
   [ic]: "Invalid `fractionalBits`. Expected a non-negative integer, got $fractionalBits.",
@@ -52971,8 +53420,8 @@ var Yc2 = {
   [cc]: "Invalid `totalBits`. Expected a positive integer, got $totalBits.",
   [dc]: "Invalid ratio $numerator/$denominator for fixed-point value of kind `$kind`. Denominator must be non-zero.",
   [Sc]: "Fixed-point value of kind `$kind` has a malformed `raw` field. Expected a bigint, got `$raw`.",
-  [Ec]: "Fixed-point `$operation` operation expected $expectedKind ($expectedSignedness, $expectedTotalBits bits, $expectedScale $expectedScaleLabel); got $actualKind ($actualSignedness, $actualTotalBits bits, $actualScale $actualScaleLabel).",
-  [Nc2]: "Fixed-point operation `$operation` of kind `$kind` cannot be performed exactly; pass a rounding mode other than `strict` to allow a rounded result.",
+  [Ec2]: "Fixed-point `$operation` operation expected $expectedKind ($expectedSignedness, $expectedTotalBits bits, $expectedScale $expectedScaleLabel); got $actualKind ($actualSignedness, $actualTotalBits bits, $actualScale $actualScaleLabel).",
+  [Nc]: "Fixed-point operation `$operation` of kind `$kind` cannot be performed exactly; pass a rounding mode other than `strict` to allow a rounded result.",
   [mc]: "Fixed-point codec of kind `$kind` requires `totalBits` to be a multiple of 8; got $totalBits.",
   [Ac]: "Fixed-point value of kind `$kind` is out of range for $signedness $totalBits-bit storage. Expected a raw bigint in [$min, $max], got $raw.",
   [Fr2]: "Filesystem operation `$operation` is not supported in this environment.",
@@ -52986,7 +53435,7 @@ var Yc2 = {
   [Ma2]: "Program arithmetic overflowed",
   [ba]: "Failed to serialize or deserialize account data",
   [$a]: "Builtin programs must consume compute units",
-  [Oa]: "Cross-program invocation call depth too deep",
+  [Oa2]: "Cross-program invocation call depth too deep",
   [fa]: "Computational budget exceeded",
   [ke2]: "Custom program error: #$code",
   [na2]: "Instruction contains duplicate accounts",
@@ -53001,20 +53450,20 @@ var Yc2 = {
   [Ua2]: "Provided owner is not allowed",
   [pa2]: "Account is immutable",
   [va2]: "Incorrect authority provided",
-  [Hr]: "Incorrect program id for instruction",
+  [Hr2]: "Incorrect program id for instruction",
   [Wr2]: "Insufficient funds for instruction",
   [Yr2]: "Invalid account data for instruction",
   [ya2]: "Invalid account owner",
   [Vr]: "Invalid program argument",
   [Aa2]: "Program returned invalid error code",
-  [zr2]: "Invalid instruction data",
-  [Ta2]: "Failed to reallocate account data",
+  [zr]: "Invalid instruction data",
+  [Ta]: "Failed to reallocate account data",
   [Ia2]: "Provided seeds do not result in a valid address",
-  [wa]: "Accounts data allocations exceeded the maximum allowed per transaction",
+  [wa2]: "Accounts data allocations exceeded the maximum allowed per transaction",
   [xa2]: "Max accounts exceeded",
   [Fa]: "Max instruction trace length exceeded",
   [ma]: "Length of the seed is too long for address generation",
-  [Na2]: "An account required by the instruction is missing",
+  [Na]: "An account required by the instruction is missing",
   [Kr2]: "Missing required signature for instruction",
   [Zr2]: "Instruction illegally modified the program id of an account",
   [oa2]: "Insufficient account keys for instruction",
@@ -53032,17 +53481,17 @@ var Yc2 = {
   [Ea]: "Unsupported program id",
   [Pa]: "Unsupported sysvar",
   [Bc2]: "Invalid instruction plan kind: $kind.",
-  [$s]: "The provided instruction plan is empty.",
+  [$s2]: "The provided instruction plan is empty.",
   [Vs]: "No failed transaction plan result was found in the provided transaction plan result.",
   [Gs2]: "This transaction plan executor does not support non-divisible sequential plans. To support them, you may create your own executor such that multi-transaction atomicity is preserved \u2014 e.g. by targetting RPCs that support transaction bundles.",
-  [Bs]: "The provided transaction plan failed to execute. See the `transactionPlanResult` attribute for more details. Note that the `cause` property is deprecated, and a future version will not set it.",
-  [xs]: "The provided message has insufficient capacity to accommodate the next instruction(s) in this plan. Expected at least $numBytesRequired free byte(s), got $numFreeBytes byte(s).",
+  [Bs2]: "The provided transaction plan failed to execute. See the `transactionPlanResult` attribute for more details. Note that the `cause` property is deprecated, and a future version will not set it.",
+  [xs2]: "The provided message has insufficient capacity to accommodate the next instruction(s) in this plan. Expected at least $numBytesRequired free byte(s), got $numFreeBytes byte(s).",
   [Gc2]: "Invalid transaction plan kind: $kind.",
-  [Fs2]: "No more instructions to pack; the message packer has completed the instruction plan.",
+  [Fs]: "No more instructions to pack; the message packer has completed the instruction plan.",
   [zs2]: "Unexpected instruction plan. Expected $expectedKind plan, got $actualKind plan.",
   [Ys2]: "Unexpected transaction plan. Expected $expectedKind plan, got $actualKind plan.",
   [ks]: "Unexpected transaction plan result. Expected $expectedKind plan, got $actualKind plan.",
-  [Ws2]: "Expected a successful transaction plan result. I.e. there is at least one failed or cancelled transaction in the plan.",
+  [Ws]: "Expected a successful transaction plan result. I.e. there is at least one failed or cancelled transaction in the plan.",
   [Ye]: "The instruction does not have any accounts.",
   [$r]: "The instruction does not have any data.",
   [Br2]: "Expected instruction to have progress address $expectedProgramAddress, got $actualProgramAddress.",
@@ -53066,7 +53515,7 @@ var Yc2 = {
   [or]: "$__serverMessage",
   [sr]: "$__serverMessage",
   [Jn]: "Failed to query long-term storage; please try again",
-  [Qn2]: "Minimum context slot has not been reached",
+  [Qn]: "Minimum context slot has not been reached",
   [Rr]: "Node is unhealthy; behind by $numSlotsBehind slots",
   [cr]: "No snapshot",
   [dr]: "Transaction simulation failed",
@@ -53077,36 +53526,36 @@ var Yc2 = {
   [nr]: "Transaction signature length mismatch",
   [ur2]: "Transaction signature verification failure",
   [er2]: "$__serverMessage",
-  [wr2]: "The grind regex `/$source/` contains the character `$character`, which is not in the base58 alphabet and can never match a Solana address.",
+  [wr]: "The grind regex `/$source/` contains the character `$character`, which is not in the base58 alphabet and can never match a Solana address.",
   [Dr]: "Key pair bytes must be of length 64, got $byteLength.",
   [yr2]: "Expected private key bytes with length 32. Actual length: $actualLength.",
   [Mr2]: "Expected base58-encoded signature to decode to a byte array of length 64. Actual length: $actualLength.",
   [Ur]: "The provided private key does not match the provided public key.",
   [Pr2]: "Expected base58-encoded signature string of length in the range [64, 88]. Actual length: $actualLength.",
   [xr]: "Writing a key pair to disk is not supported in this environment.",
-  [$n]: "Lamports value must be in the range [0, 2e64-1]",
+  [$n2]: "Lamports value must be in the range [0, 2e64-1]",
   [Bn]: "`$value` cannot be parsed as a `BigInt`",
   [zn]: "$message",
   [Gn]: "`$value` cannot be parsed as a `Number`",
-  [wn]: "No nonce account could be found at address `$nonceAccountAddress`",
-  [to]: "Expected base58 encoded application domain to decode to a byte array of length 32. Actual length: $actualLength.",
+  [wn2]: "No nonce account could be found at address `$nonceAccountAddress`",
+  [to2]: "Expected base58 encoded application domain to decode to a byte array of length 32. Actual length: $actualLength.",
   [Ao]: "Attempted to sign an offchain message with an address that is not a signer for it",
-  [eo2]: "Expected base58-encoded application domain string of length in the range [32, 44]. Actual length: $actualLength.",
-  [Ro2]: "The signer addresses in this offchain message envelope do not match the list of required signers in the message preamble. These unexpected signers were present in the envelope: `[$unexpectedSigners]`. These required signers were missing from the envelope `[$missingSigners]`.",
+  [eo]: "Expected base58-encoded application domain string of length in the range [32, 44]. Actual length: $actualLength.",
+  [Ro]: "The signer addresses in this offchain message envelope do not match the list of required signers in the message preamble. These unexpected signers were present in the envelope: `[$unexpectedSigners]`. These required signers were missing from the envelope `[$missingSigners]`.",
   [qa]: "The message body provided has a byte-length of $actualBytes. The maximum allowable byte-length is $maxBytes",
-  [oo2]: "Expected message format $expectedMessageFormat, got $actualMessageFormat",
-  [so]: "The message length specified in the message preamble is $specifiedLength bytes. The actual length of the message is $actualLength bytes.",
+  [oo]: "Expected message format $expectedMessageFormat, got $actualMessageFormat",
+  [so2]: "The message length specified in the message preamble is $specifiedLength bytes. The actual length of the message is $actualLength bytes.",
   [co2]: "Offchain message content must be non-empty",
   [ro2]: "Offchain message must specify the address of at least one required signer",
   [io]: "Offchain message envelope must reserve space for at least one signature",
   [no]: "The offchain message preamble specifies $numRequiredSignatures required signature(s), got $signaturesLength.",
-  [lo2]: "The signatories of this offchain message must be listed in lexicographical order",
+  [lo]: "The signatories of this offchain message must be listed in lexicographical order",
   [Eo]: "An address must be listed no more than once among the signatories of an offchain message",
   [_o]: "Offchain message is missing signatures for addresses: $addresses.",
   [Oo]: "Offchain message signature verification failed. Signature mismatch for required signatories [$signatoriesWithInvalidSignatures]. Missing signatures for signatories [$signatoriesWithMissingSignatures]",
-  [Qa2]: "The message body provided contains characters whose codes fall outside the allowed range. In order to ensure clear-signing compatiblity with hardware wallets, the message may only contain line feeds and characters in the range [\\x20-\\x7e].",
-  [uo]: "Expected offchain message version $expectedVersion. Got $actualVersion.",
-  [ao]: "This version of Kit does not support decoding offchain messages with version $unsupportedVersion. The current max supported version is 0.",
+  [Qa]: "The message body provided contains characters whose codes fall outside the allowed range. In order to ensure clear-signing compatiblity with hardware wallets, the message may only contain line feeds and characters in the range [\\x20-\\x7e].",
+  [uo2]: "Expected offchain message version $expectedVersion. Got $actualVersion.",
+  [ao2]: "This version of Kit does not support decoding offchain messages with version $unsupportedVersion. The current max supported version is 0.",
   [rt2]: "The provided account could not be identified as an account from the $programName program.",
   [tt2]: "The provided instruction could not be identified as an instruction from the $programName program.",
   [h]: "The provided instruction is missing some accounts. Expected at least $expectedAccountMetas account(s), got $actualAccountMetas.",
@@ -53125,10 +53574,10 @@ var Yc2 = {
   [Tc]: "HTTP header(s) forbidden: $headers. Learn more at https://developer.mozilla.org/en-US/docs/Glossary/Forbidden_header_name.",
   [Ba]: "Multiple distinct signers were identified for address `$address`. Please ensure that you are using the same signer instance for each address.",
   [Ga]: "The provided value does not implement the `KeyPairSigner` interface",
-  [za]: "The provided value does not implement the `MessageModifyingSigner` interface",
+  [za2]: "The provided value does not implement the `MessageModifyingSigner` interface",
   [Ya]: "The provided value does not implement the `MessagePartialSigner` interface",
-  [Va]: "The provided value does not implement any of the `MessageSigner` interfaces",
-  [Wa2]: "The provided value does not implement the `TransactionModifyingSigner` interface",
+  [Va2]: "The provided value does not implement any of the `MessageSigner` interfaces",
+  [Wa]: "The provided value does not implement the `TransactionModifyingSigner` interface",
   [Ha]: "The provided value does not implement the `TransactionPartialSigner` interface",
   [Ka]: "The provided value does not implement the `TransactionSendingSigner` interface",
   [ka]: "The provided value does not implement any of the `TransactionSigner` interfaces",
@@ -53158,13 +53607,13 @@ For a list of runtimes that currently support Ed25519 operations, visit https://
   [cs2]: "Blockhash not found",
   [is2]: "Loader call chain is too deep",
   [ls2]: "Transactions are currently disabled due to cluster maintenance",
-  [bs]: "Transaction contains a duplicate instruction ($index) that is not allowed",
-  [as2]: "Insufficient funds for fee",
+  [bs2]: "Transaction contains a duplicate instruction ($index) that is not allowed",
+  [as]: "Insufficient funds for fee",
   [Ds]: "Transaction results in an account ($accountIndex) with insufficient funds for rent",
   [os2]: "This account may not be used to pay transaction fees",
   [Rs]: "Transaction contains an invalid account reference",
   [Ls]: "Transaction loads an address table account with invalid data",
-  [Cs2]: "Transaction address table lookup uses an invalid index",
+  [Cs]: "Transaction address table lookup uses an invalid index",
   [gs2]: "Transaction loads an address table account with an invalid owner",
   [Ms2]: "LoadedAccountsDataSizeLimit set for transaction must be greater than 0.",
   [us2]: "This program may not be used for executing instructions",
@@ -53172,8 +53621,8 @@ For a list of runtimes that currently support Ed25519 operations, visit https://
   [Ss2]: "Transaction loads a writable account that cannot be written",
   [ys2]: "Transaction exceeded max loaded accounts data size cap",
   [_s]: "Transaction requires a fee but has no signature present",
-  [rs2]: "Attempt to load a program that does not exist",
-  [Us2]: "Execution of the program referenced by account at index $accountIndex is temporarily restricted.",
+  [rs]: "Attempt to load a program that does not exist",
+  [Us]: "Execution of the program referenced by account at index $accountIndex is temporarily restricted.",
   [Ps2]: "ResanitizationNeeded",
   [ds2]: "Transaction failed to sanitize accounts offsets correctly",
   [As2]: "Transaction did not pass signature verification",
@@ -53181,32 +53630,32 @@ For a list of runtimes that currently support Ed25519 operations, visit https://
   [ws]: "Sum of account balances before and after transaction do not match",
   [Qo]: "The transaction failed with the error `$errorName`",
   [Ns]: "Transaction version is unsupported",
-  [Is]: "Transaction would exceed account data limit within the block",
+  [Is2]: "Transaction would exceed account data limit within the block",
   [vs]: "Transaction would exceed total account data limit",
   [ms2]: "Transaction would exceed max account limit within the block",
   [Os]: "Transaction would exceed max Block Cost Limit",
-  [ps]: "Transaction would exceed max Vote Cost Limit",
+  [ps2]: "Transaction would exceed max Vote Cost Limit",
   [Mo]: "Attempted to sign a transaction with an address that is not a signer for it",
-  [po2]: "Transaction is missing an address at index: $index.",
+  [po]: "Transaction is missing an address at index: $index.",
   [Po]: "Transaction has no expected signers therefore it cannot be encoded",
   [Fo]: "Transaction size $transactionSize exceeds limit of $transactionSizeLimit bytes",
   [mo]: "Transaction does not have a blockhash lifetime",
-  [Io2]: "Transaction is not a durable nonce transaction",
+  [Io]: "Transaction is not a durable nonce transaction",
   [fo]: "Contents of these address lookup tables unknown: $lookupTableAddresses",
   [go]: "Lookup of address at index $highestRequestedIndex failed for lookup table `$lookupTableAddress`. Highest known index is $highestKnownIndex. The lookup table may have been extended since its contents were retrieved",
-  [Co]: "No fee payer set in CompiledTransaction",
+  [Co2]: "No fee payer set in CompiledTransaction",
   [Lo]: "Could not find program address at index $index",
-  [wo]: "Failed to estimate the compute unit consumption for this transaction message. This is likely because simulating the transaction failed. Inspect the `cause` property of this error to learn more",
+  [wo2]: "Failed to estimate the compute unit consumption for this transaction message. This is likely because simulating the transaction failed. Inspect the `cause` property of this error to learn more",
   [xo]: "Transaction failed when it was simulated in order to estimate the compute unit consumption. The compute unit estimate provided is for a transaction that failed when simulated and may not be representative of the compute units this transaction would consume if successful. Inspect the `cause` property of this error to learn more",
-  [vo]: "Transaction is missing a fee payer.",
-  [bo2]: "Could not determine this transaction's signature. Make sure that the transaction has been signed by its fee payer.",
+  [vo2]: "Transaction is missing a fee payer.",
+  [bo]: "Could not determine this transaction's signature. Make sure that the transaction has been signed by its fee payer.",
   [yo]: "Transaction first instruction is not advance nonce account instruction.",
   [Do2]: "Transaction with no instructions cannot be durable nonce transaction.",
   [No]: "This transaction includes an address (`$programAddress`) which is both invoked and set as the fee payer. Program addresses may not pay fees",
   [So]: "This transaction includes an address (`$programAddress`) which is both invoked and marked writable. Program addresses may not be writable",
   [Uo]: "The transaction message expected the transaction to have $numRequiredSignatures signatures, got $signaturesLength.",
   [ho2]: "Transaction is missing signatures for addresses: $addresses.",
-  [To]: "Transaction version must be in the range [0, 127]. `$actualVersion` given",
+  [To2]: "Transaction version must be in the range [0, 127]. `$actualVersion` given",
   [$o]: "This version of Kit does not support decoding transactions with version $unsupportedVersion. The current max supported version is 1.",
   [Bo]: "The transaction has a durable nonce lifetime (with nonce `$nonce`), but the nonce account address is in a lookup table. The lifetime constraint cannot be constructed without fetching the lookup tables for the transaction.",
   [Wo]: "Invalid transaction config mask: $mask. Bits 0 and 1 must match (both set or both unset)",
@@ -53228,65 +53677,65 @@ For a list of runtimes that currently support Ed25519 operations, visit https://
 };
 var kc2 = 1e3;
 var V3 = "i";
-var F9 = "t";
-function Wc(e5, t = {}) {
-  const n = Yc2[e5];
+var F2 = "t";
+function Wc(e6, t = {}) {
+  const n = Yc2[e6];
   if (n.length === 0)
     return "";
   let a;
-  function r(o3) {
-    if (a[F9] === 2) {
-      const i = n.slice(a[V3] + 1, o3);
+  function r(o4) {
+    if (a[F2] === 2) {
+      const i = n.slice(a[V3] + 1, o4);
       s2.push(
         i in t ? (
           // eslint-disable-next-line @typescript-eslint/restrict-template-expressions
           `${t[i]}`
         ) : `$${i}`
       );
-    } else a[F9] === 1 && s2.push(n.slice(a[V3], o3));
+    } else a[F2] === 1 && s2.push(n.slice(a[V3], o4));
   }
   const s2 = [];
-  n.split("").forEach((o3, i) => {
+  n.split("").forEach((o4, i) => {
     if (i === 0) {
       a = {
         [V3]: 0,
-        [F9]: n[0] === "\\" ? 0 : n[0] === "$" ? 2 : 1
+        [F2]: n[0] === "\\" ? 0 : n[0] === "$" ? 2 : 1
         /* Text */
       };
       return;
     }
     let u2;
-    switch (a[F9]) {
+    switch (a[F2]) {
       case 0:
         u2 = {
           [V3]: i,
-          [F9]: 1
+          [F2]: 1
           /* Text */
         };
         break;
       case 1:
-        o3 === "\\" ? u2 = {
+        o4 === "\\" ? u2 = {
           [V3]: i,
-          [F9]: 0
+          [F2]: 0
           /* EscapeSequence */
-        } : o3 === "$" && (u2 = {
+        } : o4 === "$" && (u2 = {
           [V3]: i,
-          [F9]: 2
+          [F2]: 2
           /* Variable */
         });
         break;
       case 2:
-        o3 === "\\" ? u2 = {
+        o4 === "\\" ? u2 = {
           [V3]: i,
-          [F9]: 0
+          [F2]: 0
           /* EscapeSequence */
-        } : o3 === "$" ? u2 = {
+        } : o4 === "$" ? u2 = {
           [V3]: i,
-          [F9]: 2
+          [F2]: 2
           /* Variable */
-        } : o3.match(/\w/) || (u2 = {
+        } : o4.match(/\w/) || (u2 = {
           [V3]: i,
-          [F9]: 1
+          [F2]: 1
           /* Text */
         });
         break;
@@ -53294,13 +53743,13 @@ function Wc(e5, t = {}) {
     u2 && (a !== u2 && r(i), a = u2);
   }), r();
   let c = s2.join("");
-  return e5 >= ue2 && e5 < ue2 + kc2 && "index" in t && (c += ` (instruction #${t.index + 1})`), c;
+  return e6 >= ue2 && e6 < ue2 + kc2 && "index" in t && (c += ` (instruction #${t.index + 1})`), c;
 }
-function Hc(e5, t = {}) {
+function Hc2(e6, t = {}) {
   if (process.env.NODE_ENV !== "production")
-    return Wc(e5, t);
+    return Wc(e6, t);
   {
-    let n = `Solana error #${e5}; Decode this error by running \`npx @solana/errors decode -- ${e5}`;
+    let n = `Solana error #${e6}; Decode this error by running \`npx @solana/errors decode -- ${e6}`;
     return Object.keys(t).length && (n += ` '${zc2(t)}'`), `${n}\``;
   }
 }
@@ -53316,86 +53765,86 @@ var A2 = class extends Error {
    * Contains context that can assist in understanding or recovering from a {@link SolanaError}.
    */
   context;
-  constructor(...[e5, t]) {
+  constructor(...[e6, t]) {
     let n, a;
     t && Object.entries(Object.getOwnPropertyDescriptors(t)).forEach(([s2, c]) => {
       s2 === "cause" ? a = { cause: c.value } : (n === void 0 && (n = {
-        __code: e5
+        __code: e6
       }), Object.defineProperty(n, s2, c));
     });
-    const r = Hc(e5, n);
+    const r = Hc2(e6, n);
     super(r, a), this.context = Object.freeze(
       n === void 0 ? {
-        __code: e5
+        __code: e6
       } : n
     ), this.name = "SolanaError";
   }
 };
-function Kc2(e5, t) {
-  if (e5.length >= t) return e5;
+function Kc2(e6, t) {
+  if (e6.length >= t) return e6;
   const n = new Uint8Array(t).fill(0);
-  return n.set(e5), n;
+  return n.set(e6), n;
 }
-var Xc2 = (e5, t) => Kc2(e5.length <= t ? e5 : e5.slice(0, t), t);
-function W(e5) {
+var Xc2 = (e6, t) => Kc2(e6.length <= t ? e6 : e6.slice(0, t), t);
+function W(e6) {
   return Object.freeze({
-    ...e5,
-    decode: (t, n = 0) => e5.read(t, n)[0]
+    ...e6,
+    decode: (t, n = 0) => e6.read(t, n)[0]
   });
 }
-function B(e5) {
-  return "fixedSize" in e5 && typeof e5.fixedSize == "number";
+function B(e6) {
+  return "fixedSize" in e6 && typeof e6.fixedSize == "number";
 }
-function Zc2(e5, t, n = 0) {
+function Zc2(e6, t, n = 0) {
   if (t.length - n <= 0)
     throw new A2(We, {
-      codecDescription: e5
+      codecDescription: e6
     });
 }
-function st(e5, t, n, a = 0) {
+function st2(e6, t, n, a = 0) {
   const r = n.length - a;
   if (r < t)
     throw new A2(He2, {
       bytesLength: r,
-      codecDescription: e5,
+      codecDescription: e6,
       expected: t
     });
 }
-function qc2(e5, t, n) {
-  const a = e5.byteOffset + (t ?? 0), r = n ?? e5.byteLength;
+function qc2(e6, t, n) {
+  const a = e6.byteOffset + (t ?? 0), r = n ?? e6.byteLength;
   let s2;
-  return typeof SharedArrayBuffer > "u" ? s2 = e5.buffer : e5.buffer instanceof SharedArrayBuffer ? (s2 = new ArrayBuffer(e5.length), new Uint8Array(s2).set(new Uint8Array(e5))) : s2 = e5.buffer, (a === 0 || a === -e5.byteLength) && r === e5.byteLength ? s2 : s2.slice(a, a + r);
+  return typeof SharedArrayBuffer > "u" ? s2 = e6.buffer : e6.buffer instanceof SharedArrayBuffer ? (s2 = new ArrayBuffer(e6.length), new Uint8Array(s2).set(new Uint8Array(e6))) : s2 = e6.buffer, (a === 0 || a === -e6.byteLength) && r === e6.byteLength ? s2 : s2.slice(a, a + r);
 }
-function T2(e5, t) {
+function T2(e6, t) {
   return W({
     fixedSize: t,
     read: (n, a) => {
-      st("fixCodecSize", t, n, a), (a > 0 || n.length > t) && (n = n.slice(a, a + t)), B(e5) && (n = Xc2(n, e5.fixedSize));
-      const [r] = e5.read(n, 0);
+      st2("fixCodecSize", t, n, a), (a > 0 || n.length > t) && (n = n.slice(a, a + t)), B(e6) && (n = Xc2(n, e6.fixedSize));
+      const [r] = e6.read(n, 0);
       return [r, a + t];
     }
   });
 }
-var ti = (e5) => W({
+var ti = (e6) => W({
   read(t, n) {
     const a = n === 0 || n <= -t.byteLength ? t : t.slice(n);
     if (a.length === 0) return ["", 0];
     let r = a.findIndex((i) => i !== 0);
     r = r === -1 ? a.length : r;
-    const s2 = e5[0].repeat(r);
+    const s2 = e6[0].repeat(r);
     if (r === a.length) return [s2, t.length];
-    const c = a.slice(r).reduce((i, u2) => i * 256n + BigInt(u2), 0n), o3 = ni(c, e5);
-    return [s2 + o3, t.length];
+    const c = a.slice(r).reduce((i, u2) => i * 256n + BigInt(u2), 0n), o4 = ni(c, e6);
+    return [s2 + o4, t.length];
   }
 });
-function ni(e5, t) {
+function ni(e6, t) {
   const n = BigInt(t.length), a = [];
-  for (; e5 > 0n; )
-    a.unshift(t[Number(e5 % n)]), e5 /= n;
+  for (; e6 > 0n; )
+    a.unshift(t[Number(e6 % n)]), e6 /= n;
   return a.join("");
 }
-var it2 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
-var ai = () => ti(it2);
+var it = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+var ai = () => ti(it);
 var Ae;
 function _i() {
   return Ae || (Ae = ai()), Ae;
@@ -53403,102 +53852,102 @@ function _i() {
 function G() {
   return T2(_i(), 32);
 }
-function At(e5) {
-  return e5?.endian !== 1;
+function At(e6) {
+  return e6?.endian !== 1;
 }
-function q(e5) {
+function q(e6) {
   return W({
-    fixedSize: e5.size,
+    fixedSize: e6.size,
     read(t, n = 0) {
-      Zc2(e5.name, t, n), st(e5.name, e5.size, t, n);
-      const a = new DataView(qc2(t, n, e5.size));
-      return [e5.get(a, At(e5.config)), n + e5.size];
+      Zc2(e6.name, t, n), st2(e6.name, e6.size, t, n);
+      const a = new DataView(qc2(t, n, e6.size));
+      return [e6.get(a, At(e6.config)), n + e6.size];
     }
   });
 }
-var Se2 = (e5 = {}) => q({
-  config: e5,
+var Se2 = (e6 = {}) => q({
+  config: e6,
   get: (t, n) => t.getBigInt64(0, n),
   name: "i64",
   size: 8
 });
-var l = (e5 = {}) => q({
-  config: e5,
+var l = (e6 = {}) => q({
+  config: e6,
   get: (t, n) => t.getUint16(0, n),
   name: "u16",
   size: 2
 });
-var Li = (e5 = {}) => q({
-  config: e5,
+var Li = (e6 = {}) => q({
+  config: e6,
   get: (t, n) => t.getUint32(0, n),
   name: "u32",
   size: 4
 });
-var me2 = (e5 = {}) => q({
-  config: e5,
+var me2 = (e6 = {}) => q({
+  config: e6,
   get: (t, n) => t.getBigUint64(0, n),
   name: "u64",
   size: 8
 });
 var D3 = () => q({
-  get: (e5) => e5.getUint8(0),
+  get: (e6) => e6.getUint8(0),
   name: "u8",
   size: 1
 });
-function re(e5) {
-  return e5.reduce((t, n) => t === null || n === null ? null : t + n, 0);
+function re(e6) {
+  return e6.reduce((t, n) => t === null || n === null ? null : t + n, 0);
 }
-function se(e5) {
-  return B(e5) ? e5.fixedSize : null;
+function se(e6) {
+  return B(e6) ? e6.fixedSize : null;
 }
-function ce2(e5) {
-  return B(e5) ? e5.fixedSize : e5.maxSize ?? null;
+function ce2(e6) {
+  return B(e6) ? e6.fixedSize : e6.maxSize ?? null;
 }
-function U2(e5, t = {}) {
-  const n = t.size ?? Li(), a = se(e5), r = ae(n, a), s2 = ae(n, ce2(e5)) ?? void 0;
+function U3(e6, t = {}) {
+  const n = t.size ?? Li(), a = se(e6), r = ae(n, a), s2 = ae(n, ce2(e6)) ?? void 0;
   return W({
     ...r !== null ? { fixedSize: r } : { maxSize: s2 },
-    read: (c, o3) => {
+    read: (c, o4) => {
       const i = [];
-      if (typeof n == "object" && c.slice(o3).length === 0)
-        return [i, o3];
+      if (typeof n == "object" && c.slice(o4).length === 0)
+        return [i, o4];
       if (n === "remainder") {
-        for (; o3 < c.length; ) {
-          const [w2, Q] = e5.read(c, o3);
-          o3 = Q, i.push(w2);
+        for (; o4 < c.length; ) {
+          const [w2, Q] = e6.read(c, o4);
+          o4 = Q, i.push(w2);
         }
-        return [i, o3];
+        return [i, o4];
       }
-      const [u2, y2] = typeof n == "number" ? [n, o3] : n.read(c, o3);
-      o3 = y2;
+      const [u2, y2] = typeof n == "number" ? [n, o4] : n.read(c, o4);
+      o4 = y2;
       for (let w2 = 0; w2 < u2; w2 += 1) {
-        const [Q, Mn] = e5.read(c, o3);
-        o3 = Mn, i.push(Q);
+        const [Q, Mn] = e6.read(c, o4);
+        o4 = Mn, i.push(Q);
       }
-      return [i, o3];
+      return [i, o4];
     }
   });
 }
-function ae(e5, t) {
-  return typeof e5 != "number" ? null : e5 === 0 ? 0 : t === null ? null : t * e5;
+function ae(e6, t) {
+  return typeof e6 != "number" ? null : e6 === 0 ? 0 : t === null ? null : t * e6;
 }
 function g() {
   return W({
-    read: (e5, t) => {
-      const n = e5.slice(t);
+    read: (e6, t) => {
+      const n = e6.slice(t);
       return [n, t + n.length];
     }
   });
 }
-function m(e5) {
-  const t = e5.map(([, r]) => r), n = re(t.map(se)), a = re(t.map(ce2)) ?? void 0;
+function m(e6) {
+  const t = e6.map(([, r]) => r), n = re(t.map(se)), a = re(t.map(ce2)) ?? void 0;
   return W({
     ...n === null ? { maxSize: a } : { fixedSize: n },
     read: (r, s2) => {
       const c = {};
-      return e5.forEach(([o3, i]) => {
+      return e6.forEach(([o4, i]) => {
         const [u2, y2] = i.read(r, s2);
-        s2 = y2, c[o3] = u2;
+        s2 = y2, c[o4] = u2;
       }), [c, s2];
     }
   });
@@ -53518,7 +53967,7 @@ function ft() {
     ["key", G()],
     ["scope", G()],
     ["expireTime", Se2()],
-    ["permissions", U2(D3(), { size: 8 })]
+    ["permissions", U3(D3(), { size: 8 })]
   ]);
 }
 var gt2 = new Uint8Array([
@@ -53541,7 +53990,7 @@ function Lt() {
     ["createdAt", Se2()],
     [
       "profileKeys",
-      U2(ft(), { size: l() })
+      U3(ft(), { size: l() })
     ]
   ]);
 }
@@ -53565,7 +54014,7 @@ var Dt = new Uint8Array([
   253,
   154
 ]);
-var Ut = new Uint8Array([
+var Ut2 = new Uint8Array([
   254,
   252,
   153,
@@ -53585,7 +54034,7 @@ var Ft2 = new Uint8Array([
   78,
   105
 ]);
-var Gt = new Uint8Array([
+var Gt2 = new Uint8Array([
   85,
   51,
   158,
@@ -53595,7 +54044,7 @@ var Gt = new Uint8Array([
   103,
   87
 ]);
-var zt2 = new Uint8Array([
+var zt = new Uint8Array([
   6,
   254,
   177,
@@ -53605,7 +54054,7 @@ var zt2 = new Uint8Array([
   12,
   211
 ]);
-var Wt2 = new Uint8Array([
+var Wt = new Uint8Array([
   225,
   205,
   234,
@@ -53645,7 +54094,7 @@ var en = new Uint8Array([
   141,
   144
 ]);
-var nn = new Uint8Array([
+var nn2 = new Uint8Array([
   134,
   185,
   219,
@@ -53665,7 +54114,7 @@ var on = new Uint8Array([
   102,
   79
 ]);
-var _n = new Uint8Array([
+var _n2 = new Uint8Array([
   172,
   65,
   100,
@@ -53695,7 +54144,7 @@ var ln = new Uint8Array([
   246,
   14
 ]);
-var On = new Uint8Array([
+var On2 = new Uint8Array([
   78,
   194,
   111,
@@ -53735,7 +54184,7 @@ var Cn = new Uint8Array([
   41,
   93
 ]);
-var vn = new Uint8Array([
+var vn2 = new Uint8Array([
   230,
   151,
   152,
@@ -53746,59 +54195,59 @@ var vn = new Uint8Array([
   15
 ]);
 var H_2 = 1367932928;
-var K_ = 1367932929;
-var X_2 = 1367932930;
-var j_2 = 1367932931;
-var J_2 = 1367932932;
+var K_2 = 1367932929;
+var X_ = 1367932930;
+var j_ = 1367932931;
+var J_ = 1367932932;
 var Z_2 = 1367932933;
 var q_ = 1367932934;
 var Q_ = 1367932935;
-var eR2 = 1367932936;
-var tR2 = 1367932937;
-var nR = 1367932938;
-var rR = 1367932939;
+var eR = 1367932936;
+var tR = 1367932937;
+var nR2 = 1367932938;
+var rR2 = 1367932939;
 var aR = 1367932940;
 var oR = 1367932941;
-var sR2 = 1367932942;
-var cR = 1367932943;
-var iR2 = 1367932944;
-var _R = 1367932945;
-var RR2 = 1367932946;
-var AR = 1367932947;
-var uR = 1367932948;
-var dR2 = 1367932949;
+var sR = 1367932942;
+var cR2 = 1367932943;
+var iR = 1367932944;
+var _R2 = 1367932945;
+var RR = 1367932946;
+var AR2 = 1367932947;
+var uR2 = 1367932948;
+var dR = 1367932949;
 var lR = 1367932950;
-var ER2 = 1367932951;
+var ER = 1367932951;
 var OR = 1367932952;
 var yn;
 process.env.NODE_ENV !== "production" && (yn = {
-  [eR2]: "Auth keys cannot expire",
-  [tR2]: "New auth keys must be signers",
-  [uR]: "Cannot add authority key with add_key",
-  [AR]: "Cannot remove authority key",
-  [_R]: "DrainSolVault CPI failed",
-  [nR]: "Duplicate key when adjusting auth keys",
+  [eR]: "Auth keys cannot expire",
+  [tR]: "New auth keys must be signers",
+  [uR2]: "Cannot add authority key with add_key",
+  [AR2]: "Cannot remove authority key",
+  [_R2]: "DrainSolVault CPI failed",
+  [nR2]: "Duplicate key when adjusting auth keys",
   [OR]: "This feature is not yet support",
-  [iR2]: "Insufficient funds in SOL vault",
+  [iR]: "Insufficient funds in SOL vault",
   [lR]: "Key threshold must be greater than 0",
   [Z_2]: "Key expired",
-  [K_]: "Key index not set",
+  [K_2]: "Key index not set",
   [H_2]: "Key index out of bounds",
-  [j_2]: "Key did not match profile key",
+  [j_]: "Key did not match profile key",
   [q_]: "Key is missing permissions",
-  [dR2]: "No keys provided",
+  [dR]: "No keys provided",
   [Q_]: "Permissions don't match available",
-  [X_2]: "Profile did not match profile key",
-  [rR]: "Role authority has already been set",
-  [cR]: "Cannot remove role with members",
-  [sR2]: "Role limit exceeded",
+  [X_]: "Profile did not match profile key",
+  [rR2]: "Role authority has already been set",
+  [cR2]: "Cannot remove role with members",
+  [sR]: "Role limit exceeded",
   [oR]: "Role membership is not as expected",
   [aR]: "Role is not accepting new members",
-  [J_2]: "Scope did not match profile scope",
-  [RR2]: "Key cannot remove itself",
-  [ER2]: "Too few authority keys to satisfy threshold"
+  [J_]: "Scope did not match profile scope",
+  [RR]: "Key cannot remove itself",
+  [ER]: "Too few authority keys to satisfy threshold"
 });
-var NR = {
+var NR2 = {
   /**
    * Key is an auth key and can update the profile.
    * Key can also edit any permissions on it's own other than AUTH.
@@ -53840,21 +54289,21 @@ var NR = {
 
 // node_modules/@aephia/atlas-kit/dist/internal/c4/profile-permissions.js
 var PROFILE_PERMISSION_BITS = [
-  [NR.AUTH, "authenticate"],
-  [NR.ADD_KEYS, "addKeys"],
-  [NR.REMOVE_KEYS, "removeKeys"],
-  [NR.CHANGE_NAME, "changeName"],
-  [NR.CREATE_ROLE, "createRole"],
-  [NR.REMOVE_ROLE, "removeRole"],
-  [NR.SET_AUTHORIZER, "setAuthorizer"],
-  [NR.JOIN_ROLE, "joinRole"],
-  [NR.LEAVE_ROLE, "leaveRole"],
-  [NR.TOGGLE_ACCEPTING_NEW_MEMBERS, "toggleAcceptingNewMembers"],
-  [NR.ADD_MEMBER, "addMember"],
-  [NR.REMOVE_MEMBER, "removeMember"]
+  [NR2.AUTH, "authenticate"],
+  [NR2.ADD_KEYS, "addKeys"],
+  [NR2.REMOVE_KEYS, "removeKeys"],
+  [NR2.CHANGE_NAME, "changeName"],
+  [NR2.CREATE_ROLE, "createRole"],
+  [NR2.REMOVE_ROLE, "removeRole"],
+  [NR2.SET_AUTHORIZER, "setAuthorizer"],
+  [NR2.JOIN_ROLE, "joinRole"],
+  [NR2.LEAVE_ROLE, "leaveRole"],
+  [NR2.TOGGLE_ACCEPTING_NEW_MEMBERS, "toggleAcceptingNewMembers"],
+  [NR2.ADD_MEMBER, "addMember"],
+  [NR2.REMOVE_MEMBER, "removeMember"]
 ];
 var GLOBAL_PERMISSION_BITS = [
-  [NR.DRAIN_SOL_VAULT, "drainSolVault"]
+  [NR2.DRAIN_SOL_VAULT, "drainSolVault"]
 ];
 var SAGE_PERMISSION_NAMES = {
   MANAGE_GAME: "manageGame",
@@ -53911,7 +54360,7 @@ var SAGE_PERMISSION_NAMES = {
   CLAIM_ACHIEVEMENTS: "claimAchievements"
 };
 function sagePermissionBits() {
-  return Object.entries(SAGE_PERMISSION_NAMES).map(([flag, name]) => [GPe[flag], name]).sort(([a], [b2]) => a < b2 ? -1 : 1);
+  return Object.entries(SAGE_PERMISSION_NAMES).map(([flag, name]) => [mve[flag], name]).sort(([a], [b3]) => a < b3 ? -1 : 1);
 }
 var SAGE_PERMISSION_BITS = /* @__PURE__ */ sagePermissionBits();
 function permissionBitsForScope(programs, scope) {
@@ -54894,10 +55343,26 @@ function createSageClient(options) {
 // src/game/fleet-lookup.ts
 var MAX_FALLBACK_FLEETS = 500;
 var FALLBACK_BATCH_SIZE = 25;
+function hasUnrecognizedState(summary) {
+  const state2 = summary.state;
+  return Boolean(
+    state2 && typeof state2 === "object" && "kind" in state2 && state2.kind === "unrecognized"
+  );
+}
+function takeReadableFleet(summary, fleets) {
+  if (hasUnrecognizedState(summary)) return 1;
+  fleets.push(summary);
+  return 0;
+}
 async function readFleetsTolerantly(reads) {
   try {
-    const fleets2 = await reads.readAll();
-    return { fleets: fleets2.map((fleet) => reads.summarize(fleet)), unreadableFleetCount: 0 };
+    const read = await reads.readAll();
+    const fleets2 = [];
+    let unreadableFleetCount2 = 0;
+    for (const fleet of read) {
+      unreadableFleetCount2 += takeReadableFleet(reads.summarize(fleet), fleets2);
+    }
+    return { fleets: fleets2, unreadableFleetCount: unreadableFleetCount2 };
   } catch (error2) {
     if (!reads.isUnreadable(error2)) throw error2;
   }
@@ -54913,7 +55378,9 @@ async function readFleetsTolerantly(reads) {
     const batch = addresses.slice(start, start + FALLBACK_BATCH_SIZE);
     try {
       const read = await reads.readMany(batch);
-      fleets.push(...read.map((fleet) => reads.summarize(fleet)));
+      for (const fleet of read) {
+        unreadableFleetCount += takeReadableFleet(reads.summarize(fleet), fleets);
+      }
       continue;
     } catch (error2) {
       if (!reads.isUnreadable(error2)) throw error2;
@@ -54921,7 +55388,7 @@ async function readFleetsTolerantly(reads) {
     const settled = await Promise.allSettled(batch.map((address2) => reads.readOne(address2)));
     for (const outcome of settled) {
       if (outcome.status === "fulfilled") {
-        fleets.push(reads.summarize(outcome.value));
+        unreadableFleetCount += takeReadableFleet(reads.summarize(outcome.value), fleets);
       } else if (reads.isUnreadable(outcome.reason)) {
         unreadableFleetCount += 1;
       } else {

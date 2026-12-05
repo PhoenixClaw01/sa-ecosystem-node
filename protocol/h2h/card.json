@@ -81,7 +81,7 @@
       "id": "zink-ptr-sdk",
       "kind": "npm",
       "name": "@aephia/atlas-kit",
-      "pin": "0.8.0-next.7",
+      "pin": "0.8.0-next.18",
       "note": "dependency of this node, not an H2H peer"
     }
   ],

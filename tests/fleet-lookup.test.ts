@@ -8,8 +8,12 @@ class DecodeError extends Error {
   readonly code = "ACCOUNT_DECODE_FAILED";
 }
 
-function summary(address: string): FleetSummary {
-  return { address, name: address, ownerProfile: "Owner", stateKind: "idle", state: { kind: "idle" }, ships: [] };
+function summary(address: string, state: FleetSummary["state"] = { kind: "idle" }): FleetSummary {
+  const stateKind =
+    state && typeof state === "object" && "kind" in state && typeof (state as { kind: unknown }).kind === "string"
+      ? (state as { kind: string }).kind
+      : "unknown";
+  return { address, name: address, ownerProfile: "Owner", stateKind, state, ships: [] };
 }
 
 function reads(addresses: string[], bad: Set<string>, overrides: Partial<TolerantFleetReads<string>> = {}): TolerantFleetReads<string> {
@@ -98,6 +102,28 @@ describe("readFleetsTolerantly", () => {
       }),
     );
     await expect(result).rejects.toThrow(/did not match/);
+  });
+
+  it("counts fleets whose decoded state is unrecognized, including on the batched path", async () => {
+    const result = await readFleetsTolerantly(
+      reads(["A", "B", "C"], new Set(), {
+        summarize: (address) =>
+          address === "B" ? summary("B", { kind: "unrecognized", variant: 9 }) : summary(address),
+      }),
+    );
+    expect(result.fleets.map((fleet) => fleet.address)).toEqual(["A", "C"]);
+    expect(result.unreadableFleetCount).toBe(1);
+  });
+
+  it("counts unrecognized state on the one-by-one fallback too", async () => {
+    const result = await readFleetsTolerantly(
+      reads(["A", "B", "C"], new Set(["C"]), {
+        summarize: (address) =>
+          address === "B" ? summary("B", { kind: "unrecognized", variant: 9 }) : summary(address),
+      }),
+    );
+    expect(result.fleets.map((fleet) => fleet.address)).toEqual(["A"]);
+    expect(result.unreadableFleetCount).toBe(2);
   });
 });
 
