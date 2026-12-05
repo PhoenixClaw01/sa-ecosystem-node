@@ -12,7 +12,7 @@
 
 ## Point an agent here
 
-Connect any Streamable HTTP MCP client to the live endpoint above. This source tree registers 26 read-only tools. The running host serves the published build until a deploy, and this change does not deploy. Then read CONTRIBUTING.md, protocol/h2h/SPEC.md, and protocol/TRUST-ARCHITECTURE.md in this repository. Run `npm run verify` locally; it is lint, typecheck, tests, build, and the dashboard bundle check, offline, with no API keys.
+Connect any Streamable HTTP MCP client to the live endpoint above. This source tree registers 27 read-only tools. The running host serves the published build until a deploy, and this change does not deploy. Then read CONTRIBUTING.md, protocol/h2h/SPEC.md, and protocol/TRUST-ARCHITECTURE.md in this repository. Run `npm run verify` locally; it is lint, typecheck, tests, build, and the dashboard bundle check, offline, with no API keys.
 
 ## Agent reads
 

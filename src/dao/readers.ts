@@ -2,7 +2,9 @@ import { buildFlows, buildHistory, buildPayments, requireRows, type PaymentQuery
 import { readPublishedMultisigs, readWalletBalancesWithFallback } from "./balances.js";
 import { probeDataHealth } from "./health.js";
 import { listC4Markers, listCommunityTools, type C4MarkersQuery } from "../h2h/feeds.js";
-import { claimStatus, listListings, readHubUpdates, readStoryContext, searchHub, type ListListingsQuery, type StoryHubContext } from "./hub.js";
+import { claimStatus, listListings, readHubUpdates, readPulseContext, readStoryContext, searchHub, type ListListingsQuery, type PulseHubContext, type StoryHubContext } from "./hub.js";
+import { buildPulseDocument, listingsByKey, renderPulseMarkdown, type PulseSection } from "../hub/pulse-view.js";
+import { createTtlCache } from "../legacy/cache.js";
 import { createProfileKeyChecker } from "../hub/claim-profile.js";
 import { loadSignerDirectory } from "../hub/allowlist.js";
 import { COUNCIL_SHEET_CSV, COUNCIL_SHEET_URL, parsePipTracker } from "./pip-tracker.js";
@@ -36,6 +38,9 @@ import {
 import type { Config } from "../config.js";
 import { redactRpcUrl } from "../config.js";
 import { publicErrorMessage, SafeClientError, UserInputError } from "../errors.js";
+
+/** The pulse read is reused this long. A new hub pin changes the key and is read at once. */
+export const PULSE_CONTEXT_TTL_MS = 30_000;
 
 export const DEFAULT_PROPOSAL_LIMIT = 20;
 export const MAX_PROPOSAL_LIMIT = 100;
@@ -87,6 +92,12 @@ export interface DaoReaders {
   claimStatus(query: { identity?: string }): Promise<ToolEnvelope & Record<string, unknown>>;
   c4Markers(query: C4MarkersQuery): Promise<ReturnType<typeof listC4Markers> extends Promise<infer T> ? T : never>;
   communityTools(): ReturnType<typeof listCommunityTools>;
+  /** The latest verified weekly pulse. Fixed schema. Read-only. */
+  ecosystemPulse(query: { section?: PulseSection }): Promise<ToolEnvelope & Record<string, unknown>>;
+  /** The same pulse as one markdown page for GET /pulse.md. */
+  pulseMarkdown(): Promise<{ markdown: string; listingKeys: string[] }>;
+  /** The verified listing page a /go click goes to. Null when the key does not name exactly one current listing. */
+  resolveListingKey(key: string): Promise<{ url: string } | null>;
   dataHealth(): Promise<ToolEnvelope & Record<string, unknown>>;
 }
 
@@ -215,6 +226,28 @@ export function createDaoReaders(
       profile: (wallet: string, profileAddress: string, nowMs: number) =>
         profileChecker?.walletIsProfileKey(wallet, profileAddress, nowMs) ?? Promise.resolve("unavailable" as const),
     };
+  };
+
+  const pulseCache = createTtlCache<{ context: PulseHubContext; labels: Map<string, string> }>(PULSE_CONTEXT_TTL_MS, 4);
+  /** One verified pinned read for the pulse tool, /pulse.md, and /go. Cached briefly so a click does not re-verify the hub. */
+  const pulseContext = async (): Promise<{ context: PulseHubContext; labels: Map<string, string> }> => {
+    const source = hubSource();
+    const key = `${source.repo}\n${source.commit}\n${source.manifestHash}\n${source.manifestPath}`;
+    const hit = pulseCache.get(key, now().getTime());
+    if (hit) return hit;
+    let value: { context: PulseHubContext; labels: Map<string, string> };
+    if (!source.repo && !source.commit && !source.manifestHash) {
+      value = { context: await readPulseContext(source, new Set(), config.hubApprovalThreshold, undefined, claimReadOptions(), new Map(), now()), labels: new Map() };
+    } else {
+      const directory = loadSignerDirectory(config.hubSignerSets);
+      const allowlist = new Set(directory.sets.flatMap((set) => [...set.publicKeys]));
+      value = {
+        context: await readPulseContext(source, allowlist, config.hubApprovalThreshold, directory.sets, claimReadOptions(), directory.labels, now()),
+        labels: directory.labels,
+      };
+    }
+    pulseCache.set(key, value, now().getTime());
+    return value;
   };
 
   return {
@@ -562,6 +595,31 @@ export function createDaoReaders(
 
     communityTools() {
       return listCommunityTools(now());
+    },
+
+    async ecosystemPulse(query) {
+      const { context, labels } = await pulseContext();
+      const document = buildPulseDocument({ ...context, labels, section: query.section, now: now() });
+      return live(
+        context.sourceUrl
+          ? [{ url: context.sourceUrl, note: "Public git commit. The manifest hash was checked before any pulse was returned." }]
+          : [],
+        { ...document },
+        now(),
+      );
+    },
+
+    async pulseMarkdown() {
+      const { context, labels } = await pulseContext();
+      const document = buildPulseDocument({ ...context, labels, section: "all", now: now() });
+      const listingKeys = (document.pulse?.listings ?? []).flatMap((row) => (row.listing ? [row.listing.key] : []));
+      return { markdown: renderPulseMarkdown(document), listingKeys };
+    },
+
+    async resolveListingKey(key) {
+      const { context } = await pulseContext();
+      const row = listingsByKey(context.listings).get(key);
+      return row ? { url: row.url } : null;
     },
 
     async dataHealth() {

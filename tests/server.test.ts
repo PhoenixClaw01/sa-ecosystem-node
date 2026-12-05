@@ -105,7 +105,7 @@ describe("mcp server", () => {
     const listed = await client.listTools();
     const names = listed.tools.map((tool) => tool.name).sort();
     expect(names).toEqual([...READ_ONLY_TOOLS].sort());
-    expect(READ_ONLY_TOOLS).toHaveLength(26);
+    expect(READ_ONLY_TOOLS).toHaveLength(27);
     expect(names).not.toContain("submit_hub_update");
   });
 

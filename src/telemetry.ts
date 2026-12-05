@@ -1,3 +1,4 @@
+import { listingReceiptKey } from "./hub/listing.js";
 import { READ_ONLY_TOOLS } from "./tool-names.js";
 import { noteDirectoryGap } from "./wayfinder/gaps.js";
 
@@ -60,6 +61,42 @@ export const TELEMETRY_META_FIELDS = [
   "story_status",
 ] as const;
 
+/**
+ * Per-listing receipts. One JSON line per listing that a tool returned (`lookup`) or that a
+ * visitor followed from /go or /pulse.md (`click`). A receipt names the public listing key
+ * and nothing about the caller: no address, IP, User-Agent, referrer, query text, or wallet.
+ * `MCP_TELEMETRY_RECEIPTS=off` turns receipts off and leaves tool events as they are.
+ */
+export const RECEIPT_EVENT = "listing_receipt";
+export const RECEIPT_KINDS = ["lookup", "click"] as const;
+export type ReceiptKind = (typeof RECEIPT_KINDS)[number];
+export const RECEIPT_SURFACES = ["list_listings", "search_hub", "ecosystem_pulse", "pulse_md", "go"] as const;
+export type ReceiptSurface = (typeof RECEIPT_SURFACES)[number];
+export const RECEIPT_FIELDS = [
+  "event",
+  "receipt",
+  "listing_key",
+  "surface",
+  "called_at",
+  "env",
+  "client_family",
+  "self_traffic",
+] as const;
+/** The most listing receipts one tool call writes. */
+export const RECEIPT_MAX_PER_CALL = 50;
+const RECEIPT_KEY_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$/;
+const RECEIPT_TOOLS = new Set<string>(["list_listings", "search_hub", "ecosystem_pulse"]);
+const RECEIPT_KIND_SET = new Set<string>(RECEIPT_KINDS);
+const RECEIPT_SURFACE_SET = new Set<string>(RECEIPT_SURFACES);
+
+export interface ListingReceiptInput {
+  receipt: ReceiptKind;
+  listingKey: string;
+  surface: ReceiptSurface;
+  userAgent: string | null;
+  headers?: { get(name: string): string | null } | null;
+}
+
 const DEFAULT_TIMEOUT_MS = 1_500;
 const MIN_TIMEOUT_MS = 100;
 const MAX_TIMEOUT_MS = 3_000;
@@ -90,6 +127,7 @@ const KINDS = new Set([
   "claim",
   "attestation",
   "reputation-link",
+  "pulse",
   "all",
 ]);
 const DIRECTIONS = new Set(["in", "out", "all"]);
@@ -138,6 +176,8 @@ export interface ToolTelemetry {
   finish(observed: ObservedCall | null, body: Uint8Array, status: number, startedAtMs: number): void;
   /** Record an HTTP denial, such as a Node rate limit, without reading a body or an address. */
   noteStatus(userAgent: string | null, status: number, headers?: Headers | null): void;
+  /** Record one listing receipt. A sink error, a bad key, or a throw never changes a response. */
+  receipt?(input: ListingReceiptInput): void;
   settled(): Promise<void>;
 }
 
@@ -161,6 +201,11 @@ interface TelemetryConfig {
   env: string;
   timeoutMs: number;
   rest: boolean;
+  /** Listing receipts on or off. On by default whenever telemetry is on. */
+  receipts: boolean;
+  /** Optional separate HTTP endpoint for receipts. Receipts are not POSTed to `url`. */
+  receiptsUrl: string | null;
+  receiptsRest: boolean;
   fetch: typeof fetch;
   sink?: TelemetrySink;
   write: (line: string) => void;
@@ -200,6 +245,7 @@ export function readTelemetryConfig(
       env: coarseEnv(env),
       timeoutMs: timeoutMs(env.MCP_TELEMETRY_TIMEOUT_MS),
       rest: false,
+      ...receiptConfig(env),
       fetch: options.fetch ?? globalThis.fetch,
       sink: options.sink,
       write,
@@ -235,6 +281,20 @@ export function createToolTelemetry(options?: {
   if (!config) return disabledTelemetry();
 
   let chain: Promise<void> = Promise.resolve();
+  const sendReceipt = (event: Record<string, unknown>): void => {
+    try {
+      send(
+        config,
+        event,
+        (work) => {
+          chain = chain.then(() => work).catch(() => undefined);
+        },
+        { url: config.receiptsUrl, rest: config.receiptsRest },
+      );
+    } catch {
+      // A receipt failure never affects a response.
+    }
+  };
   const telemetry: ToolTelemetry = {
     enabled: true,
     sinkKind: config.kind,
@@ -265,6 +325,16 @@ export function createToolTelemetry(options?: {
               send(config, event, (work) => {
                 chain = chain.then(() => work).catch(() => undefined);
               });
+            }
+            if (config.receipts && classified.outcome === "ok" && RECEIPT_TOOLS.has(call.tool)) {
+              for (const key of listingKeysIn(call.tool, payloadResult(message))) {
+                const receipt = sealReceipt(
+                  { receipt: "lookup", listingKey: key, surface: call.tool as ReceiptSurface, clientFamily: call.clientFamily, selfTraffic: call.selfTraffic },
+                  config.env,
+                  calledAt,
+                );
+                if (receipt) sendReceipt(receipt);
+              }
             }
           } catch {
             // A bad event never affects the MCP response.
@@ -297,9 +367,35 @@ export function createToolTelemetry(options?: {
         // A telemetry failure must not affect the response.
       }
     },
+    receipt(input) {
+      try {
+        if (!config.receipts) return;
+        const receipt = sealReceipt(
+          {
+            receipt: input.receipt,
+            listingKey: input.listingKey,
+            surface: input.surface,
+            clientFamily: clientFamily(input.userAgent),
+            selfTraffic: isSelfTraffic(input.headers ?? null, input.userAgent),
+          },
+          config.env,
+          new Date().toISOString(),
+        );
+        if (receipt) sendReceipt(receipt);
+      } catch {
+        // A receipt failure never affects a response.
+      }
+    },
     settled: () => chain,
   };
   return telemetry;
+}
+
+function receiptConfig(env: NodeJS.ProcessEnv): Pick<TelemetryConfig, "receipts" | "receiptsUrl" | "receiptsRest"> {
+  const flag = env.MCP_TELEMETRY_RECEIPTS?.trim().toLowerCase() ?? "";
+  const off = flag === "off" || flag === "0" || flag === "false" || flag === "noop";
+  const url = off ? null : sinkUrl(env.MCP_TELEMETRY_RECEIPTS_URL);
+  return { receipts: !off, receiptsUrl: url, receiptsRest: url ? restTable(url) : false };
 }
 
 /**
@@ -372,6 +468,7 @@ function disabledTelemetry(): ToolTelemetry {
     },
     finish() {},
     noteStatus() {},
+    receipt() {},
     settled: () => Promise.resolve(),
   };
 }
@@ -388,6 +485,7 @@ function stdoutConfig(
     env: coarseEnv(env),
     timeoutMs: timeoutMs(env.MCP_TELEMETRY_TIMEOUT_MS),
     rest: false,
+    ...receiptConfig(env),
     fetch: options?.fetch ?? globalThis.fetch,
     write,
     waitUntil: options?.waitUntil,
@@ -408,6 +506,7 @@ function httpConfig(
     env: coarseEnv(env),
     timeoutMs: timeoutMs(env.MCP_TELEMETRY_TIMEOUT_MS),
     rest: restTable(url),
+    ...receiptConfig(env),
     fetch: options?.fetch ?? globalThis.fetch,
     write,
     waitUntil: options?.waitUntil,
@@ -504,7 +603,12 @@ function identityPresent(args: unknown): boolean {
   return typeof identity === "string" && identity.trim().length > 0;
 }
 
-function send(config: TelemetryConfig, event: Record<string, unknown>, track: (work: Promise<void>) => void): void {
+function send(
+  config: TelemetryConfig,
+  event: Record<string, unknown>,
+  track: (work: Promise<void>) => void,
+  target: { url: string | null; rest: boolean } = { url: config.url, rest: config.rest },
+): void {
   let body: string;
   try {
     body = JSON.stringify(event);
@@ -528,7 +632,7 @@ function send(config: TelemetryConfig, event: Record<string, unknown>, track: (w
     }
     if (config.kind !== "both") return;
   }
-  const url = config.url;
+  const url = target.url;
   if (!url) return;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), config.timeoutMs);
@@ -539,7 +643,7 @@ function send(config: TelemetryConfig, event: Record<string, unknown>, track: (w
   };
   if (config.key) {
     headers.authorization = `Bearer ${config.key}`;
-    if (config.rest) {
+    if (target.rest) {
       headers.apikey = config.key;
       headers.prefer = "return=minimal";
     }
@@ -616,6 +720,63 @@ function sealEvent(
     else if (field === "story_status" && STORY_STATUS.has(value)) event[field] = value;
   }
   return event;
+}
+
+function sealReceipt(
+  input: { receipt: string; listingKey: string; surface: string; clientFamily: ClientFamily; selfTraffic: boolean },
+  env: string,
+  calledAt: string,
+): Record<string, unknown> | null {
+  if (!RECEIPT_KIND_SET.has(input.receipt) || !RECEIPT_SURFACE_SET.has(input.surface)) return null;
+  if (!RECEIPT_KEY_PATTERN.test(input.listingKey)) return null;
+  if (!FAMILIES.has(input.clientFamily) || !ENV_PATTERN.test(env) || !CALLED_AT_PATTERN.test(calledAt)) return null;
+  return {
+    event: RECEIPT_EVENT,
+    receipt: input.receipt,
+    listing_key: input.listingKey,
+    surface: input.surface,
+    called_at: calledAt,
+    env,
+    client_family: input.clientFamily,
+    self_traffic: input.selfTraffic === true,
+  };
+}
+
+function payloadResult(message: unknown): Record<string, unknown> {
+  if (!message || typeof message !== "object" || Array.isArray(message)) return {};
+  const result = (message as { result?: unknown }).result;
+  if (!result || typeof result !== "object" || Array.isArray(result)) return {};
+  return structuredData(result as Record<string, unknown>);
+}
+
+/**
+ * The public listing keys one successful tool result carries, in order, without repeats.
+ * Player-stream rows have no key. Every key is checked against the key pattern when sealed.
+ */
+function listingKeysIn(tool: string, data: Record<string, unknown>): string[] {
+  const keys: string[] = [];
+  const add = (key: unknown): void => {
+    if (typeof key === "string" && keys.length < RECEIPT_MAX_PER_CALL && !keys.includes(key)) keys.push(key);
+  };
+  const rows = (value: unknown): Record<string, unknown>[] =>
+    Array.isArray(value)
+      ? value.filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === "object" && !Array.isArray(item))
+      : [];
+  if (tool === "list_listings") {
+    for (const row of rows(data.listings)) {
+      if (typeof row.id !== "string" || typeof row.stream !== "string") continue;
+      add(listingReceiptKey({ id: row.id, stream: row.stream, ...(typeof row.listingId === "string" ? { listingId: row.listingId } : {}) }));
+    }
+  } else if (tool === "search_hub") {
+    for (const row of rows(data.results)) if (row.kind === "listing") add(row.key);
+  } else if (tool === "ecosystem_pulse") {
+    const pulse = data.pulse && typeof data.pulse === "object" && !Array.isArray(data.pulse) ? (data.pulse as Record<string, unknown>) : null;
+    for (const row of rows(pulse?.listings)) {
+      const listing = row.listing && typeof row.listing === "object" && !Array.isArray(row.listing) ? (row.listing as Record<string, unknown>) : null;
+      add(listing?.key);
+    }
+  }
+  return keys;
 }
 
 function classifyCall(call: PendingCall, message: unknown, status: number): Classified {

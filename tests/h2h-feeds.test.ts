@@ -290,6 +290,9 @@ describe("H2H GET routes", () => {
     expect(h2hFeedFor(new Request("https://node.example/community-tools.json"))).toBe("communityTools");
     expect(h2hFeedFor(new Request("https://node.example/.well-known/h2h-card.json"))).toBe("card");
     expect(h2hFeedFor(new Request("https://node.example/api/mcp?h2h=card"))).toBe("card");
+    expect(h2hFeedFor(new Request("https://node.example/pulse.md?h2h=card"))).toBeNull();
+    expect(h2hFeedFor(new Request("https://node.example/go/shop-one?h2h=card"))).toBeNull();
+    expect(h2hFeedFor(new Request("https://node.example/other?h2h=card"))).toBeNull();
     expect(h2hFeedFor(new Request("https://node.example/api/mcp?h2h=__proto__"))).toBeNull();
     expect(h2hFeedFor(new Request("https://node.example/api/mcp"))).toBeNull();
     expect(h2hFeedFor(new Request("https://node.example/c4-markers.json", { method: "POST", body: "{}" }))).toBeNull();

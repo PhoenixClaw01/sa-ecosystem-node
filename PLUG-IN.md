@@ -13,7 +13,7 @@ https://sa-ecosystem-node-dashboard.vercel.app/api/mcp
 
 ## In this source tree
 
-This source tree has 26 read-only tools. The published host still serves registry 1.0.3 until a deploy, so the new reads below are not on that host yet. Fleets, star systems, and profile keys come from SAGE C4's public test realm (PTR) on z.ink. Fleet reads use the C4 3.2 layout. Treasury, proposals, and player records use public mainnet data. The public hub is a pinned git store of signed records.
+This source tree has 27 read-only tools. The published host still serves registry 1.0.3 until a deploy, so the new reads below are not on that host yet. Fleets, star systems, and profile keys come from SAGE C4's public test realm (PTR) on z.ink. Fleet reads use the C4 3.2 layout. Treasury, proposals, and player records use public mainnet data. The public hub is a pinned git store of signed records.
 
 `trust_levels` explains signed, claimed, and self-attested labels. `directory_summary` counts listings, guild markers, and claims, and points at the claim page. `search_hub` with no query returns that same summary. Directory tool results include `next_actions`. A small gap ledger (`sa-node://gaps`) counts empty and unmatched directory reads from the existing telemetry event and stores no query text.
 

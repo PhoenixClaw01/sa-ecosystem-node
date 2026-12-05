@@ -30,6 +30,29 @@ When telemetry is on, an `empty` or `unmatched` result from `search_hub`, `claim
 
 `empty` is a list that returned no rows. `unmatched` is a lookup that did not resolve: a fleet, a claim identity, a player story with no opt-in, or a player record with no profile, fleet, or activity. `invalid_args` is a rejected input. `error` is any other failure. A sink error is not one of these: the MCP response is unchanged.
 
+## Per-listing receipts
+
+A receipt is a second kind of JSON line, written to the same sink as the tool events. It tells a listing's owner how often the listing was looked up and followed, and it is the number a claim invitation can point to. It names the public listing and nothing about the caller.
+
+| Field | Meaning |
+|---|---|
+| `event` | Always `listing_receipt`. Tool events have no `event` field |
+| `receipt` | `lookup` (a tool or page returned the listing) or `click` (a visitor followed `/go/<key>`) |
+| `listing_key` | The listing's signed `listingId`, or its hub update id when it has none. Letters, digits, `.`, `_`, `:`, `-`, at most 80 characters |
+| `surface` | `list_listings`, `search_hub`, `ecosystem_pulse`, `pulse_md`, or `go` |
+| `called_at`, `env`, `client_family`, `self_traffic` | The same coarse fields as a tool event |
+
+A receipt has no wallet, player id, address, IP address, raw User-Agent, referrer, cookie, header value, query text, or request body. A listing on the `player` stream has no key: it is one person's own page, so it is never counted and `/go` never redirects to it. One tool call writes at most 50 lookup receipts.
+
+A `click` is written when `GET /go/<key>` redirects. The destination is the `url` on the node's own verified listing row. It is never read from the request. A key that does not name exactly one current listing answers 404 and redirects nowhere. `HEAD` and browser prefetches are not counted. `/pulse.md` is served with a short shared cache, so a page view served from that cache is not counted. A click always is. Counts include crawlers and link checkers. Mark your own checks with the self-traffic header above, and filter on `self_traffic` when you read the numbers.
+
+| Name | Meaning |
+|---|---|
+| `MCP_TELEMETRY_RECEIPTS` | Optional. `off` (or `0`, `false`, `noop`) writes no receipts and leaves tool events as they are. On by default whenever telemetry is on |
+| `MCP_TELEMETRY_RECEIPTS_URL` | Optional HTTPS URL for receipts, with the same rules and the same `MCP_TELEMETRY_KEY` as `MCP_TELEMETRY_URL`. Receipts are never POSTed to `MCP_TELEMETRY_URL`, because that table has no receipt columns. With no receipts URL, receipts go to stdout or a custom sink only |
+
+`sql/optional_listing_receipts.sql` is an optional table for an operator who posts receipts over HTTP. A custom `sink` also receives receipt events. Filter on `event`.
+
 ## Self-traffic
 
 Operators and smoke checks should mark their own calls so forks can filter them out of "outside use" counts. `self_traffic` is `true` when:

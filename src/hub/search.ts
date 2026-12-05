@@ -1,5 +1,5 @@
 import { resolveStoryOptIn } from "../legacy/story.js";
-import { pinnedHubLogoUrl, resolveImageUrl, type ImagePin, type ListingImage } from "./listing.js";
+import { listingReceiptKey, pinnedHubLogoUrl, resolveImageUrl, type ImagePin, type ListingImage } from "./listing.js";
 import type { StoryOptIn } from "./story-optin.js";
 import type { GuildListing } from "./guild.js";
 import type { ListingView } from "./listing.js";
@@ -43,6 +43,8 @@ export interface SearchHit {
   discord?: string;
   /** Set when an active claim covers this row. */
   claimed?: true;
+  /** Stable listing key for receipts and /go. Present on a listing row that is not on the player stream. */
+  key?: string;
 }
 
 export interface SearchDoc {
@@ -54,6 +56,7 @@ export interface SearchDoc {
   site?: string;
   discord?: string;
   claimed?: true;
+  key?: string;
   haystack: string;
   /** Required for players. A player without this flag is never returned. */
   optedIn?: boolean;
@@ -115,6 +118,7 @@ export function matchSearch(query: string, docs: readonly SearchDoc[]): SearchHi
       ...(doc.site ? { site: doc.site } : {}),
       ...(doc.discord ? { discord: doc.discord } : {}),
       ...(doc.claimed ? { claimed: true as const } : {}),
+      ...(doc.key ? { key: doc.key } : {}),
     });
     if (hits.length >= RESULT_CAP) break;
   }
@@ -122,6 +126,7 @@ export function matchSearch(query: string, docs: readonly SearchDoc[]): SearchHi
 }
 
 export function listingSearchDoc(listing: ListingView, body: string): SearchDoc {
+  const receiptKey = listingReceiptKey(listing);
   const description = oneLine(listing.offerText || body || listing.owner);
   const tags = [listing.category, CATEGORY_LABEL[listing.category] ?? "", listing.stream, STREAM_LABEL[listing.stream] ?? ""];
   const haystack = [
@@ -139,6 +144,7 @@ export function listingSearchDoc(listing: ListingView, body: string): SearchDoc 
     description,
     ...searchImage(listing.image, null),
     ...(listing.claimed ? { claimed: true as const } : {}),
+    ...(receiptKey ? { key: receiptKey } : {}),
     haystack: normalizeSearchQuery(haystack),
   };
 }

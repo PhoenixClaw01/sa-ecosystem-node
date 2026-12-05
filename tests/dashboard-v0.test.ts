@@ -126,14 +126,14 @@ describe("updated ago", () => {
 });
 
 describe("recorded MCP shapes", () => {
-  it("records the 24 tool schemas and no cache timestamp", async () => {
+  it("records the 27 tool schemas and no cache timestamp", async () => {
     const recorded = await buildRecordedMcp();
     const again = await buildRecordedMcp();
     expect(again).toEqual(recorded);
     expect(recorded.label).toBe("recorded MCP shapes");
     expect(recorded.network).toBe(false);
     expect(recorded.tools.map((tool) => tool.name)).toEqual([...READ_ONLY_TOOLS]);
-    expect(recorded.tools).toHaveLength(26);
+    expect(recorded.tools).toHaveLength(27);
     const community = recorded.tools.find((tool) => tool.name === "list_community_tools");
     expect(community?.inputSchema).toMatchObject({ type: "object" });
     const text = JSON.stringify(recorded);

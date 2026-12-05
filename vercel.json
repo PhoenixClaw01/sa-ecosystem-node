@@ -1,5 +1,25 @@
 {
-  "rewrites": [{ "source": "/mcp", "destination": "/api/mcp" }],
+  "rewrites": [
+    {
+      "source": "/pulse.md",
+      "missing": [
+        { "type": "query", "key": "h2h" },
+        { "type": "query", "key": "pulse" },
+        { "type": "query", "key": "go" }
+      ],
+      "destination": "/api/mcp?pulse=md"
+    },
+    {
+      "source": "/go/:key",
+      "missing": [
+        { "type": "query", "key": "h2h" },
+        { "type": "query", "key": "pulse" },
+        { "type": "query", "key": "go" }
+      ],
+      "destination": "/api/mcp?go/:key"
+    },
+    { "source": "/mcp", "destination": "/api/mcp" }
+  ],
   "functions": {
     "api/mcp.ts": {
       "includeFiles": "{hub/signers.json,hub/signers/agents.json,hub/signers/player-tools.json}"

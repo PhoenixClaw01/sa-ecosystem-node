@@ -15,6 +15,7 @@ export const READ_ONLY_TOOLS = [
   "list_categories",
   "hub_updates",
   "list_listings",
+  "ecosystem_pulse",
   "search_hub",
   "claim_status",
   "list_c4_markers",

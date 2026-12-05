@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { clientKeyFromNode, clientKeyFromRequest, createRateLimiter } from "../src/rate-limit.js";
+import { clientKeyFromNode, clientKeyFromRequest, createRateLimiter, retryAfterSeconds } from "../src/rate-limit.js";
 
 function nodeRequest(forwarded: string | undefined, remote: string | undefined) {
   return {
@@ -18,6 +18,14 @@ function fetchRequest(forwarded: string | undefined, remote?: string): Request {
 }
 
 describe("rate limit placeholder", () => {
+  it("turns the window into Retry-After seconds", () => {
+    expect(retryAfterSeconds(60_000)).toBe("60");
+    expect(retryAfterSeconds(15_000)).toBe("15");
+    expect(retryAfterSeconds(1_500)).toBe("2");
+    expect(retryAfterSeconds(undefined)).toBe("60");
+    expect(createRateLimiter({ limit: 1, windowMs: 90_000 }).windowMs).toBe(90_000);
+  });
+
   it("allows up to the limit inside one window and then blocks", () => {
     let time = 1_000;
     const limiter = createRateLimiter({ limit: 2, windowMs: 1_000, now: () => time });

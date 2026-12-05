@@ -114,6 +114,15 @@ function attestationCanonical(attestation) {
   return document;
 }
 
+function pulseCanonical(pulse) {
+  return {
+    happenings: pulse.happenings.map((row) => ({ ...row })),
+    ipNews: pulse.ipNews.map((row) => ({ ...row })),
+    listings: pulse.listings.map((row) => ({ ...row })),
+    weekOf: pulse.weekOf,
+  };
+}
+
 /** Sorted keys, no whitespace. Same document as canonicalHubPayload. */
 export function canonicalHubPayload(payload) {
   const document = {
@@ -141,6 +150,7 @@ export function canonicalHubPayload(payload) {
   }
   if (payload.kind === "claim" && payload.claim) document.claim = claimCanonical(payload.claim);
   if (payload.kind === "attestation" && payload.attestation) document.attestation = attestationCanonical(payload.attestation);
+  if (payload.kind === "pulse" && payload.pulse) document.pulse = pulseCanonical(payload.pulse);
   return canonicalJson(document);
 }
 

@@ -11,6 +11,14 @@ export interface RateLimitDecision {
 
 export interface RateLimiter {
   check(key: string): RateLimitDecision;
+  /** Window in milliseconds. `Retry-After` is this value, rounded up to seconds. */
+  windowMs?: number;
+}
+
+/** Seconds for a Retry-After header. The rate-limit window is in milliseconds. */
+export function retryAfterSeconds(windowMs: number | undefined): string {
+  if (typeof windowMs !== "number" || !Number.isFinite(windowMs) || windowMs <= 0) return "60";
+  return String(Math.max(1, Math.ceil(windowMs / 1000)));
 }
 
 const RATE_LIMIT_SWEEP_AT = 1_000;
@@ -34,6 +42,7 @@ export function createRateLimiter(options: {
   }
 
   return {
+    windowMs: options.windowMs,
     check(key: string): RateLimitDecision {
       const time = now();
       // Expired entries are removed once the map is large. A hard cap refuses

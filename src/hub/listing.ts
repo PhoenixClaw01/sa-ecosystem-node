@@ -299,6 +299,17 @@ export interface ListingView {
   claimed?: true;
 }
 
+/**
+ * Stable public key for per-listing receipts and the /go redirect: the signed `listingId`
+ * when the listing has one, otherwise the hub update id. The `player` stream has no key.
+ * A player listing is one person's own page, so it is never counted or redirected.
+ */
+export function listingReceiptKey(listing: { id: string; listingId?: string; stream: string }): string | null {
+  if (listing.stream === "player") return null;
+  const key = listing.listingId ?? listing.id;
+  return LISTING_ID_PATTERN.test(key) ? key : null;
+}
+
 export function signedMeaning(displayName: string | null): string {
   const who = displayName ? displayName : "an allowlisted wallet";
   return `Signed by ${who}. This signature means that signer published this listing. It does not move money, and this node never handles payment.`;

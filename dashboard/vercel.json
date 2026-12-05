@@ -14,9 +14,48 @@
     }
   },
   "rewrites": [
-    { "source": "/c4-markers.json", "destination": "/api/mcp?h2h=c4-markers" },
-    { "source": "/community-tools.json", "destination": "/api/mcp?h2h=community-tools" },
-    { "source": "/.well-known/h2h-card.json", "destination": "/api/mcp?h2h=card" },
+    {
+      "source": "/c4-markers.json",
+      "missing": [
+        { "type": "query", "key": "pulse" },
+        { "type": "query", "key": "go" }
+      ],
+      "destination": "/api/mcp?h2h=c4-markers"
+    },
+    {
+      "source": "/community-tools.json",
+      "missing": [
+        { "type": "query", "key": "pulse" },
+        { "type": "query", "key": "go" }
+      ],
+      "destination": "/api/mcp?h2h=community-tools"
+    },
+    {
+      "source": "/.well-known/h2h-card.json",
+      "missing": [
+        { "type": "query", "key": "pulse" },
+        { "type": "query", "key": "go" }
+      ],
+      "destination": "/api/mcp?h2h=card"
+    },
+    {
+      "source": "/pulse.md",
+      "missing": [
+        { "type": "query", "key": "h2h" },
+        { "type": "query", "key": "pulse" },
+        { "type": "query", "key": "go" }
+      ],
+      "destination": "/api/mcp?pulse=md"
+    },
+    {
+      "source": "/go/:key",
+      "missing": [
+        { "type": "query", "key": "h2h" },
+        { "type": "query", "key": "pulse" },
+        { "type": "query", "key": "go" }
+      ],
+      "destination": "/api/mcp?go/:key"
+    },
     { "source": "/mcp", "destination": "/api/mcp" }
   ],
   "redirects": [
