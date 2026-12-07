@@ -31455,7 +31455,7 @@ var H2H_CARD = {
       "id": "zink-ptr-sdk",
       "kind": "npm",
       "name": "@aephia/atlas-kit",
-      "pin": "0.8.0-next.18",
+      "pin": "0.8.0",
       "note": "dependency of this node, not an H2H peer"
     }
   ],
@@ -38129,7 +38129,7 @@ var ZINK_PTR_PROGRAM_ADDRESSES = Object.freeze({
   playerProfile: "C4PRoFNroxxzdgeCoM31LJjYRg7kT6ymogSTAT99iD1u",
   profileFaction: "C4FACQA1PpNRKrjQ2862ABNR42DTz7EzGj1uhTNFASwP"
 });
-var ZINK_PTR_SELECTED_REFERENCE_RELEASE = "7587ebd8e265b1702b16b97d1216c8d86cca658f470252bd62073acbbd85b368";
+var ZINK_PTR_SELECTED_REFERENCE_RELEASE = "fd99301aabd12145883ff2842b16a375fb39265a773fec4684ee796c1ba03377";
 var ZINK_PTR_RESOURCE_MINTS = Object.freeze({
   ammo: "685bCa46wVHzz3yL1vZx2bmKpNKKGGWxzoAqpznawaMB",
   food: "FDWYLLYMMP6grfB9wW5HmnuLbDtnx8EqudaFvZoTzeD4",
@@ -51098,6 +51098,11 @@ function translateClaimStake(value) {
     game: value.gameId,
     lastRentAtUnixSeconds: value.lastRentClockTimestamp,
     neededCrew: value.neededCrew,
+    operationalXp: {
+      nanoSixthsPerSecond: value.operationalXp.nanoSixthsPerSecond,
+      throughUnixSeconds: value.operationalXp.through,
+      work: value.operationalXp.work
+    },
     ownerProfile: value.owner,
     production: {
       cargoPod: cargoPod2(value.productionCore.cargoPod),
@@ -51206,7 +51211,7 @@ async function createClaimStakeSnapshot(context, envelope) {
   if (envelope.data.game !== game) {
     throw new AccountDecodeError("claimStakeInstance", envelope.address, new RangeError("The decoded ClaimStakeInstance references a different Game."), `The Claim Stake at ${envelope.address} belongs to Game ${envelope.data.game}, not the configured Game ${game}. Verify the Claim Stake address, configured cluster, and pinned binding version before retrying.`);
   }
-  const { body, ownerProfile, production: _production, ...data } = envelope.data;
+  const { body, operationalXp: _operationalXp, ownerProfile, production: _production, ...data } = envelope.data;
   return freezeResolvedSnapshot(attachReadMeta(attachJsonSerialization({
     ...data,
     address: envelope.address,
@@ -51422,6 +51427,11 @@ function translateHab(value) {
     lastRentAtUnixSeconds: value.lastRentClockTimestamp,
     modifiers: modifiers(value.craftingModifiers),
     neededCrew: value.neededCrew,
+    operationalXp: {
+      nanoSixthsPerSecond: value.operationalXp.nanoSixthsPerSecond,
+      throughUnixSeconds: value.operationalXp.through,
+      work: value.operationalXp.work
+    },
     ownerProfile: value.owner,
     production: {
       inventory: cargoPod3(value.productionCore.cargoPod),
@@ -51892,7 +51902,7 @@ async function createHabSnapshot(context, envelope) {
     }))),
     Promise.all(envelope.data.unlockedRecipeIds.map(async (id) => entityRef("recipe", await deriveRecipeAddress(context.programs, game, id))))
   ]);
-  const { buildings: _buildings, game: _game, ownerProfile, production: production2, system, unlockedRecipeIds: _unlockedRecipeIds, ...data } = envelope.data;
+  const { buildings: _buildings, game: _game, operationalXp: _operationalXp, ownerProfile, production: production2, system, unlockedRecipeIds: _unlockedRecipeIds, ...data } = envelope.data;
   return freezeResolvedSnapshot(attachReadMeta(attachJsonSerialization({
     ...data,
     address: envelope.address,
