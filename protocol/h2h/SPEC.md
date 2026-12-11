@@ -435,7 +435,7 @@ The current proposal is the draft in [`docs/c4-anchor-draft.md`](../../docs/c4-a
 These are suggestions only. Stack A and Stack B are placeholders, and a real stack may ignore all of it.
 
 - Stack A could accept `h2h.c4-markers.v1` in its own renderer, if it wants a marker layer.
-- Stack B could document how to resolve a system name to coordinates, if that is work it already does.
+- Stack B could document how to resolve a system address to coordinates, if that is work it already does.
 - Any stack can serve `/.well-known/h2h-card.json`.
 
 ---

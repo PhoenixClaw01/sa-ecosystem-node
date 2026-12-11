@@ -257,7 +257,7 @@ Solid arrows exist or are directly buildable. Dashed arrows are planned, or depe
 
 - Q1. Is zProfile readable or writable by third parties, and is zXP an on-chain account? (Unknown; there are no developer docs.)
 - Q2. What exactly does the z.ink docs' "Mainnet: Live, endpoints not published" mean, set against "launches with C4"? (Conflicting public statements.)
-- Q3. After Phase 3.2's PTR reset, how should c4-anchors survive: by name, by address, or both? (Default: both, with name as the fallback.)
+- Q3. ~~After Phase 3.2's PTR reset, how should c4-anchors survive: by name, by address, or both?~~ **Answered in the [`c4-anchor` draft](../docs/c4-anchor-draft.md):** by address. `systemAddress` is the required key, and `systemName` is only an optional display label, shown as an old-name note if the name at the address has changed since `asOf`. Names move across resets; addresses do not.
 - Q4. Should verifier attestations (Discord/X) count toward reputation scores, or only toward identity? (Default: identity only.)
 - Q5. Do guild membership links need a member wallet signature **and** a guild agent countersign? (Default: yes, both. The member's wallet carries consent; the guild's countersign carries acceptance.)
 - Q6. Can a player delegate *display* settings (not signing) to an agent after linking? (Default: no, until there is a clear need.)
