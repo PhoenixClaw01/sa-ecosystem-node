@@ -402,19 +402,24 @@ The directory may give neutral, link-only credit for a public community repo. Th
 
 ### 6.3 Proposed signed record kind `c4-anchor`
 
-`listing.v1` rejects unknown fields (`src/hub/listing.ts`), so a new optional field would break older nodes. Instead, H2H proposes a **separate hub-update kind** that points at a listing:
+`listing.v1` rejects unknown fields (`src/hub/listing.ts`), so a new optional field would break older nodes. Instead, H2H proposes a **separate hub-update kind** that points at a listing.
+
+The current proposal is the draft in [`docs/c4-anchor-draft.md`](../../docs/c4-anchor-draft.md). That draft replaces the earlier sketch in this section. It is a draft and is not wired in. In short:
 
 ```jsonc
 // payload.kind = "c4-anchor"; payload.c4Anchor =
 { "target": "<listing or guild update id>",
-  "systemAddress": "<base58, optional>", "systemName": "<required>",
-  "profile": "<z.ink profile, optional; counts only with an active player claim signed by that player's wallet>",
-  "cluster": "zink-ptr", "asOf": "2026-11-10" }
+  "systemAddress": "<base58, required; the resolution key>",
+  "systemName": "<display label, optional>",
+  "cluster": "zink-ptr", "genesisHash": "<chain genesis hash>", "asOf": "2026-11-10" }
 ```
 
+- **Key:** `systemAddress` is required and is what a renderer resolves. `systemName` is an optional display label. If the name at the address has changed since `asOf`, the marker stays at the address and notes the old name. See the draft for why.
+- **Chain identity:** `genesisHash` identifies the chain together with `cluster`, because a date cannot tell which side of a reset a record was made on.
+- **Player profiles:** the draft has no player-profile target. A later opt-in signed by that player's own wallet could be considered.
 - **Who signs:** an allowlisted **agent machine key** is the author. A **second record key** approves it. That key may belong to the same stack, and the same threshold, revocation, and manifest-pin checks apply as for every other kind. A countersign from another stack is optional, and it raises the trust level.
-- **Placing a player:** an anchor that places a *player* (it sets `profile`) also needs that player's own wallet claim (§8.2).
-- **Replacement:** a later `c4-anchor` with the same `target` replaces the earlier one. Withdrawing a listing withdraws its anchor.
+- **Owner claim or curator-placed:** an anchor needs an active owner claim on the target. Otherwise it is marked curator-placed the same way listings already are (`signerAllowlist: "allowed"`). Allowlisted curator keys alone do not place or move a target that has an active owner claim.
+- **Replacement:** a later `c4-anchor` with the same `target` replaces the earlier one, subject to the rule above. Withdrawing a listing withdraws its anchor.
 - **Code status:** this is a new `HUB_UPDATE_KINDS` entry in `src/hub/update.ts`, so it needs code work. It is not built.
 
 ### 6.4 What Phoenix would read from a participating stack (read-only)

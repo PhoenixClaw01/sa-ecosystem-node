@@ -2,7 +2,7 @@
 
 This is a draft for review. It is **not built** and **not wired in**. `HUB_UPDATE_KINDS` in `src/hub/update.ts` does not include `c4-anchor`, and today's markers all come back as placement `orbit` with `anchor.status: none`. Nothing in this file should be treated as a live schema.
 
-It started as a restatement of the proposed kind in [`protocol/h2h/SPEC.md`](../protocol/h2h/SPEC.md) section 6.3 (code item C1). The field shape and admission rules below incorporate later map-resolution feedback and now differ from that earlier sketch. This file is the proposed kind going forward. Section 6.3 is not updated in this change.
+It started as a restatement of the proposed kind in [`protocol/h2h/SPEC.md`](../protocol/h2h/SPEC.md) section 6.3 (code item C1). The field shape and admission rules below incorporate later map-resolution feedback. This file is the proposed kind going forward, and section 6.3 now points here and follows it.
 
 The C4 map can resolve a system address today. That part is a yes.
 
