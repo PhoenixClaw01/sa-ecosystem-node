@@ -298,7 +298,7 @@ Input (MCP): `{ "kind"?: "listing"|"guild"|"all", "anchored"?: boolean, "stream"
   "generatedAt": "2026-11-10T14:00:00.000Z",
   "source": { "hubRepo": "https://github.com/PhoenixClaw01/sa-ecosystem-hub",
               "hubCommit": "<40 hex>", "manifestHash": "<64 hex>" },
-  "realm": { "cluster": "zink-ptr", "readPackage": "@aephia/atlas-kit@0.8.0-next.7", "systemsReadAt": "2026-11-10T13:58:12.000Z" },
+  "realm": { "cluster": "zink-ptr", "genesisHash": "<chain genesis hash>", "readPackage": "@aephia/atlas-kit@0.8.0-next.7", "systemsReadAt": "2026-11-10T13:58:12.000Z" },
   "disclaimer": "Unofficial. Inspired by Star Atlas. These are signed directory records, not SAGE C4 fleets.",
   "renderers": [{ "stack": "stack-a", "url": "https://example.org/renderer/" }],
   "centre": { "kind": "centre", "label": null,
@@ -324,8 +324,7 @@ Input (MCP): `{ "kind"?: "listing"|"guild"|"all", "anchored"?: boolean, "stream"
         "anchorRecord": "<hub update id>",
         "systemAddress": "<base58>",
         "systemName": "<optional display label, or the old name if it changed since asOf>",
-        "x": 12, "y": -7,                        // galaxy units, from @aephia/atlas-kit at systemsReadAt
-        "profile": null                          // only if the signed anchor names one AND the claim is active
+        "x": 12, "y": -7                         // galaxy units, from @aephia/atlas-kit at systemsReadAt
       },
       "focus": { "rendererUrl": "https://example.org/renderer/?system=<base58>",
                  "sceneCall": { "fn": "focusSystem", "args": ["<base58>"] } }
@@ -402,7 +401,7 @@ The directory may give neutral, link-only credit for a public community repo. Th
 
 ### 6.3 Proposed signed record kind `c4-anchor`
 
-`listing.v1` rejects unknown fields (`src/hub/listing.ts`), so a new optional field would break older nodes. Instead, H2H proposes a **separate hub-update kind** that points at a listing.
+`listing.v1` rejects unknown fields (`src/hub/listing.ts`), so a new optional field would break older nodes. Instead, H2H proposes a **separate hub-update kind** that points at a listing or guild.
 
 The current proposal is the draft in [`docs/c4-anchor-draft.md`](../../docs/c4-anchor-draft.md). That draft replaces the earlier sketch in this section. It is a draft and is not wired in. In short:
 
