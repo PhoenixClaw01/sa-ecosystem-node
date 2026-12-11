@@ -323,7 +323,7 @@ Input (MCP): `{ "kind"?: "listing"|"guild"|"all", "anchored"?: boolean, "stream"
         "how": "signed-c4-anchor",              // the only value that may carry coordinates
         "anchorRecord": "<hub update id>",
         "systemAddress": "<base58>",
-        "systemName": "<name as read>",
+        "systemName": "<optional display label, or the old name if it changed since asOf>",
         "x": 12, "y": -7,                        // galaxy units, from @aephia/atlas-kit at systemsReadAt
         "profile": null                          // only if the signed anchor names one AND the claim is active
       },
@@ -343,7 +343,7 @@ Input (MCP): `{ "kind"?: "listing"|"guild"|"all", "anchored"?: boolean, "stream"
 
 Rules:
 
-- **Coordinates come only from a signed `c4Anchor`** (§6.3) that resolves through `@aephia/atlas-kit` at read time. If the system is gone after a PTR reset, the marker is `unresolved` and keeps `systemName`. It never gets coordinates from a stale cache, a guess, or copy.
+- **Coordinates come only from a signed `c4Anchor`** (§6.3) that resolves through `@aephia/atlas-kit` at read time. The marker resolves by `systemAddress` (§6.3). If the address cannot be resolved after a PTR reset, the marker is `unresolved` and keeps `systemAddress`. `systemName` is only an optional display label, shown as an old-name note if the name at the address has changed since `asOf`. It never gets coordinates from a stale cache, a guess, or copy.
 - Never put a marker in `fleets[]` or `events.json` shape. Never echo wallets or player names unless they come from Phoenix's own signed, opt-in records.
 - Size stays at signed-record scale (tens of markers), not a second chain scrape.
 - CORS: `Access-Control-Allow-Origin: *`, `GET` only, `Cache-Control: public, max-age=300`. If a participating stack's renderer has a strict content-security policy, that stack decides whether to allow this origin or proxy it.
