@@ -298,7 +298,7 @@ Input (MCP): `{ "kind"?: "listing"|"guild"|"all", "anchored"?: boolean, "stream"
   "generatedAt": "2026-11-10T14:00:00.000Z",
   "source": { "hubRepo": "https://github.com/PhoenixClaw01/sa-ecosystem-hub",
               "hubCommit": "<40 hex>", "manifestHash": "<64 hex>" },
-  "realm": { "cluster": "zink-ptr", "readPackage": "@aephia/atlas-kit@0.8.0-next.7", "systemsReadAt": "2026-11-10T13:58:12.000Z" },
+  "realm": { "cluster": "zink-ptr", "genesisHash": "<chain genesis hash>", "readPackage": "@aephia/atlas-kit@0.8.0-next.7", "systemsReadAt": "2026-11-10T13:58:12.000Z" },
   "disclaimer": "Unofficial. Inspired by Star Atlas. These are signed directory records, not SAGE C4 fleets.",
   "renderers": [{ "stack": "stack-a", "url": "https://example.org/renderer/" }],
   "centre": { "kind": "centre", "label": null,
@@ -323,9 +323,8 @@ Input (MCP): `{ "kind"?: "listing"|"guild"|"all", "anchored"?: boolean, "stream"
         "how": "signed-c4-anchor",              // the only value that may carry coordinates
         "anchorRecord": "<hub update id>",
         "systemAddress": "<base58>",
-        "systemName": "<name as read>",
-        "x": 12, "y": -7,                        // galaxy units, from @aephia/atlas-kit at systemsReadAt
-        "profile": null                          // only if the signed anchor names one AND the claim is active
+        "systemName": "<optional display label, or the old name if it changed since asOf>",
+        "x": 12, "y": -7                         // galaxy units, from @aephia/atlas-kit at systemsReadAt
       },
       "focus": { "rendererUrl": "https://example.org/renderer/?system=<base58>",
                  "sceneCall": { "fn": "focusSystem", "args": ["<base58>"] } }
@@ -343,7 +342,7 @@ Input (MCP): `{ "kind"?: "listing"|"guild"|"all", "anchored"?: boolean, "stream"
 
 Rules:
 
-- **Coordinates come only from a signed `c4Anchor`** (§6.3) that resolves through `@aephia/atlas-kit` at read time. If the system is gone after a PTR reset, the marker is `unresolved` and keeps `systemName`. It never gets coordinates from a stale cache, a guess, or copy.
+- **Coordinates come only from a signed `c4Anchor`** (§6.3) that resolves through `@aephia/atlas-kit` at read time. The marker resolves by `systemAddress` (§6.3). If the address cannot be resolved after a PTR reset, the marker is `unresolved` and keeps `systemAddress`. `systemName` is only an optional display label, shown as an old-name note if the name at the address has changed since `asOf`. It never gets coordinates from a stale cache, a guess, or copy.
 - Never put a marker in `fleets[]` or `events.json` shape. Never echo wallets or player names unless they come from Phoenix's own signed, opt-in records.
 - Size stays at signed-record scale (tens of markers), not a second chain scrape.
 - CORS: `Access-Control-Allow-Origin: *`, `GET` only, `Cache-Control: public, max-age=300`. If a participating stack's renderer has a strict content-security policy, that stack decides whether to allow this origin or proxy it.
@@ -402,19 +401,25 @@ The directory may give neutral, link-only credit for a public community repo. Th
 
 ### 6.3 Proposed signed record kind `c4-anchor`
 
-`listing.v1` rejects unknown fields (`src/hub/listing.ts`), so a new optional field would break older nodes. Instead, H2H proposes a **separate hub-update kind** that points at a listing:
+`listing.v1` rejects unknown fields (`src/hub/listing.ts`), so a new optional field would break older nodes. Instead, H2H proposes a **separate hub-update kind** that points at a listing or guild.
+
+The current proposal is the draft in [`docs/c4-anchor-draft.md`](../../docs/c4-anchor-draft.md). That draft replaces the earlier sketch in this section. It is a draft and is not wired in. In short:
 
 ```jsonc
 // payload.kind = "c4-anchor"; payload.c4Anchor =
 { "target": "<listing or guild update id>",
-  "systemAddress": "<base58, optional>", "systemName": "<required>",
-  "profile": "<z.ink profile, optional; counts only with an active player claim signed by that player's wallet>",
-  "cluster": "zink-ptr", "asOf": "2026-11-10" }
+  "systemAddress": "<base58, required; the resolution key>",
+  "systemName": "<display label, optional>",
+  "cluster": "zink-ptr", "genesisHash": "<chain genesis hash>",
+  "sageLastDeploySlot": "<optional, SAGE program last deploy slot>", "asOf": "2026-11-10" }
 ```
 
+- **Key:** `systemAddress` is required and is what a renderer resolves. `systemName` is an optional display label. If the name at the address has changed since `asOf`, the marker stays at the address and notes the old name. See the draft for why.
+- **Chain identity:** `genesisHash` identifies the chain together with `cluster`, because a date cannot tell which side of a reset a record was made on. An optional `sageLastDeploySlot` next to it holds the SAGE program's last deploy slot (u64 little-endian, bytes 4..12 of the SAGE programdata account), because a redeploy can wipe accounts while the genesis hash stays the same. A record without it stays valid. See the draft.
+- **Player profiles:** the draft has no player-profile target. A later opt-in signed by that player's own wallet could be considered.
 - **Who signs:** an allowlisted **agent machine key** is the author. A **second record key** approves it. That key may belong to the same stack, and the same threshold, revocation, and manifest-pin checks apply as for every other kind. A countersign from another stack is optional, and it raises the trust level.
-- **Placing a player:** an anchor that places a *player* (it sets `profile`) also needs that player's own wallet claim (§8.2).
-- **Replacement:** a later `c4-anchor` with the same `target` replaces the earlier one. Withdrawing a listing withdraws its anchor.
+- **Owner claim or curator-placed:** an anchor needs an active owner claim on the target. Otherwise it is marked curator-placed the same way listings already are (`signerAllowlist: "allowed"`). Allowlisted curator keys alone do not place or move a target that has an active owner claim.
+- **Replacement:** a later `c4-anchor` with the same `target` replaces the earlier one, subject to the rule above. Withdrawing a listing withdraws its anchor.
 - **Code status:** this is a new `HUB_UPDATE_KINDS` entry in `src/hub/update.ts`, so it needs code work. It is not built.
 
 ### 6.4 What Phoenix would read from a participating stack (read-only)
@@ -431,7 +436,7 @@ The directory may give neutral, link-only credit for a public community repo. Th
 These are suggestions only. Stack A and Stack B are placeholders, and a real stack may ignore all of it.
 
 - Stack A could accept `h2h.c4-markers.v1` in its own renderer, if it wants a marker layer.
-- Stack B could document how to resolve a system name to coordinates, if that is work it already does.
+- Stack B could document how to resolve a system address to coordinates, if that is work it already does.
 - Any stack can serve `/.well-known/h2h-card.json`.
 
 ---
