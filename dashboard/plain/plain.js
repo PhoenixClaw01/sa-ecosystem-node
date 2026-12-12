@@ -1150,18 +1150,105 @@ function walk(node, visit) {
   for (const kid of kids) walk(kid, visit);
 }
 
+/**
+ * Display groups for the hub breakdown: Guilds, Businesses, Developers, Creators.
+ * Read from the signed listing category only. A listing filed under guilds_and_dacs,
+ * events, or with no category is shown under Businesses. Nothing here changes hub data.
+ */
+export const LISTING_GROUPS = [
+  { key: "businesses", label: "Businesses" },
+  { key: "developers", label: "Developers" },
+  { key: "creators", label: "Creators" },
+];
+
+export function listingGroupKey(listing) {
+  const raw = listing && typeof listing.category === "string" ? listing.category : "";
+  if (raw === "developers_and_tools") return "developers";
+  if (raw === "creators") return "creators";
+  return "businesses";
+}
+
+function guildNameKey(update) {
+  const name = update && update.guild && typeof update.guild.name === "string" ? update.guild.name : "";
+  return name.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+/**
+ * One card per guild. hub_updates returns every signed guild version, so an older
+ * version of a guild that was published again is left out and the newest is kept.
+ * A guild whose newest version is withdrawn is left out. Matches the node's guild count.
+ */
+export function currentGuildUpdates(updates) {
+  const list = Array.isArray(updates) ? updates : [];
+  const newest = new Map();
+  list.forEach((update, index) => {
+    if (!update || update.kind !== "guild") return;
+    const key = guildNameKey(update) || `id:${typeof update.id === "string" ? update.id : index}`;
+    const prev = newest.get(key);
+    const at = typeof update.created_at === "string" ? update.created_at : "";
+    if (!prev || at >= prev.at) newest.set(key, { update, at });
+  });
+  const keep = new Set();
+  for (const { update } of newest.values()) {
+    if (update.guild && update.guild.withdrawn === true) continue;
+    keep.add(update);
+  }
+  return list.filter((update) => keep.has(update));
+}
+
+function setHubCount(doc, key, value) {
+  const nodes = doc.querySelectorAll ? doc.querySelectorAll(`[data-count="${key}"]`) : [];
+  for (const node of Array.from(nodes)) node.textContent = value === null ? "" : String(value);
+}
+
 function fillListings(doc, host, state) {
+  const grouped = Boolean(doc.getElementById("businesses-body"));
+  const groups = grouped
+    ? LISTING_GROUPS.map((group) => ({ ...group, host: doc.getElementById(`${group.key}-body`), section: doc.getElementById(group.key) }))
+    : [];
+  const hideGroups = () => {
+    for (const group of groups) {
+      if (group.host) clear(group.host);
+      if (group.section) group.section.hidden = true;
+      setHubCount(doc, group.key, null);
+    }
+  };
   if (state && state.listingsFailed) {
     clear(host);
+    host.hidden = false;
     host.appendChild(el(doc, "p", "empty", "Listings could not be loaded."));
+    hideGroups();
     return;
   }
   const listings = (state && Array.isArray(state.listings) ? state.listings : []).filter((item) => item && typeof item === "object");
   if (listings.length === 0) {
     clear(host);
+    host.hidden = false;
     host.appendChild(el(doc, "p", "empty", "No listings yet"));
+    hideGroups();
     return;
   }
+  if (!grouped) {
+    paintListingCards(doc, host, state, listings);
+    return;
+  }
+  clear(host);
+  host.hidden = true;
+  for (const group of groups) {
+    const rows = listings.filter((item) => listingGroupKey(item) === group.key);
+    setHubCount(doc, group.key, rows.length);
+    if (group.section) group.section.hidden = false;
+    if (!group.host) continue;
+    if (rows.length === 0) {
+      clear(group.host);
+      group.host.appendChild(el(doc, "p", "empty", `No ${group.label.toLowerCase()} yet`));
+      continue;
+    }
+    paintListingCards(doc, group.host, state, rows);
+  }
+}
+
+function paintListingCards(doc, host, state, listings) {
   paintToolbarAndCards(doc, host, listings, {
     filter: state.listingFilter || "all",
     sort: state.listingSort || "az",
@@ -1190,13 +1277,15 @@ function fillUpdates(doc, host, state) {
     host.appendChild(el(doc, "p", "empty", "Updates could not be loaded."));
     if (guildHost) {
       clear(guildHost);
-      guildHost.appendChild(el(doc, "p", "empty", "Groups could not be loaded."));
+      guildHost.appendChild(el(doc, "p", "empty", "Guilds could not be loaded."));
+      setHubCount(doc, "guilds", null);
     }
     return;
   }
   const raw = state && Array.isArray(state.updates) ? state.updates : [];
   const updates = raw.filter((update) => isPublicUpdate(update));
-  const guilds = guildHost ? updates.filter((update) => update.kind === "guild") : [];
+  const guilds = guildHost ? currentGuildUpdates(updates) : [];
+  if (guildHost) setHubCount(doc, "guilds", state && state.updatesFailed ? null : guilds.length);
   const rest = guildHost ? updates.filter((update) => update.kind !== "guild") : updates;
   paintPlainSection(doc, host, state, rest, {
     filterKey: "updateFilter",
@@ -1211,7 +1300,7 @@ function fillUpdates(doc, host, state) {
   paintPlainSection(doc, guildHost, state, guilds, {
     filterKey: "guildFilter",
     sortKey: "guildSort",
-    emptyText: "No groups yet",
+    emptyText: "No guilds yet",
     categoriesOf: (update) => guildTypeLabels(update),
     nameOf: (update) => displayText(update.guild && update.guild.name, "Group"),
     dateOf: (update) => (typeof update.created_at === "string" ? update.created_at : ""),

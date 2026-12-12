@@ -497,3 +497,29 @@ footer {
 @media (min-width: 93.75rem) {
   .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* Hub breakdown: Guilds, Businesses, Developers, Creators with counts. */
+.hub-breakdown { margin: 1.25rem 0 0.5rem; }
+.hub-counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.6rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.hub-counts a {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  text-decoration: none;
+}
+.hub-counts .hub-count { font-size: 1.3rem; font-weight: 700; }
+.hub-group { margin-top: 1.25rem; }
+.hub-count:not(:empty)::before { content: "("; }
+.hub-count:not(:empty)::after { content: ")"; }
+.hub-counts .hub-count::before, .hub-counts .hub-count::after { content: none; }

@@ -44,6 +44,23 @@
         </div>
       </section>
 
+      <nav id="hub-breakdown" class="hub-breakdown" aria-label="Hub categories">
+        <ul class="hub-counts">
+          <li><a href="#guilds"><span class="hub-count-name">Guilds</span> <span class="hub-count" data-count="guilds">…</span></a></li>
+          <li><a href="#businesses"><span class="hub-count-name">Businesses</span> <span class="hub-count" data-count="businesses">…</span></a></li>
+          <li><a href="#developers"><span class="hub-count-name">Developers</span> <span class="hub-count" data-count="developers">…</span></a></li>
+          <li><a href="#creators"><span class="hub-count-name">Creators</span> <span class="hub-count" data-count="creators">…</span></a></li>
+        </ul>
+      </nav>
+
+      <section id="guilds" aria-labelledby="guilds-heading">
+        <h2 id="guilds-heading">Guilds <span class="hub-count" data-count="guilds"></span></h2>
+        <p class="intro">Guilds published on the hub.</p>
+        <div id="guilds-body" aria-live="polite">
+          <p class="status">Loading guilds…</p>
+        </div>
+      </section>
+
       <section id="listings" aria-labelledby="listings-heading">
         <h2 id="listings-heading">Listings</h2>
         <details class="signed-note" id="signed-note">
@@ -54,15 +71,20 @@
         <div id="listings-body" aria-live="polite">
           <p class="status">Loading listings…</p>
         </div>
-      </section>
-
-      <section id="guilds" aria-labelledby="guilds-heading">
-        <h2 id="guilds-heading">Groups</h2>
-        <p class="intro">Groups published on the hub.</p>
-        <div id="guilds-body" aria-live="polite">
-          <p class="status">Loading groups…</p>
+        <div class="hub-group" id="businesses" aria-labelledby="businesses-heading">
+          <h3 id="businesses-heading">Businesses <span class="hub-count" data-count="businesses"></span></h3>
+          <div id="businesses-body" aria-live="polite"></div>
+        </div>
+        <div class="hub-group" id="developers" aria-labelledby="developers-heading">
+          <h3 id="developers-heading">Developers <span class="hub-count" data-count="developers"></span></h3>
+          <div id="developers-body" aria-live="polite"></div>
+        </div>
+        <div class="hub-group" id="creators" aria-labelledby="creators-heading">
+          <h3 id="creators-heading">Creators <span class="hub-count" data-count="creators"></span></h3>
+          <div id="creators-body" aria-live="polite"></div>
         </div>
       </section>
+
 
       <section id="updates" aria-labelledby="updates-heading">
         <h2 id="updates-heading">Hub updates</h2>
