@@ -40,7 +40,7 @@ The approval message is `sa-ecosystem-node:hub-approval:v1` plus a newline plus 
 - `systemName` is an optional display label: the name as read at `asOf`. It is not used to resolve the marker.
 - `cluster` in this draft is `"zink-ptr"`, the test realm this node already reads with `@aephia/atlas-kit`.
 - `genesisHash` identifies the chain together with `cluster`. A date cannot tell which side of a reset a record was made on; the genesis hash can. The exact encoding should match whatever the map already uses to name a genesis.
-- `sageLastDeploySlot` is optional and sits next to `genesisHash`. It is the SAGE program's last deploy slot: a u64, little-endian, read from bytes 4..12 of the SAGE programdata account. Genesis alone may not tell which side of a reset a record was made on, because a redeploy can wipe accounts while the genesis hash stays the same. When the field is present, a reader can compare it with the current deploy slot and treat a changed slot as a possible redeploy. A record without the field stays valid, so the field is backward compatible. This pairing was suggested in a personal review of this draft; that review is not a commitment to integrate the draft into C4 Live.
+- `sageLastDeploySlot` is optional and sits next to `genesisHash`. It is the SAGE program's last deploy slot: a u64, little-endian, read from bytes 4..12 of the SAGE programdata account. A matching genesis hash does not rule out a wipe, because a redeploy can wipe accounts while the genesis hash stays the same. When the field is present, a reader can compare it with the current deploy slot and treat a changed slot as a possible redeploy. A record without the field stays valid, so the field is backward compatible. This pairing was suggested in a personal review of this draft; that review is not a commitment to integrate the draft into C4 Live.
 - `asOf` is a calendar date for that read.
 - There is no player-profile field in this draft.
 
@@ -87,7 +87,7 @@ Once built, the feed's `realm` object should also report the genesis hash alongs
 
 Address resolution on the C4 map is already a yes. Useful remaining checks, when convenient:
 
-- The exact `genesisHash` string the map already uses, so the record can store the same form.
+- ~~The exact `genesisHash` string the map already uses, so the record can store the same form.~~ **Confirmed by Siphaawal in a personal review of this draft:** the map stores exactly what `getGenesisHash` returns, the plain base58 string of the 32-byte hash, with no prefix. On `testnet-rpc.z.ink` that is `6qaAozzun2WV83PRDgqf79WXtbqfnezKB3demjxXV5EY`, and this node's read of the same RPC returned the same string.
 - How a renderer should present the old-name note when the name at the address has changed since `asOf`.
 - Whether a map that only reads the marker feed needs any extra visible curator mark beyond `signerAllowlist` on the anchor record and the listing fields above.
 
