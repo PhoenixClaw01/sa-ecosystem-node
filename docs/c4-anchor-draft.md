@@ -30,6 +30,7 @@ The approval message is `sa-ecosystem-node:hub-approval:v1` plus a newline plus 
   "systemName": "<display label, optional>",
   "cluster": "zink-ptr",
   "genesisHash": "<chain genesis hash>",
+  "sageLastDeploySlot": "<optional, SAGE program last deploy slot>",
   "asOf": "2026-11-10"
 }
 ```
@@ -39,6 +40,7 @@ The approval message is `sa-ecosystem-node:hub-approval:v1` plus a newline plus 
 - `systemName` is an optional display label: the name as read at `asOf`. It is not used to resolve the marker.
 - `cluster` in this draft is `"zink-ptr"`, the test realm this node already reads with `@aephia/atlas-kit`.
 - `genesisHash` identifies the chain together with `cluster`. A date cannot tell which side of a reset a record was made on; the genesis hash can. The exact encoding should match whatever the map already uses to name a genesis.
+- `sageLastDeploySlot` is optional and sits next to `genesisHash`. It is the SAGE program's last deploy slot: a u64, little-endian, read from bytes 4..12 of the SAGE programdata account. Genesis alone may not tell which side of a reset a record was made on, because a redeploy can wipe accounts while the genesis hash stays the same. When the field is present, a reader can compare it with the current deploy slot and treat a changed slot as a possible redeploy. A record without the field stays valid, so the field is backward compatible. This pairing was suggested in a personal review of this draft; that review is not a commitment to integrate the draft into C4 Live.
 - `asOf` is a calendar date for that read.
 - There is no player-profile field in this draft.
 
@@ -77,9 +79,9 @@ A later opt-in, signed only by that player's own wallet, could be considered if 
 
 ## How the marker feed would use it (once built)
 
-Today `list_c4_markers` and `GET /c4-markers.json` emit one marker per current signed listing and guild, always `placement: "orbit"` and `anchor: { "status": "none", "how": null }`. After this kind exists, a resolved anchor would move that marker to `placement: "above-system"` with `how: "signed-c4-anchor"`. Coordinates would come only from a signed `c4Anchor` whose `systemAddress` resolves through `@aephia/atlas-kit` at read time, on the chain identified by `cluster` and `genesisHash`. The rename rule above applies when the name at that address has changed since `asOf`. If the address cannot be resolved, the marker would be `unresolved` and would keep `systemAddress`.
+Today `list_c4_markers` and `GET /c4-markers.json` emit one marker per current signed listing and guild, always `placement: "orbit"` and `anchor: { "status": "none", "how": null }`. After this kind exists, a resolved anchor would move that marker to `placement: "above-system"` with `how: "signed-c4-anchor"`. Coordinates would come only from a signed `c4Anchor` whose `systemAddress` resolves through `@aephia/atlas-kit` at read time, on the chain identified by `cluster` and `genesisHash`, with `sageLastDeploySlot` checked when the anchor records it. The rename rule above applies when the name at that address has changed since `asOf`. If the address cannot be resolved, the marker would be `unresolved` and would keep `systemAddress`.
 
-Once built, the feed's `realm` object should also report the genesis hash alongside `cluster`, so a date is not the only chain identity.
+Once built, the feed's `realm` object should also report the genesis hash alongside `cluster`, so a date is not the only chain identity. It may also report the SAGE program's last deploy slot next to it, for the same reason as `sageLastDeploySlot` above.
 
 ## What remains to confirm
 

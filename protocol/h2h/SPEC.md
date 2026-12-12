@@ -410,11 +410,12 @@ The current proposal is the draft in [`docs/c4-anchor-draft.md`](../../docs/c4-a
 { "target": "<listing or guild update id>",
   "systemAddress": "<base58, required; the resolution key>",
   "systemName": "<display label, optional>",
-  "cluster": "zink-ptr", "genesisHash": "<chain genesis hash>", "asOf": "2026-11-10" }
+  "cluster": "zink-ptr", "genesisHash": "<chain genesis hash>",
+  "sageLastDeploySlot": "<optional, SAGE program last deploy slot>", "asOf": "2026-11-10" }
 ```
 
 - **Key:** `systemAddress` is required and is what a renderer resolves. `systemName` is an optional display label. If the name at the address has changed since `asOf`, the marker stays at the address and notes the old name. See the draft for why.
-- **Chain identity:** `genesisHash` identifies the chain together with `cluster`, because a date cannot tell which side of a reset a record was made on.
+- **Chain identity:** `genesisHash` identifies the chain together with `cluster`, because a date cannot tell which side of a reset a record was made on. An optional `sageLastDeploySlot` next to it holds the SAGE program's last deploy slot (u64 little-endian, bytes 4..12 of the SAGE programdata account), because a redeploy can wipe accounts while the genesis hash stays the same. A record without it stays valid. See the draft.
 - **Player profiles:** the draft has no player-profile target. A later opt-in signed by that player's own wallet could be considered.
 - **Who signs:** an allowlisted **agent machine key** is the author. A **second record key** approves it. That key may belong to the same stack, and the same threshold, revocation, and manifest-pin checks apply as for every other kind. A countersign from another stack is optional, and it raises the trust level.
 - **Owner claim or curator-placed:** an anchor needs an active owner claim on the target. Otherwise it is marked curator-placed the same way listings already are (`signerAllowlist: "allowed"`). Allowlisted curator keys alone do not place or move a target that has an active owner claim.
