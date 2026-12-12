@@ -57,7 +57,7 @@ describe("plain page real DOM", () => {
       hash: "",
     });
 
-    const listings = doc.getElementById("listings-body")?.textContent ?? "";
+    const listings = doc.getElementById("businesses-body")?.textContent ?? "";
     const groups = doc.getElementById("guilds-body")?.textContent ?? "";
     const updates = doc.getElementById("updates-body")?.textContent ?? "";
     expect(listings).toContain("Dock Bakery");
@@ -69,6 +69,62 @@ describe("plain page real DOM", () => {
     expect(doc.body.textContent).toContain(
       "Signed means approved hub signers checked and published this record with their agent record keys. Those are signing keys kept by each team's agent, separate from any wallet that holds funds. A player's own claim is still signed in that player's wallet.",
     );
+    window.close();
+  });
+
+  it("groups the hub into Guilds, Businesses, Developers, and Creators with counts", () => {
+    const html = readFileSync(path.join(ROOT, "dashboard/plain/index.html"), "utf8").replace(/<script[\s\S]*?<\/script>/gi, "");
+    const window = new Window({
+      url: "https://preview.example/plain/",
+      settings: { disableJavaScriptEvaluation: true, disableJavaScriptFileLoading: true },
+    });
+    window.document.write(html);
+    const doc = window.document;
+    const listing = (title: string, category: string) => ({
+      title,
+      category,
+      status: "available",
+      hash: HASH,
+      created_at: "2026-11-01T00:00:00.000Z",
+    });
+    const guild = (id: string, name: string, created_at: string, body: string) => ({
+      kind: "guild",
+      id,
+      created_at,
+      body,
+      guild: { name, description: body },
+    });
+    renderPage(doc, {
+      listings: [
+        listing("Dock Bakery", "ip_and_business"),
+        listing("Dock Association", "guilds_and_dacs"),
+        listing("Dock SDK", "developers_and_tools"),
+        listing("Dock Photos", "creators"),
+      ],
+      updates: [
+        guild("guild-dawn-1", "Dawn Watch", "2026-09-12T00:00:00.000Z", "Older dawn note."),
+        guild("guild-dawn-2", "Dawn Watch", "2026-09-29T00:00:00.000Z", "Newer dawn note."),
+        guild("guild-dusk", "Dusk Watch", "2026-09-12T00:00:00.000Z", "Dusk note."),
+      ],
+      hash: "",
+    });
+    const count = (key: string) =>
+      Array.from(doc.querySelectorAll('[data-count="' + key + '"]')).map((node) => node.textContent);
+    expect(count("guilds")).toEqual(["2", "2"]);
+    expect(count("businesses")).toEqual(["2", "2"]);
+    expect(count("developers")).toEqual(["1", "1"]);
+    expect(count("creators")).toEqual(["1", "1"]);
+    expect(doc.getElementById("guilds-heading")?.textContent).toContain("Guilds");
+    const guilds = doc.getElementById("guilds-body")?.textContent ?? "";
+    expect(guilds).toContain("Dusk Watch");
+    expect(guilds).toContain("Newer dawn note.");
+    expect(guilds).not.toContain("Older dawn note.");
+    const businesses = doc.getElementById("businesses-body")?.textContent ?? "";
+    expect(businesses).toContain("Dock Bakery");
+    expect(businesses).toContain("Dock Association");
+    expect(businesses).not.toContain("Dock SDK");
+    expect(doc.getElementById("developers-body")?.textContent ?? "").toContain("Dock SDK");
+    expect(doc.getElementById("creators-body")?.textContent ?? "").toContain("Dock Photos");
     window.close();
   });
 });
